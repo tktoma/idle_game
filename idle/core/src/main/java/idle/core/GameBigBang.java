@@ -658,7 +658,7 @@ public abstract class GameBigBang extends GameDarkMatter {
      * noire s'empilaient jusqu'à 10¹¹ par seconde, pour un espace utilisé qui ne passe guère 10⁸ : vers le septième Big
      * Bang, l'expansion donnait déjà mille fois ce qui servait. Sous le seuil, là où l'espace manque, rien ne change.
      */
-    public static final double SPACE_DAMPING_START = 10_000, SPACE_DAMPING_POWER = 1.0 / 3;
+    public static final double SPACE_DAMPING_START = Balance.Knob.SPACE_DAMPING_START.value(), SPACE_DAMPING_POWER = 1.0 / 3;
 
     /** L'espace par seconde amorti au-delà de {@link #SPACE_DAMPING_START} ({@link #rawSpacePerSecond()} en entrée). */
     public static double dampedSpace(double raw) {

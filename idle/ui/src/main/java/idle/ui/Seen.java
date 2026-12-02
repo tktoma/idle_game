@@ -12,22 +12,25 @@ import java.util.function.Predicate;
  * Ce que le joueur a déjà vu de la partie (version 0.318) : les actes et les grandes ouvertures. Ce qui n'a jamais été
  * débloqué ne se montre nulle part hors du jeu lui-même (réglages, skins, profil, statistiques, succès) : ni nom, ni
  * indice, ni explication, pour ne rien gâcher de la suite.
+ * <p>Chaque étape compte aussi celles qui la suivent (un univers formé : l'explosion, le collisionneur, le Big Bang et la
+ * galaxie ont été vus) : la réponse ne dépend pas de l'ordre des questions (version 0.322 ; un essai d'interface le
+ * montrait sur GitHub).
  * <p>Une étape vue le reste : la partie peut la refermer (le vide et les hadrons repartent de zéro à chaque univers,
  * « Recommencer de zéro » efface tout), le souvenir est gardé dans les réglages ({@link Memory}).
  */
 public enum Seen {
     /** Le deuxième acte : la matière noire, gagnée par une explosion. */
-    EXPLOSION(game -> game.isDarkMatterUnlocked()),
+    EXPLOSION(game -> game.isDarkMatterUnlocked() || game.isBigBangUnlocked() || game.universes() > 0),
     /** Le collisionneur, ouvert avec la matière noire. */
-    COLLIDER(game -> game.isColliderUnlocked()),
+    COLLIDER(game -> game.isColliderUnlocked() || game.universes() > 0),
     /** Le troisième acte : le premier Big Bang, les molécules, l'espace, les comètes. */
-    BIG_BANG(game -> game.isBigBangUnlocked()),
+    BIG_BANG(game -> game.isBigBangUnlocked() || game.universes() > 0),
     /** Les sondes, un palier du Big Bang. */
     PROBES(game -> game.isProbesUnlocked()),
     /** Les systèmes solaires, un palier du Big Bang. */
     SYSTEMS(game -> game.isSolarSystemsUnlocked()),
     /** La galaxie formée. */
-    GALAXY(game -> game.hasGalaxy()),
+    GALAXY(game -> game.hasGalaxy() || game.universes() > 0),
     /** Le quatrième acte : un univers formé, la graine, les dimensions, les skins. */
     UNIVERSE(game -> game.universes() > 0),
     /** Les hadrons. */
@@ -211,6 +214,13 @@ public enum Seen {
      * dont un mot y figure. Les mots sont ceux du jeu ; une condition qui n'en nomme aucun ne demande rien.
      */
     public static EnumSet<Seen> mentioned(String text) {
+        // Les conditions des skins sont relues à chaque affichage de l'onglet : chaque texte n'est lu qu'une fois.
+        return EnumSet.copyOf(MENTIONED.computeIfAbsent(text, Seen::read));
+    }
+
+    private static final java.util.Map<String, EnumSet<Seen>> MENTIONED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static EnumSet<Seen> read(String text) {
         String low = text.toLowerCase(java.util.Locale.ROOT);
         EnumSet<Seen> steps = EnumSet.noneOf(Seen.class);
         if (low.contains("sonde")) steps.add(PROBES);
@@ -262,8 +272,11 @@ public enum Seen {
 
         /** Vrai si la partie en cours la montre, ou si elle a été vue une fois. */
         public boolean has(Seen step, Game game) {
-            if (step.in(game)) note(game);
-            return seen.contains(step);
+            // Déjà vue : rien à relire (les pages le demandent pour chaque skin, chaque titre, chaque succès).
+            if (seen.contains(step)) return true;
+            if (!step.in(game)) return false;
+            note(game);
+            return true;
         }
 
         /** Le souvenir, pour l'écrire. */

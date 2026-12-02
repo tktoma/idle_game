@@ -17,7 +17,7 @@ public abstract class SeedViewDraw extends SeedViewCan {
     /** La largeur d'un texte dans cette police. */
     static double textWidth(String text, javafx.scene.text.Font font) {
         MEASURE.setFont(font);
-        MEASURE.setText(text);
+        MEASURE.setText(idle.ui.common.Lang.tr(text));
         return MEASURE.getLayoutBounds().getWidth();
     }
 
@@ -320,10 +320,10 @@ public abstract class SeedViewDraw extends SeedViewCan {
                 String first = season.substring(0, cut), second = season.substring(cut + 3);
                 double wide = Math.max(textWidth(first, SEASON_FONT), textWidth(second, SEASON_FONT));
                 double at = Math.min(textX, w - 6 - wide / 2);
-                g.fillText(first, at, textY - 15);
-                g.fillText(second, at, textY);
+                g.fillText(idle.ui.common.Lang.tr(first), at, textY - 15);
+                g.fillText(idle.ui.common.Lang.tr(second), at, textY);
             } else {
-                g.fillText(season, Math.min(textX, w - 6 - textWidth(season, SEASON_FONT) / 2), textY);
+                g.fillText(idle.ui.common.Lang.tr(season), Math.min(textX, w - 6 - textWidth(season, SEASON_FONT) / 2), textY);
             }
             g.setGlobalAlpha(1);
         }
@@ -334,7 +334,7 @@ public abstract class SeedViewDraw extends SeedViewCan {
             g.setTextAlign(TextAlignment.CENTER);
             g.setGlobalAlpha(0.85 + 0.15 * Math.sin(time * 4));
             g.setFill(BLOOM);
-            g.fillText(boost, Math.min(Math.min(w - plank * 0.6, x), w - 6 - textWidth(boost, Font.font(13)) / 2), high - thick - 10);
+            g.fillText(idle.ui.common.Lang.tr(boost), Math.min(Math.min(w - plank * 0.6, x), w - 6 - textWidth(boost, Font.font(13)) / 2), high - thick - 10);
             g.setGlobalAlpha(1);
         }
         // Le fil du bois.

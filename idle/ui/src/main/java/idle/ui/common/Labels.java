@@ -29,7 +29,7 @@ public final class Labels {
      * Vide, elle ne s'affiche pas.
      */
     public static Tooltip tip(String text) {
-        Tooltip tip = new Tooltip(text);
+        Tooltip tip = new Tooltip(idle.ui.common.Lang.tr(text));
         tip.setWrapText(true);
         tip.setMaxWidth(460);
         return tip;
@@ -41,8 +41,8 @@ public final class Labels {
             if (control.getTooltip() != null) control.setTooltip(null);
         } else if (control.getTooltip() == null) {
             control.setTooltip(tip(text));
-        } else if (!text.equals(control.getTooltip().getText())) {
-            control.getTooltip().setText(text);
+        } else if (!idle.ui.common.Lang.tr(text).equals(control.getTooltip().getText())) {
+            control.getTooltip().setText(idle.ui.common.Lang.tr(text));
         }
     }
 

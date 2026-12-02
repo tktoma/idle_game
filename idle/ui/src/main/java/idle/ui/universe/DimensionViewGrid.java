@@ -289,11 +289,11 @@ public abstract class DimensionViewGrid extends DimensionViewBrane {
         g.setGlobalAlpha(1);
         g.setFill(revealed[0] == layer ? GRID_HINT : skinned ? MINE_TEXT : Color.WHITE);
         g.setFont(Font.font(14));
-        g.fillText(layerText(layer, n) + (revealed[0] == layer ? " : le point visé est dans cette couche" : ""), left + side / 2, top - 12);
+        g.fillText(idle.ui.common.Lang.tr(layerText(layer, n) + (revealed[0] == layer ? " : le point visé est dans cette couche" : "")), left + side / 2, top - 12);
         if (open && span < n) {
             g.setFill(skinned ? MINE_GRAY : Color.web("#8a93b0"));
             g.setFont(Font.font(12));
-            g.fillText("x de " + origin[0] + " à " + (origin[0] + span - 1) + ", y de " + origin[1] + " à " + (origin[1] + span - 1),
+            g.fillText(idle.ui.common.Lang.tr("x de " + origin[0] + " à " + (origin[0] + span - 1) + ", y de " + origin[1] + " à " + (origin[1] + span - 1)),
                     left + side / 2, top + side + 38);
         }
         // Dans les cases essayées assez grandes, le gain (et la distance, si l'affichage la montre) ; le démineur y met son chiffre.
@@ -305,15 +305,15 @@ public abstract class DimensionViewGrid extends DimensionViewBrane {
                 double[] at = gridCellScreen(probe.i(), probe.j());
                 g.setFill(Color.WHITE);
                 g.setGlobalAlpha(0.9);
-                g.fillText("+" + Format.darkMatter(BigNum.of(probe.gain())), at[0], at[1] + (game.gridReveal() >= 1 ? -2 : 4));
-                if (game.gridReveal() >= 1) g.fillText(ElementText.number(probe.distance()), at[0], at[1] + 12);
+                g.fillText(idle.ui.common.Lang.tr("+" + Format.darkMatter(BigNum.of(probe.gain()))), at[0], at[1] + (game.gridReveal() >= 1 ? -2 : 4));
+                if (game.gridReveal() >= 1) g.fillText(idle.ui.common.Lang.tr(ElementText.number(probe.distance())), at[0], at[1] + 12);
             }
         }
         if (waiting) {
             g.setGlobalAlpha(0.85);
             g.setFill(skinned ? MINE_GRAY : Color.web("#8a93b0"));
             g.setFont(Font.font(13));
-            g.fillText(String.format(Locale.ROOT, "Attente : %.1f s", game.gridWait()), left + side / 2, top + side + 20);
+            g.fillText(idle.ui.common.Lang.tr(String.format(Locale.ROOT, "Attente : %.1f s", game.gridWait())), left + side / 2, top + side + 20);
         }
         // Le cube vu de biais.
         gridCube(g, w * 0.82, h / 2, Math.min(w * 0.12, h * 0.26), n, layer, revealed, c);
@@ -328,7 +328,7 @@ public abstract class DimensionViewGrid extends DimensionViewBrane {
             g.setGlobalAlpha(Math.max(0, 1 - t));
             g.setFill(skinned ? mark.found ? MINE_HIT : mark.auto ? SKY_AUTO : MINE_TEXT : tint);
             g.setFont(mark.found ? Font.font(null, FontWeight.BOLD, 17) : Font.font(14));
-            g.fillText(mark.text, at[0], at[1] - 10 - 30 * t);
+            g.fillText(idle.ui.common.Lang.tr(mark.text), at[0], at[1] - 10 - 30 * t);
         }
         g.setGlobalAlpha(1);
     }
@@ -368,7 +368,7 @@ public abstract class DimensionViewGrid extends DimensionViewBrane {
             g.setFill(MINE_DIGITS[digit - 1]);
             g.setFont(Font.font(null, FontWeight.BOLD, cell * 0.55));
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText(String.valueOf(digit), x, y + cell * 0.2);
+            g.fillText(idle.ui.common.Lang.tr(String.valueOf(digit)), x, y + cell * 0.2);
         } else {
             // Le drapeau : un mât et un fanion rouge.
             g.setStroke(MINE_TEXT);
@@ -589,7 +589,7 @@ public abstract class DimensionViewGrid extends DimensionViewBrane {
                         }
                         g.setFill(BACK);
                         g.setFont(Font.font(null, FontWeight.BOLD, Math.max(12, cell * 0.3)));
-                        g.fillText(String.valueOf(shown + 1), at[0], at[1] + cell * 0.1);
+                        g.fillText(idle.ui.common.Lang.tr(String.valueOf(shown + 1)), at[0], at[1] + cell * 0.1);
                         mirrorPatternDrawn = 1;
                     }
                 }
@@ -609,7 +609,7 @@ public abstract class DimensionViewGrid extends DimensionViewBrane {
                         g.setGlobalAlpha(1);
                         g.setFill(BACK);
                         g.setFont(Font.font(Math.max(11, cell * 0.25)));
-                        g.fillText(String.valueOf(n + 1), at[0], at[1] + cell * 0.08);
+                        g.fillText(idle.ui.common.Lang.tr(String.valueOf(n + 1)), at[0], at[1] + cell * 0.08);
                         mirrorReproducedDrawn++;
                     }
                 }
@@ -620,7 +620,7 @@ public abstract class DimensionViewGrid extends DimensionViewBrane {
                         g.setGlobalAlpha(1);
                         g.setFill(success ? MIRROR_DONE : MIRROR_WRONG);
                         g.setFont(Font.font(null, FontWeight.BOLD, 22));
-                        g.fillText((success ? "Réussi ! +" : "Manqué : +") + Format.darkMatter(BigNum.of(game.mirrorLastGain())),
+                        g.fillText(idle.ui.common.Lang.tr((success ? "Réussi ! +" : "Manqué : +") + Format.darkMatter(BigNum.of(game.mirrorLastGain()))),
                                 w / 2, top + rows * cell + 30);
                     }
                 }
@@ -665,13 +665,13 @@ public abstract class DimensionViewGrid extends DimensionViewBrane {
             g.strokeRoundRect(left - 6 - 10 * t, top - 6 - 10 * t, columns * cell + 12 + 20 * t, rows * cell + 12 + 20 * t, 12, 12);
             g.setFill(MIRROR_LIT);
             g.setFont(Font.font(null, FontWeight.BOLD, 20));
-            g.fillText("Le plateau s'agrandit !", w / 2, top + rows * cell / 2);
+            g.fillText(idle.ui.common.Lang.tr("Le plateau s'agrandit !"), w / 2, top + rows * cell / 2);
         }
         if (open) {
             g.setGlobalAlpha(1);
             g.setFill(Color.WHITE);
             g.setFont(Font.font(14));
-            g.fillText(mirrorStatus(), w / 2, top - 16);
+            g.fillText(idle.ui.common.Lang.tr(mirrorStatus()), w / 2, top - 16);
         }
         g.setGlobalAlpha(1);
     }

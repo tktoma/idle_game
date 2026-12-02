@@ -8,11 +8,12 @@ import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 
 /**
- * La rangée « Quantité » (« Quantité par achat » jusqu'à la 0.308) : un niveau, dix, ou tout ce qui est à portée. Les particules et les atomes ont
+ * La rangée « Quantité » (« Quantité par achat » jusqu'à la 0.308) : un niveau, dix, tout ce qui est à portée, ou
+ * (version 0.323) tout le chemin jusqu'au prochain palier. Les particules et les atomes ont
  * chacun la leur, qui règlent le même choix ({@link Settings#buyAmount()}) ; seule la couleur du bouton éclairé change.
  */
 public final class BuyAmountRow extends HBox {
-    /** Style des trois boutons de quantité ; celui qui est choisi est éclairé. */
+    /** Style des quatre boutons de quantité ; celui qui est choisi est éclairé. */
     private static final String STYLE = "-fx-font-size: 12px; -fx-padding: 3 12; -fx-cursor: hand;"
             + " -fx-background-radius: 6; -fx-border-radius: 6;";
 
@@ -31,6 +32,7 @@ public final class BuyAmountRow extends HBox {
         for (Settings.BuyAmount amount : Settings.BuyAmount.values()) {
             Button button = new Button(amount.label());
             button.setFocusTraversable(false);
+            Labels.tip(button, amount.tip());
             button.setOnAction(event -> {
                 settings.setBuyAmount(amount);
                 refresh.run();
@@ -40,7 +42,7 @@ public final class BuyAmountRow extends HBox {
         }
     }
 
-    /** Les trois boutons, par quantité. */
+    /** Les quatre boutons, par quantité. */
     public Map<Settings.BuyAmount, Button> buttons() { return buttons; }
 
     /** Éclaire de cette couleur le bouton de la quantité choisie, les autres restent sombres. */

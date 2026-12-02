@@ -221,8 +221,8 @@ final class Chrome extends Canvas {
         double bottom = top + (rows - 1) * MARGIN;
         for (int c = 0; c < columns; c++) {
             String glyph = c == 0 || c == columns - 1 ? "+" : "-";
-            g.fillText(glyph, left + c * cell, top);
-            g.fillText(glyph, left + c * cell, bottom);
+            g.fillText(idle.ui.common.Lang.tr(glyph), left + c * cell, top);
+            g.fillText(idle.ui.common.Lang.tr(glyph), left + c * cell, bottom);
         }
         for (int r = 1; r < rows - 1; r++) {
             g.fillText("|", left, top + r * MARGIN);
@@ -259,8 +259,8 @@ final class Chrome extends Canvas {
         g.strokeRect(x + 4.5, y + 4.5, cw - 8, ch - 8);
         g.setFill(CARTOUCHE_INK);
         g.setFont(TITLE);
-        g.fillText("IDLE", x + 12, y + 26);
+        g.fillText(idle.ui.common.Lang.tr("IDLE"), x + 12, y + 26);
         g.setFont(MONO_SMALL);
-        g.fillText(VERSION_LINE, x + 12, y + 42);
+        g.fillText(idle.ui.common.Lang.tr(VERSION_LINE), x + 12, y + 42);
     }
 }

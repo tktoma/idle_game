@@ -310,7 +310,7 @@ public final class HadronsPage extends VBox {
 
     /** Recopie la partie : les gluons, les quarks en main, chaque hadron, les paliers, seulement si quelque chose a changé. */
     public void refresh() {
-        gluonsTab.setText("Gluons" + Readiness.dot(Readiness.Kind.HADRONS, ready(game)));
+        gluonsTab.setText(idle.ui.common.Lang.tr("Gluons" + Readiness.dot(Readiness.Kind.HADRONS, ready(game))));
         boolean exotic = game.isExoticHadronsUnlocked();
         boolean kept = game.isTreeBubbleBought(TreeBubble.ANCIENT_LEFT);
         StringBuilder key = new StringBuilder().append(Detail.shown()).append(Card.signsShown()).append(exotic).append(kept)
@@ -325,7 +325,7 @@ public final class HadronsPage extends VBox {
         for (GluonMilestone milestone : GluonMilestone.values()) if (game.isGluonMilestoneReached(milestone)) reached++;
         head.set(Format.whole(gluons), "paliers atteints : " + reached + " / " + GluonMilestone.values().length);
         for (Quark quark : KEPT) {
-            quarks.get(quark).setText(quark.symbol() + "  " + quark.label() + " : " + Format.whole(game.state().quarks(quark)));
+            quarks.get(quark).setText(idle.ui.common.Lang.tr(quark.symbol() + "  " + quark.label() + " : " + Format.whole(game.state().quarks(quark))));
         }
         Labels.tip(quarksTitle, "Les gluons lient les quarks du collisionneur en hadrons : chacun prend ses quarks, un antiquark "
                 + "(la barre de la formule) coûte un quark de sa saveur. Chaque sorte renforce une grandeur, ou divise un prix, "
@@ -343,10 +343,10 @@ public final class HadronsPage extends VBox {
             cards.get(hadron).show(state, hadron.formula(), "", hadron.label(), hadron.detail(),
                     "Il prend " + recipeWords(hadron) + ". Lier tout en assemble autant que les quarks en main le permettent.",
                     recipe(hadron), Format.whole(owned) + (owned > 1 ? " possédés" : " possédé"));
-            bonuses.get(hadron).setText(bonusText(hadron, owned, bindable));
+            bonuses.get(hadron).setText(idle.ui.common.Lang.tr(bonusText(hadron, owned, bindable)));
             bindOne.get(hadron).setDisable(bindable <= 0);
             bindAll.get(hadron).setDisable(bindable <= 0);
-            bindAll.get(hadron).setText("Lier tout (" + Format.whole(bindable) + ")");
+            bindAll.get(hadron).setText(idle.ui.common.Lang.tr("Lier tout (" + Format.whole(bindable) + ")"));
             Button here = bindHere.get(hadron);
             boolean open = game.isHadronAvailable(hadron);
             here.setVisible(open);

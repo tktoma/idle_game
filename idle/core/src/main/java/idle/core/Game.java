@@ -190,13 +190,13 @@ public final class Game extends GameFinale {
     // ------------------------------------------------------------------
 
     /** Part du temps d'absence qui compte au premier acte, avant la première explosion. */
-    public static final double OFFLINE_RATE_PARTICLES = 0.10;
+    public static final double OFFLINE_RATE_PARTICLES = Balance.Knob.OFFLINE_RATE_PARTICLES.value();
     /** Part du temps d'absence qui compte au deuxième acte, de la première explosion au premier Big Bang. */
     private static final double OFFLINE_RATE_DARK_MATTER = 0.40;
     /** Part du temps d'absence qui compte au troisième acte, du premier Big Bang à l'univers. */
     private static final double OFFLINE_RATE_BIG_BANG = 0.70;
     /** Part du temps d'absence qui compte une fois l'univers formé : tout. */
-    public static final double OFFLINE_RATE_UNIVERSE = 1.0;
+    public static final double OFFLINE_RATE_UNIVERSE = Balance.Knob.OFFLINE_RATE_UNIVERSE.value();
 
     /** Vrai pendant que {@link Absence} rejoue le temps passé jeu fermé. */
     private boolean away = false;

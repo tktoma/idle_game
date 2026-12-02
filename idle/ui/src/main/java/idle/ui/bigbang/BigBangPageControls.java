@@ -45,7 +45,7 @@ public abstract class BigBangPageControls extends BigBangPageBase {
         button.setVisible(unlocked);
         button.setManaged(unlocked);
         if (!unlocked) return;
-        button.setText(ready == 0 ? what + " : rien de prêt" : what + " (" + ready + ")");
+        button.setText(idle.ui.common.Lang.tr(ready == 0 ? what + " : rien de prêt" : what + " (" + ready + ")"));
         button.setDisable(ready == 0);
     }
 
@@ -352,13 +352,13 @@ public abstract class BigBangPageControls extends BigBangPageBase {
         if (!open) return;
         CycleChoice chosen = game.cycleChoice();
         // Version 0.315 : le titre seul ; ce que donne le choix fait, et sa durée, au survol.
-        cycleTitle.setText("Choix du cycle :");
+        cycleTitle.setText(idle.ui.common.Lang.tr("Choix du cycle :"));
         Labels.tip(cycleTitle, chosen == null ? "Un seul choix, jusqu'au prochain Big Bang."
                 : chosen.label() + " : " + chosen.effect() + " Jusqu'au prochain Big Bang.");
         cycleButtons.forEach((choice, button) -> {
             boolean on = choice == chosen;
             button.setDisable(chosen != null && !on);
-            button.setText(choice.label() + (chosen == null ? " : " + choice.effect() : ""));
+            button.setText(idle.ui.common.Lang.tr(choice.label() + (chosen == null ? " : " + choice.effect() : "")));
             Labels.tip(button, chosen == null ? "" : choice.effect());
             button.setStyle("-fx-font-size: 12px; -fx-padding: 4 12; -fx-cursor: hand; -fx-background-radius: 6; -fx-border-radius: 6;"
                     + (on ? " -fx-text-fill: #10151f; -fx-background-color: " + GameApp.BIG_BANG_COLOR + ";"

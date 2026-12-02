@@ -170,7 +170,7 @@ final class SkySkinArt {
             case SKY_PLATE -> {
                 g.setFont(SCRIPT);
                 g.setFill(INK);
-                g.fillText(name, x, y);
+                g.fillText(idle.ui.common.Lang.tr(name), x, y);
                 double half = 0.5 * 5.6 * name.length();
                 g.setStroke(INK);
                 g.setLineWidth(0.7);
@@ -185,12 +185,12 @@ final class SkySkinArt {
                 g.strokeRoundRect(x - wide / 2, y - 10, wide, 14, 3, 3);
                 g.setFont(SMALL);
                 g.setFill(PLAQUE_TEXT);
-                g.fillText(name, x, y);
+                g.fillText(idle.ui.common.Lang.tr(name), x, y);
             }
             default -> {
                 g.setFont(SMALL);
                 g.setFill(MOBILE_TEXT);
-                g.fillText(name, x, y);
+                g.fillText(idle.ui.common.Lang.tr(name), x, y);
             }
         }
     }

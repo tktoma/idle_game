@@ -1,11 +1,6 @@
 package idle.ui.bigbang;
 
 import idle.core.sky.Body;
-import idle.core.universe.Skin;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Random;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.*;
 import javafx.scene.shape.*;

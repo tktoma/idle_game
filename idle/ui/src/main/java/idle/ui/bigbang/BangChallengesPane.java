@@ -93,8 +93,8 @@ public final class BangChallengesPane extends VBox {
         grid.setManaged(unlocked);
         BangChallenge active = game.activeBangChallenge();
         if (!unlocked) {
-            intro.setText("Ils s'ouvrent au cinquième Big Bang : refaire un Big Bang sous une contrainte, pour une "
-                    + "récompense qui reste.");
+            intro.setText(idle.ui.common.Lang.tr("Ils s'ouvrent au cinquième Big Bang : refaire un Big Bang sous une contrainte, pour une "
+                    + "récompense qui reste."));
             Labels.tip(intro, "");
             return;
         }
@@ -117,7 +117,7 @@ public final class BangChallengesPane extends VBox {
                 + ElementText.number(Game.BANG_UNIVERSE_MATURATION) + ", vitesse des sondes ×"
                 + ElementText.number(Game.BANG_UNIVERSE_PROBE_SPEED) + ", récompenses des sondes ×"
                 + ElementText.number(Game.BANG_UNIVERSE_PROBE_REWARDS) + ".");
-        if (!shown.equals(intro.getText())) intro.setText(shown);
+        if (!idle.ui.common.Lang.tr(shown).equals(intro.getText())) intro.setText(idle.ui.common.Lang.tr(shown));
         Labels.tip(intro, count + second + " Commencer un défi "
                 + "remet la partie à zéro comme un Big Bang, sans en compter un ; le Big Bang suivant le réussit."
                 + " Tout ce qu'un Big Bang garde est gardé : l'arbre de matière noire, les défis d'explosion "

@@ -292,7 +292,7 @@ public final class AvatarView extends Canvas {
         g.setFont(Font.font("serif", s * 0.085));
         g.setTextAlign(TextAlignment.RIGHT);
         g.setTextBaseline(VPos.BOTTOM);
-        g.fillText(Integer.toString(stampValue), s - x * 0.55, s - x * 0.2);
+        g.fillText(idle.ui.common.Lang.tr(Integer.toString(stampValue)), s - x * 0.55, s - x * 0.2);
         // Le cachet, en encre : un rond dont on ne voit qu'une partie, à cheval sur le coin en haut à droite de l'image.
         g.setGlobalAlpha(0.55);
         g.setLineWidth(Math.max(1, s / 55));
@@ -329,7 +329,7 @@ public final class AvatarView extends Canvas {
             g.setFont(Font.font("serif", FontPosture.ITALIC, s * 0.085));
             g.setTextAlign(TextAlignment.CENTER);
             g.setTextBaseline(VPos.CENTER);
-            g.fillText(avatar.label(), c, top + margin + inner + (height - margin - inner) / 2);
+            g.fillText(idle.ui.common.Lang.tr(avatar.label()), c, top + margin + inner + (height - margin - inner) / 2);
         }
         g.restore();
     }

@@ -159,8 +159,11 @@ public abstract class GameDarkMatter extends GameParticles {
             }
         }
         Map<String, Integer> cadences = keepAutomations ? state.automationSpeedLevels() : Map.of();
+        // Version 0.320 : l'explosion ne rompt pas le calme du Big Bang ; seul un achat du joueur le fait.
+        double calm = state.bangCalm();
 
         state.clearMatter();
+        state.setBangCalm(calm);
 
         for (Map.Entry<String, Integer> level : keptLevels.entrySet()) {
             Upgrade upgrade = upgrades.get(level.getKey());

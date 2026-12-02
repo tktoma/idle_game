@@ -90,9 +90,13 @@ class PagesEpureesTest {
             idle.ui.common.Card card = new idle.ui.common.Card(GameApp.ATOMS_COLOR);
             card.setRound(150);
             card.show(idle.ui.common.Card.State.READY, "10", "F", "Fusion des générateurs", "+2.56e25 atomes", "", "", "");
-            new Scene(new StackPane(card), 400, 400);
-            card.applyCss();
-            card.layout();
+            // Version 0.322 : la mise en page part de la racine, sinon la carte n'a pas encore sa taille (0 × 0) et son
+            // contenu, centré, sort par le haut (l'essai échouait sur GitHub, à −29 px).
+            StackPane root = new StackPane(card);
+            new Scene(root, 400, 400);
+            root.applyCss();
+            root.layout();
+            assertEquals(150, card.getHeight(), 0.5, "le rond a son diamètre");
             // Version 0.316 : le nombre et la touche se resserrent au milieu ; aucun ne touche le bord du rond.
             javafx.scene.Node head = card.getChildren().get(0);
             assertTrue(head.getLayoutBounds().getWidth() < 110, "la ligne du haut tient dans le rond : " + head.getLayoutBounds());

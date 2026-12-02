@@ -50,39 +50,39 @@ public abstract class BigBangPageRefresh extends BigBangPageControls {
         Labels.tip(head.value(), "Partie en cours depuis " + Format.duration(game.stats().runTime())
                 + ". Le prochain Big Bang se déclenche au bout de l'arbre de matière noire.");
         long created = game.moleculesCreated();
-        moleculesTab.setText(created > 0 ? "Molécules (" + Format.count(BigNum.of(created)) + ")" : "Molécules");
-        expansionTab.setText(tabName("Expansion de la matière", "Expansion") + Readiness.dot(Readiness.Kind.COMET, Readiness.of(game).comet()));
+        moleculesTab.setText(idle.ui.common.Lang.tr(created > 0 ? "Molécules (" + Format.count(BigNum.of(created)) + ")" : "Molécules"));
+        expansionTab.setText(idle.ui.common.Lang.tr(tabName("Expansion de la matière", "Expansion") + Readiness.dot(Readiness.Kind.COMET, Readiness.of(game).comet())));
         // Le point dit qu'un palier ouvert peut se payer.
         boolean canPay = false;
         for (BigBangMilestone milestone : game.bigBangMilestones()) canPay |= game.canBuyBigBangMilestone(milestone);
-        milestonesTab.setText("Paliers (" + game.bigBangMilestonesReached() + "/" + game.bigBangMilestones().size() + ")"
-                + Readiness.dot(Readiness.Kind.MILESTONES, canPay));
+        milestonesTab.setText(idle.ui.common.Lang.tr("Paliers (" + game.bigBangMilestonesReached() + "/" + game.bigBangMilestones().size() + ")"
+                + Readiness.dot(Readiness.Kind.MILESTONES, canPay)));
         // Le rassemblement n'a son onglet qu'une fois ouvert ; si on le regardait et qu'il se referme (remise à zéro), retour au début.
         boolean states = game.isStatesUnlocked();
         statesTab.setVisible(states);
         statesTab.setManaged(states);
         int formed = game.substancesFormed();
         Readiness ready = Readiness.of(game);
-        statesTab.setText((formed > 0 ? tabName("États de la matière", "États") + " (" + formed + ")" : tabName("États de la matière", "États")) + Readiness.dot(Readiness.Kind.SKY, ready.states()));
+        statesTab.setText(idle.ui.common.Lang.tr((formed > 0 ? tabName("États de la matière", "États") + " (" + formed + ")" : tabName("États de la matière", "États")) + Readiness.dot(Readiness.Kind.SKY, ready.states())));
         if (selected == 3 && !states) select(0);
         boolean assemblies = game.isAssembliesUnlocked();
         assembliesTab.setVisible(assemblies);
         assembliesTab.setManaged(assemblies);
         int assembled = game.assembliesFormed();
-        assembliesTab.setText((assembled > 0 ? "Assemblages (" + assembled + ")" : "Assemblages") + Readiness.dot(Readiness.Kind.SKY, ready.assemblies()));
+        assembliesTab.setText(idle.ui.common.Lang.tr((assembled > 0 ? "Assemblages (" + assembled + ")" : "Assemblages") + Readiness.dot(Readiness.Kind.SKY, ready.assemblies())));
         if (selected == 4 && !assemblies) select(0);
         boolean bodies = game.isBodiesUnlocked();
         bodiesTab.setVisible(bodies);
         bodiesTab.setManaged(bodies);
         int sky = game.bodiesFormed();
-        bodiesTab.setText((sky > 0 ? "Astres (" + sky + ")" : "Astres") + Readiness.dot(Readiness.Kind.SKY, ready.bodies()));
+        bodiesTab.setText(idle.ui.common.Lang.tr((sky > 0 ? "Astres (" + sky + ")" : "Astres") + Readiness.dot(Readiness.Kind.SKY, ready.bodies())));
         if (selected == BODIES && !bodies) select(0);
         // La galaxie n'a son onglet qu'à la première étoile.
         boolean galaxy = game.isGalaxyUnlocked();
         galaxyTab.setVisible(galaxy);
         galaxyTab.setManaged(galaxy);
-        galaxyTab.setText((game.cosmosFormed() == 0 ? "Cosmos" : game.nextCosmos() == null ? "Cosmos (formé)"
-                : "Cosmos (" + game.cosmosFormed() + "/" + Cosmos.values().length + ")") + Readiness.dot(Readiness.Kind.SKY, ready.cosmos()));
+        galaxyTab.setText(idle.ui.common.Lang.tr((game.cosmosFormed() == 0 ? "Cosmos" : game.nextCosmos() == null ? "Cosmos (formé)"
+                : "Cosmos (" + game.cosmosFormed() + "/" + Cosmos.values().length + ")") + Readiness.dot(Readiness.Kind.SKY, ready.cosmos())));
         // Version 0.316 : le texte d'en-tête du Cosmos, au survol de son sous-onglet.
         Labels.tip(galaxyTab, galaxyPane.introText());
         if (selected == 6 && !galaxy) select(0);
@@ -90,15 +90,15 @@ public abstract class BigBangPageRefresh extends BigBangPageControls {
         probesTab.setVisible(probes);
         probesTab.setManaged(probes);
         int waiting = game.state().probeRewards().size();
-        probesTab.setText((waiting > 0 ? "Sondes (" + waiting + ")" : "Sondes") + Readiness.dot(Readiness.Kind.PROBES, ProbesPane.ready(game)));
+        probesTab.setText(idle.ui.common.Lang.tr((waiting > 0 ? "Sondes (" + waiting + ")" : "Sondes") + Readiness.dot(Readiness.Kind.PROBES, ProbesPane.ready(game))));
         if (selected == 8 && !probes) select(0);
         boolean systems = game.isSolarSystemsUnlocked();
         systemsTab.setVisible(systems);
         systemsTab.setManaged(systems);
         int complete = game.solarSystemsComplete();
-        systemsTab.setText(tabName("Systèmes solaires", "Systèmes") + " (" + complete + "/" + Game.SYSTEMS_FOR_GALAXY + ")"
+        systemsTab.setText(idle.ui.common.Lang.tr(tabName("Systèmes solaires", "Systèmes") + " (" + complete + "/" + Game.SYSTEMS_FOR_GALAXY + ")"
                 + Readiness.dot(Readiness.Kind.SYSTEMS, systems && complete < Game.SYSTEMS_FOR_GALAXY && !game.freeForSystems(Body.Tier.PLANET).isEmpty()
-                        && (!game.state().solarSystems().isEmpty() || !game.freeForSystems(Body.Tier.STAR).isEmpty())));
+                        && (!game.state().solarSystems().isEmpty() || !game.freeForSystems(Body.Tier.STAR).isEmpty()))));
         if (selected == 9 && !systems) select(0);
         fitTabs(subTabs().getWidth());
         // La liste de courses accompagne les trois sous-pages où l'on forme quelque chose.
@@ -417,9 +417,9 @@ public abstract class BigBangPageRefresh extends BigBangPageControls {
             int[] place = places.getOrDefault(matter, new int[3]);
             shown += place[0];
             Label title = placeTitles.get(matter);
-            title.setText(MatterText.signed(matter) + (place[1] == 0 ? " : rien de rassemblé"
+            title.setText(idle.ui.common.Lang.tr(MatterText.signed(matter) + (place[1] == 0 ? " : rien de rassemblé"
                     : " : " + place[2] + (place[2] > 1 ? " molécules de " : " molécule de ") + place[1]
-                            + (place[1] > 1 ? " sortes" : " sorte")));
+                            + (place[1] > 1 ? " sortes" : " sorte"))));
             title.setVisible(place[0] > 0);
             title.setManaged(place[0] > 0);
         }
@@ -430,10 +430,10 @@ public abstract class BigBangPageRefresh extends BigBangPageControls {
         entrustAll.setManaged(entrust);
         if (entrust) {
             int entrusted = game.automatedMolecules();
-            entrustAll.setText(entrusted >= gatheredKinds ? "Tout retirer à la création automatique"
-                    : "Tout confier à la création automatique (" + (gatheredKinds - entrusted) + ")");
+            entrustAll.setText(idle.ui.common.Lang.tr(entrusted >= gatheredKinds ? "Tout retirer à la création automatique"
+                    : "Tout confier à la création automatique (" + (gatheredKinds - entrusted) + ")"));
         }
-        statesIntro.setText(shown == 0
+        statesIntro.setText(idle.ui.common.Lang.tr(shown == 0
                 ? "Créez d'abord une molécule : elle apparaîtra ici, dans le lieu où elle se rassemble."
                 : "À partir de " + Game.SUBSTANCE_MOLECULES + " molécules d'une sorte, un achat unique les rassemble dans le lieu "
                         + "de leur état. Un amas attire la matière : chaque création y ajoute alors plusieurs molécules d'un "
@@ -454,7 +454,7 @@ public abstract class BigBangPageRefresh extends BigBangPageControls {
                                 + ElementText.number(Molecule.State.CRYSTAL.exponent()) + " pour un cristal. C'est surtout par "
                                 + "l'amas que viennent les grands nombres : chaque création y ajoute une molécule, plus la "
                                 + "racine carrée de celles qu'il contient. Seules les molécules que vous avez déjà créées "
-                                + "sont montrées."));
+                                + "sont montrées.")));
     }
 
     /**
@@ -531,12 +531,12 @@ public abstract class BigBangPageRefresh extends BigBangPageControls {
             int[] counts = families.getOrDefault(family, new int[2]);
             shown += counts[0];
             Label title = familyTitles.get(family);
-            title.setText(family.label() + (counts[1] == 0 ? "" : " : " + counts[1] + (counts[1] > 1 ? " formés" : " formé")));
+            title.setText(idle.ui.common.Lang.tr(family.label() + (counts[1] == 0 ? "" : " : " + counts[1] + (counts[1] > 1 ? " formés" : " formé"))));
             title.setVisible(counts[0] > 0);
             title.setManaged(counts[0] > 0);
         }
         showBulk(assembleAll, game.isBulkFormUnlocked() && shown > 0, "Tout assembler", game.assembliesReady());
-        assembliesIntro.setText(shown == 0
+        assembliesIntro.setText(idle.ui.common.Lang.tr(shown == 0
                 ? "Créez d'abord des molécules : les assemblages qu'elles permettent apparaîtront ici."
                 : "Plusieurs sortes de molécules rassemblées, par centaines, forment une matière de la nature : une roche, un "
                         + "minerai, une eau, un gaz. Un achat unique, qui ne consomme rien."
@@ -545,7 +545,7 @@ public abstract class BigBangPageRefresh extends BigBangPageControls {
                                 + "celles de la matière réelle : la base par centaines, les traces à l'unité. Un assemblage "
                                 + "augmente la grandeur de sa famille de 100 % par "
                                 + ElementText.number(Assembly.MOLECULES_PER_WHOLE) + " molécules. Rien de vivant ici, et rien de fabriqué. Seuls "
-                                + "les assemblages dont vous avez créé au moins un ingrédient sont montrés."));
+                                + "les assemblages dont vous avez créé au moins un ingrédient sont montrés.")));
     }
 
     /** Ce que donne un assemblage, en quelques mots : « Atomes par fusion +135 % ». */

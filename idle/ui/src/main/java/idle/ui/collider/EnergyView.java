@@ -373,18 +373,18 @@ public final class EnergyView extends Canvas {
                 g.setFill(BACK);
                 g.setFont(Font.font(s * 0.62));
                 g.setTextAlign(TextAlignment.CENTER);
-                g.fillText(spark.quark, spark.x, spark.y + s * 0.22);
+                g.fillText(idle.ui.common.Lang.tr(spark.quark), spark.x, spark.y + s * 0.22);
                 if (spark.text != null) {
                     g.setFill(spark.color);
                     g.setFont(Font.font(12));
-                    g.fillText(spark.text, spark.x + s * 0.9, spark.y - s * 0.4);
+                    g.fillText(idle.ui.common.Lang.tr(spark.text), spark.x + s * 0.9, spark.y - s * 0.4);
                 }
                 g.setTextAlign(TextAlignment.LEFT);
             } else if (spark.text != null) {
                 g.setFont(Font.font(14));
                 g.setTextAlign(TextAlignment.CENTER);
                 g.setFill(spark.color);
-                g.fillText(spark.text, spark.x, spark.y);
+                g.fillText(idle.ui.common.Lang.tr(spark.text), spark.x, spark.y);
                 g.setTextAlign(TextAlignment.LEFT);
             } else if (DetectorSkinArt.drawsSparks(sparkSkin)) {
                 DetectorSkinArt.spark(g, sparkSkin, spark.x, spark.y, spark.color, fade, time, index);
@@ -403,18 +403,18 @@ public final class EnergyView extends Canvas {
         g.setTextAlign(TextAlignment.CENTER);
         g.setFont(Font.font(13));
         g.setFill(text);
-        g.fillText("+" + ColliderPane.rate(game.colliderEnergyPerSecond()) + " énergie par seconde", cx(), cy() + 5);
+        g.fillText(idle.ui.common.Lang.tr("+" + ColliderPane.rate(game.colliderEnergyPerSecond()) + " énergie par seconde"), cx(), cy() + 5);
         g.setFont(Font.font(11));
         g.setFill(catchable ? GOLD : dim);
-        g.fillText(catchable ? "ils se croisent : cliquer !" : crossing ? "croisement capté" : "cliquer quand les faisceaux se croisent en bas",
+        g.fillText(idle.ui.common.Lang.tr(catchable ? "ils se croisent : cliquer !" : crossing ? "croisement capté" : "cliquer quand les faisceaux se croisent en bas"),
                 cx(), h - 8);
         // En haut à gauche : la chance d'une collision à chaque croisement.
         g.setTextAlign(TextAlignment.LEFT);
         g.setFont(Font.font(12));
         g.setFill(text);
-        g.fillText("Chance de collision : " + Math.round(game.collisionChance() * 100) + " %", 12, 18);
+        g.fillText(idle.ui.common.Lang.tr("Chance de collision : " + Math.round(game.collisionChance() * 100) + " %"), 12, 18);
         g.setFill(dim);
-        g.fillText("un croisement toutes les " + seconds(game.colliderPeriod()) + " s", 12, 34);
+        g.fillText(idle.ui.common.Lang.tr("un croisement toutes les " + seconds(game.colliderPeriod()) + " s"), 12, 34);
         g.setTextAlign(TextAlignment.LEFT);
         // Le flash de l'appareil photo, par-dessus tout.
         detectorArt.flash(g, detector, w, h);

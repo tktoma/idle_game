@@ -136,11 +136,11 @@ public abstract class DimensionViewDuration extends DimensionViewVolume {
         g.setFill(Color.WHITE);
         g.setTextAlign(TextAlignment.CENTER);
         g.setFont(Font.font(14));
-        g.fillText(!held ? "Tenir" : full ? "Relâchez" : String.format(Locale.ROOT, "%.1f s", game.durationHeldSeconds()),
+        g.fillText(idle.ui.common.Lang.tr(!held ? "Tenir" : full ? "Relâchez" : String.format(Locale.ROOT, "%.1f s", game.durationHeldSeconds())),
                 cx, cy + 5);
         if (held) {
             g.setFont(Font.font(16));
-            g.fillText("+" + Format.darkMatter(BigNum.of(game.durationPending())), cx, cy - button - 18);
+            g.fillText(idle.ui.common.Lang.tr("+" + Format.darkMatter(BigNum.of(game.durationPending()))), cx, cy - button - 18);
         }
         // Les éclats donnés au relâchement montent du bouton.
         for (Pickup pickup : durationPickups) {
@@ -149,7 +149,7 @@ public abstract class DimensionViewDuration extends DimensionViewVolume {
             g.setFill(Color.WHITE);
             g.setGlobalAlpha(Math.max(0, 1 - t));
             g.setFont(Font.font(20));
-            g.fillText(pickup.text, pickup.x, pickup.y - button - 24 - 50 * t);
+            g.fillText(idle.ui.common.Lang.tr(pickup.text), pickup.x, pickup.y - button - 24 - 50 * t);
         }
         g.setGlobalAlpha(1);
     }

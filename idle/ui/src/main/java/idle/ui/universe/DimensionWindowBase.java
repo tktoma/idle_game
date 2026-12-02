@@ -660,7 +660,7 @@ public abstract class DimensionWindowBase extends BorderPane {
         mirrorPace.valueProperty().addListener((observable, before, pace) -> {
             game.setMirrorPace(pace.doubleValue());
             onMirrorPace.accept(game.mirrorPace());
-            mirrorPaceText.setText(mirrorPaceText());
+            mirrorPaceText.setText(idle.ui.common.Lang.tr(mirrorPaceText()));
         });
         mirrorPaceText.setStyle("-fx-font-size: 13px; -fx-text-fill: #c8d4ea;");
         mirrorPaceText.setMinWidth(230);
@@ -820,19 +820,19 @@ public abstract class DimensionWindowBase extends BorderPane {
         linePane.setVisible(line);
         linePane.setManaged(line);
         if (!line) return;
-        shards.setText("Segments de la ligne : " + shardText(game.state().dimensionShards())
-                + "   (+" + rate(game.lineShardsPerSecond()) + " par seconde)");
+        shards.setText(idle.ui.common.Lang.tr("Segments de la ligne : " + shardText(game.state().dimensionShards())
+                + "   (+" + rate(game.lineShardsPerSecond()) + " par seconde)"));
         threshold(threshold, game.isLineThresholdReached(), game.state().dimensionShardsEarned(), Game.LINE_THRESHOLD, "segments gagnés", 1);
         if (changed(lineDetail, Detail.shown() + "/" + game.lineTicks() + "/" + game.lineBalls() + "/" + game.lineCount() + "/"
                 + game.lineSpeed() + "/" + game.lineShardsPerTouch())) {
-            lineDetail.setText(Detail.only("Chaque boule va d'un bout à l'autre de sa ligne en " + seconds(game.lineHalfTrip())
+            lineDetail.setText(idle.ui.common.Lang.tr(Detail.only("Chaque boule va d'un bout à l'autre de sa ligne en " + seconds(game.lineHalfTrip())
                     + " s, puis revient ; à chaque aller, elle touche tous les traits sauf celui d'où elle part, et chaque trait "
                     + "touché donne " + shardText(game.lineShardsPerTouch()) + " segment. " + game.lineCount()
                     + (game.lineCount() > 1 ? " lignes" : " ligne") + " de " + game.lineTicks() + " traits, " + game.lineBalls()
                     + (game.lineBalls() > 1 ? " boules" : " boule") + " sur chacune. La ligne joue seule, fenêtre fermée et pendant "
                     + "l'absence, comme le reste du jeu. Les segments, le seuil et les améliorations de la ligne traversent les univers ; le seuil "
                     + "marque la dimension d'un rond vert, et les segments paient aussi le débit de l'arrosoir et le "
-                    + "remplissage du chrono, dans les améliorations de la graine."));
+                    + "remplissage du chrono, dans les améliorations de la graine.")));
             lineDetail.setVisible(!lineDetail.getText().isEmpty());
             lineDetail.setManaged(lineDetail.isVisible());
         }
@@ -842,9 +842,9 @@ public abstract class DimensionWindowBase extends BorderPane {
 
     /** Le seuil d'une dimension : atteint, elle porte son rond vert ; sinon, ce qu'on a gagné sur ce qu'il faut. */
     static void threshold(Label label, boolean reached, double earned, double limit, String gained, int number) {
-        label.setText(reached
+        label.setText(idle.ui.common.Lang.tr(reached
                 ? "Seuil atteint : " + shardText(limit) + " " + gained + ", la dimension " + number + " porte son rond vert"
-                : "Seuil : " + shardText(earned) + " / " + shardText(limit) + " " + gained);
+                : "Seuil : " + shardText(earned) + " / " + shardText(limit) + " " + gained));
     }
 
     /** Le nombre d'un champ de coordonnée, ou −1 s'il n'en est pas un. */

@@ -96,27 +96,27 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
             Button button = buttons.get(upgrade);
             boolean full = level.applyAsInt(upgrade) >= max.applyAsInt(upgrade);
             double price = cost.applyAsDouble(upgrade);
-            button.setText(describe.apply(upgrade) + "\n" + (full ? "Au maximum" : "Prix : " + shardText(price) + unit + (price < 2 ? "" : "s")));
+            button.setText(idle.ui.common.Lang.tr(describe.apply(upgrade) + "\n" + (full ? "Au maximum" : "Prix : " + shardText(price) + unit + (price < 2 ? "" : "s"))));
             button.setDisable(!canBuy.test(upgrade));
             paintUpgrade(button, canBuy.test(upgrade), full, accent);
         }
     }
 
     void refreshPlane() {
-        planeShards.setText("Facettes du plan : " + shardText(game.state().planeShards()));
+        planeShards.setText(idle.ui.common.Lang.tr("Facettes du plan : " + shardText(game.state().planeShards())));
         // Le seuil du plan, comme celui de la ligne : son rond vert (version 0.139 : il n'ouvre plus de palier de la graine).
         threshold(planeThreshold, game.isPlaneThresholdReached(), game.state().planeShardsEarned(), Game.PLANE_THRESHOLD, "facettes gagnées", 2);
-        planeHint.setText("Z Q S D (ou les flèches) déplacent le point. Passez sur un éclat pour le ramasser."
+        planeHint.setText(idle.ui.common.Lang.tr("Z Q S D (ou les flèches) déplacent le point. Passez sur un éclat pour le ramasser."
                 + (game.isDimensionAutoPlayed(2)
                         ? " Visée automatique : touches lâchées, le point file seul vers l'éclat le plus proche (il reprend sa direction "
-                                + cadence(2) + ")." : ""));
+                                + cadence(2) + ")." : "")));
         paintUpgrades(planeButtons, this::describe, game::planeLevel, Game.PlaneUpgrade::max, game::planeCost, game::canBuyPlane, " facette", color(2));
         if (changed(planeDetail, Detail.shown() + "/" + game.planeMaxShards() + "/" + game.planeSpawnSeconds() + "/" + game.planeValue())) {
-            planeDetail.setText(Detail.only("Un éclat apparaît toutes les " + seconds(game.planeSpawnSeconds()) + " s, "
+            planeDetail.setText(idle.ui.common.Lang.tr(Detail.only("Un éclat apparaît toutes les " + seconds(game.planeSpawnSeconds()) + " s, "
                     + game.planeMaxShards() + " à la fois au plus ; le point qui passe dessus le ramasse, pour "
                     + shardText(game.planeValue()) + " facette" + (game.planeValue() >= 2 ? "s" : "") + ". Les facettes, le seuil et "
                     + "les améliorations du plan traversent les univers ; le seuil marque la dimension d'un rond vert, et les "
-                    + "facettes paient aussi l'étage du chrono et sa réserve, dans les améliorations de la graine."));
+                    + "facettes paient aussi l'étage du chrono et sa réserve, dans les améliorations de la graine.")));
             planeDetail.setVisible(!planeDetail.getText().isEmpty());
             planeDetail.setManaged(planeDetail.isVisible());
         }
@@ -127,11 +127,11 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
      * s'achètent pas pendant une plongée ; dedans, ce qu'on y fait et le temps qu'il reste.
      */
     void refreshVolume() {
-        volumeShards.setText("Sphères du volume : " + shardText(game.state().volumeShards()));
+        volumeShards.setText(idle.ui.common.Lang.tr("Sphères du volume : " + shardText(game.state().volumeShards())));
         threshold(volumeThreshold, game.isVolumeThresholdReached(), game.state().volumeShardsEarned(), Game.VOLUME_THRESHOLD, "sphères gagnées", 3);
         boolean outside = view.dive() == DimensionView.Dive.OUTSIDE;
         boolean diving = game.isDimensionAutoPlayed(3);
-        volumeHint.setText((diving ? "Plongée automatique : elle replonge seule et cueille une boule " + cadence(3)
+        volumeHint.setText(idle.ui.common.Lang.tr((diving ? "Plongée automatique : elle replonge seule et cueille une boule " + cadence(3)
                 + " ; vous pouvez cueillir avec elle. " : "") + switch (view.dive()) {
             case OUTSIDE -> diving ? "Les améliorations s'achètent ici, entre deux plongées."
                     : "Cliquez le cube pour y plonger, " + seconds(game.volumeDiveSeconds()) + " s par plongée. "
@@ -145,9 +145,9 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                     : "Souris rendue : cliquez dans la vue pour reprendre la caméra libre. ")
                     + "Le cube vous rejette dans " + seconds(game.volumeTimeLeft()) + " s.";
             case LEAVING -> "Le cube vous rejette : les améliorations reviennent.";
-        });
+        }));
         if (changed(volumeDetail, Detail.shown() + "/" + game.volumeLevel(Game.VolumeUpgrade.SPAWN) + "/" + game.volumeLevel(Game.VolumeUpgrade.COUNT))) {
-            volumeDetail.setText(Detail.only("Une plongée commence quand la vue arrive au centre du cube. Une "
+            volumeDetail.setText(idle.ui.common.Lang.tr(Detail.only("Une plongée commence quand la vue arrive au centre du cube. Une "
                 + "boule apparaît aussitôt, puis une toutes les " + seconds(game.volumeSpawnSeconds()) + " s, "
                 + game.volumeMaxBalls() + " à la fois au plus, entre " + shardText(Game.VOLUME_SPAWN_NEAR) + " et "
                 + shardText(Game.VOLUME_SPAWN_FAR) + " du centre. Le clic droit cueille la plus proche que traverse le "
@@ -157,12 +157,12 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                 + "dans le cube et y reste retenue : chaque mouvement tourne le regard et elle revient seule au centre. "
                 + "Échap la rend sans finir la plongée, un clic dans la vue la reprend ; quand le jeu n'a pas la main "
                 + "(Alt+Tab), elle n'est jamais retenue. Si le système refuse de la déplacer, pousser un bord fait tourner "
-                + "le regard sans fin."));
+                + "le regard sans fin.")));
             volumeDetail.setVisible(!volumeDetail.getText().isEmpty());
             volumeDetail.setManaged(volumeDetail.isVisible());
         }
-        freeCameraButton.setText(view.freeCamera() ? "Caméra libre : activée (le regard suit la souris)"
-                : "Caméra libre : coupée (clic gauche tenu pour regarder)");
+        freeCameraButton.setText(idle.ui.common.Lang.tr(view.freeCamera() ? "Caméra libre : activée (le regard suit la souris)"
+                : "Caméra libre : coupée (clic gauche tenu pour regarder)"));
         // Dedans, la rangée se cache mais garde sa place : le cube ne se déplace pas pendant la plongée.
         volumeRow.setVisible(outside);
         paintUpgrades(volumeButtons, this::describe, game::volumeLevel, Game.VolumeUpgrade::max, game::volumeCost,
@@ -171,10 +171,10 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
 
     /** La durée : ses éclats, son seuil, ce qu'on y fait ; ses améliorations, bouton relâché. */
     void refreshDuration() {
-        durationShards.setText("Instants de la durée : " + shardText(game.state().durationShards()));
+        durationShards.setText(idle.ui.common.Lang.tr("Instants de la durée : " + shardText(game.state().durationShards())));
         threshold(durationThreshold, game.isDurationThresholdReached(), game.state().durationShardsEarned(), Game.DURATION_THRESHOLD, "instants gagnés", 4);
         boolean held = game.isDurationHeld();
-        durationHint.setText(game.isDimensionAutoPlayed(4)
+        durationHint.setText(idle.ui.common.Lang.tr(game.isDimensionAutoPlayed(4)
                 ? "Appui automatique : tenu " + seconds(game.durationHeldSeconds()) + " s sur " + seconds(game.durationMaxSeconds())
                         + " s, il relâche seul au centre (+" + shardText(game.durationRewardFor(game.durationMaxSeconds()))
                         + ") et rappuie " + cadence(4) + ". Les améliorations s'achètent quand même, et valent dès le cycle en cours."
@@ -185,18 +185,18 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                 : game.durationProgress() >= 1
                 ? "Les spirales sont au centre : tenir plus ne rapporte plus rien. Relâchez pour gagner +" + shardText(game.durationPending()) + "."
                 : "Tenu " + seconds(game.durationHeldSeconds()) + " s sur " + seconds(game.durationMaxSeconds())
-                        + " : relâcher maintenant donnerait +" + shardText(game.durationPending()) + ".");
+                        + " : relâcher maintenant donnerait +" + shardText(game.durationPending()) + "."));
         StringBuilder levels = new StringBuilder().append(Detail.shown());
         for (Game.DurationUpgrade upgrade : Game.DurationUpgrade.values()) levels.append('/').append(game.durationLevel(upgrade));
         if (changed(durationDetail, levels.toString())) {
-            durationDetail.setText(Detail.only("Chaque spirale fait " + shardText(game.durationTurnsPerSecond())
+            durationDetail.setText(idle.ui.common.Lang.tr(Detail.only("Chaque spirale fait " + shardText(game.durationTurnsPerSecond())
                 + " tour par seconde tenue, jusqu'au centre, " + shardText(game.durationTurnsMax()) + " tours en "
                 + seconds(game.durationMaxSeconds()) + " s. Au relâchement, chaque tour vaut un de plus que le précédent : n tours "
                 + "donnent (n² + n) ÷ 2 fois la valeur (" + shardText(game.durationValue()) + "), pour chacune des "
                 + game.durationSpirals() + " spirale" + (game.durationSpirals() > 1 ? "s" : "") + ". Tenir au-delà du centre ne "
                 + "rapporte rien de plus et ne fait rien perdre. Les améliorations s'achètent bouton relâché. Une absence relâche "
                 + "le bouton, qui donne ce qu'il avait. Les instants, le seuil et les améliorations de la durée traversent les "
-                + "univers ; le seuil marque la dimension d'un rond vert, et les instants paient aussi des améliorations de la graine."));
+                + "univers ; le seuil marque la dimension d'un rond vert, et les instants paient aussi des améliorations de la graine.")));
             durationDetail.setVisible(!durationDetail.getText().isEmpty());
             durationDetail.setManaged(durationDetail.isVisible());
         }
@@ -209,22 +209,22 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
      * automatique, le métronome, le détail des parts d'une zone, et ses améliorations, qui s'achètent toujours.
      */
     void refreshLoop() {
-        loopShards.setText("Nœuds de la boucle : " + shardText(game.state().loopShards()));
+        loopShards.setText(idle.ui.common.Lang.tr("Nœuds de la boucle : " + shardText(game.state().loopShards())));
         threshold(loopThreshold, game.isLoopThresholdReached(), game.state().loopShardsEarned(), Game.LOOP_THRESHOLD, "nœuds gagnés", 5);
         Game.LoopHit last = game.lastLoopHit();
         String lastText = game.loopHits() == 0 && last == Game.LoopHit.MISS ? "" : " Dernier clic : " + DimensionView.hitWord(last).toLowerCase(Locale.ROOT) + ".";
-        loopHint.setText(game.isDimensionAutoPlayed(5)
+        loopHint.setText(idle.ui.common.Lang.tr(game.isDimensionAutoPlayed(5)
                 ? "Rythme automatique : il clique « bien » au passage d'un point dans une zone, sur chaque cercle, un clic " + cadence(5) + " au plus. "
                         + "Vos clics comptent en plus ; les améliorations s'achètent quand même."
                 : "Cliquez un cercle, ou sa touche (" + loopKeysText() + "), quand son point passe dans une zone : au centre "
                         + "« excellent », puis « bien », au bord « mauvais ». Après chaque clic, le cercle attend "
-                        + seconds(Game.LOOP_COOLDOWN) + " s." + lastText);
-        metronomeButton.setText(loopSettings.metronome() ? "Métronome : activé (un tic à chaque huitième de tour du premier cercle)"
-                : "Métronome : coupé");
+                        + seconds(Game.LOOP_COOLDOWN) + " s." + lastText));
+        metronomeButton.setText(idle.ui.common.Lang.tr(loopSettings.metronome() ? "Métronome : activé (un tic à chaque huitième de tour du premier cercle)"
+                : "Métronome : coupé"));
         StringBuilder levels = new StringBuilder().append(Detail.shown());
         for (Game.LoopUpgrade upgrade : Game.LoopUpgrade.values()) levels.append('/').append(game.loopLevel(upgrade));
         if (changed(loopDetail, levels.toString())) {
-            loopDetail.setText(Detail.only("Chaque point fait un tour en " + seconds(1 / game.loopTurnsPerSecond())
+            loopDetail.setText(idle.ui.common.Lang.tr(Detail.only("Chaque point fait un tour en " + seconds(1 / game.loopTurnsPerSecond())
                 + " s. Une zone couvre " + Math.round(game.loopZoneHalfWidth() * 200) + " % de son cercle : au centre, "
                 + Math.round(Game.LOOP_EXCELLENT * 100) + " % de sa largeur, « excellent » donne "
                 + shardText(game.loopReward(Game.LoopHit.EXCELLENT)) + " nœuds ; jusqu'à " + Math.round(Game.LOOP_GOOD * 100)
@@ -233,7 +233,7 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                 + "ailleurs sur son cercle. Après chaque clic, juste ou non, le cercle attend " + seconds(Game.LOOP_COOLDOWN)
                 + " s : cliquer sans arrêt ne rapporte rien. Chaque cercle a sa touche, qui se change dans les réglages "
                 + "(Clavier). Les nœuds, le seuil et les améliorations de la boucle traversent les univers ; le seuil marque "
-                + "la dimension d'un rond vert, et les nœuds paient aussi le rond de croissance de la graine."));
+                + "la dimension d'un rond vert, et les nœuds paient aussi le rond de croissance de la graine.")));
             loopDetail.setVisible(!loopDetail.getText().isEmpty());
             loopDetail.setManaged(loopDetail.isVisible());
         }
@@ -247,12 +247,12 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
      * s'achètent toujours.
      */
     void refreshBrane() {
-        braneShards.setText("Ondes de la brane : " + shardText(game.state().braneShards()));
+        braneShards.setText(idle.ui.common.Lang.tr("Ondes de la brane : " + shardText(game.state().braneShards())));
         threshold(braneThreshold, game.isDimensionThresholdReached(6), game.state().braneShardsEarned(), Game.BRANE_THRESHOLD, "ondes gagnées", 6);
         // Les rebonds du dernier passage : ceux de l'onde qui court, sinon on ne les sait plus.
         int bounces = game.braneWaves().isEmpty() ? 0 : game.braneWaves().get(0).lastBounces();
         String last = game.braneTouches() == 0 ? "" : " Dernier passage : " + DimensionView.passText(game.braneLastGain(), bounces) + ".";
-        braneHint.setText(view.braneHeld()
+        braneHint.setText(idle.ui.common.Lang.tr(view.braneHeld()
                 ? "Tirée à " + Math.round(view.branePull() * 100) + " % : l'onde portera à " + reach(game.braneReach(view.branePull()))
                         + " (" + reach(game.braneMaxReach()) + " à fond). Relâchez pour la lancer."
                 : game.isDimensionAutoPlayed(6)
@@ -261,11 +261,11 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                 : !game.canPullBrane()
                 ? "Une onde court déjà : attendez qu'elle s'éteigne pour tirer de nouveau." + last
                 : "Appuyez sur la membrane, glissez pour la tendre (plus loin, plus fort), relâchez : l'onde part du point "
-                        + "appuyé et rebondit sur les bords. Chaque point qu'elle touche donne des ondes." + last);
+                        + "appuyé et rebondit sur les bords. Chaque point qu'elle touche donne des ondes." + last));
         StringBuilder levels = new StringBuilder().append(Detail.shown());
         for (Game.BraneUpgrade upgrade : Game.BraneUpgrade.values()) levels.append('/').append(game.braneLevel(upgrade));
         if (changed(braneDetail, levels.toString())) {
-            braneDetail.setText(Detail.only("La membrane fait 2 de côté. Une onde tirée à fond porte à "
+            braneDetail.setText(idle.ui.common.Lang.tr(Detail.only("La membrane fait 2 de côté. Une onde tirée à fond porte à "
                 + reach(game.braneMaxReach()) + ", à peine tirée à " + Math.round(Game.BRANE_MIN_PULL * 100) + " % de cela ; un glissé de "
                 + reach(DimensionView.BRANE_FULL_PULL) + " la tire à fond. Son front avance de " + reach(Game.BRANE_WAVE_SPEED)
                 + " par seconde et rebondit sur les bords : chaque passage sur un point compte, en direct puis après chaque "
@@ -276,7 +276,7 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                 + "Les points touchés restent tant que l'onde court, puis partent avec elle ; un point paraît toutes les "
                 + seconds(Game.BRANE_SPAWN_SECONDS) + " s, " + Game.BRANE_MAX_POINTS + " au plus, et une seule onde court à "
                 + "la fois. Les ondes, le seuil et les améliorations de la brane traversent les "
-                + "univers ; le seuil marque la dimension d'un rond vert, et les ondes paient aussi la lumière astrale de la graine."));
+                + "univers ; le seuil marque la dimension d'un rond vert, et les ondes paient aussi la lumière astrale de la graine.")));
             braneDetail.setVisible(!braneDetail.getText().isEmpty());
             braneDetail.setManaged(braneDetail.isVisible());
         }
@@ -290,23 +290,23 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
      * zones, une fois les zones débloquées.
      */
     void refreshClicker() {
-        clickerShards.setText("Étincelles du clicker : " + shardText(game.state().clickerShards()));
+        clickerShards.setText(idle.ui.common.Lang.tr("Étincelles du clicker : " + shardText(game.state().clickerShards())));
         threshold(clickerThreshold, game.isDimensionThresholdReached(7), game.state().clickerShardsEarned(), Game.CLICKER_THRESHOLD,
                 "étincelles gagnées", 7);
         String last = game.clickerClicks() == 0 ? "" : " Dernier clic : +" + shardText(game.clickerLastGain()) + ".";
         String zones = game.areClickerZonesUnlocked()
                 ? " Dans une zone, ×" + ElementText.number(game.clickerZoneFactor()) + ", et davantage là où elles se superposent."
                 : "";
-        clickerHint.setText(game.isDimensionAutoPlayed(7)
+        clickerHint.setText(idle.ui.common.Lang.tr(game.isDimensionAutoPlayed(7)
                 ? "Clics automatiques : " + ElementText.number(game.clickerAutoRate()) + " clics par seconde au "
                         + "meilleur endroit (cadence " + view.cadenceText(game.clickerRate()) + "). Vos clics comptent en plus ; "
                         + "les améliorations s'achètent quand même." + last
                 : "Cliquez la surface : chaque clic donne des étincelles, d'autant plus que vous cliquez vite (cadence "
-                        + view.cadenceText(game.clickerRate()) + ")." + zones + last);
+                        + view.cadenceText(game.clickerRate()) + ")." + zones + last));
         StringBuilder levels = new StringBuilder().append(Detail.shown());
         for (Game.ClickerUpgrade upgrade : Game.ClickerUpgrade.values()) levels.append('/').append(game.clickerLevel(upgrade));
         if (changed(clickerDetail, levels.toString())) {
-            clickerDetail.setText(Detail.only("Un clic donne " + shardText(game.clickerValue()) + " étincelle"
+            clickerDetail.setText(idle.ui.common.Lang.tr(Detail.only("Un clic donne " + shardText(game.clickerValue()) + " étincelle"
                 + (game.clickerValue() >= 2 ? "s" : "") + ", multipliée par la cadence : +"
                 + ElementText.number(game.clickerSpeedStep() * 100) + " % par clic par seconde, comptés sur les "
                 + seconds(Game.CLICKER_WINDOW) + " dernières secondes, jusqu'à " + Math.round(Game.CLICKER_MAX_RATE)
@@ -319,7 +319,7 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                                 + "lancement : " + game.clickerBestStack() + "."
                         : " L'amélioration « Zones ×2 » fait apparaître des zones où un clic rapporte double.")
                 + " Les étincelles, le seuil et les améliorations du clicker traversent les univers ; le seuil marque la "
-                + "dimension d'un rond vert, et les étincelles paient aussi la météo de la graine."));
+                + "dimension d'un rond vert, et les étincelles paient aussi la météo de la graine.")));
             clickerDetail.setVisible(!clickerDetail.getText().isEmpty());
             clickerDetail.setManaged(clickerDetail.isVisible());
         }
@@ -333,38 +333,38 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
      * les essais qu'il reste sur ce point, la couche et la case visée, le zoom, le détail, et ses améliorations.
      */
     void refreshGrid() {
-        gridShards.setText("Repères de la grille : " + shardText(game.state().gridShards()));
+        gridShards.setText(idle.ui.common.Lang.tr("Repères de la grille : " + shardText(game.state().gridShards())));
         threshold(gridThreshold, game.isDimensionThresholdReached(8), game.state().gridShardsEarned(), Game.GRID_THRESHOLD, "repères gagnés", 8);
         int layer = view.gridLayer(), n = game.gridDivisions();
-        gridLayerLabel.setText(DimensionView.layerText(layer, n));
+        gridLayerLabel.setText(idle.ui.common.Lang.tr(DimensionView.layerText(layer, n)));
         gridDown.setDisable(layer <= 0);
         gridUp.setDisable(layer >= n - 1);
         // La case visée : les champs suivent la vue (un clic sur la carte, une couche changée), sans écraser la saisie en cours.
         int[] at = view.gridSelected();
         TextField[] fields = {gridX, gridY, gridZ};
         for (int axis = 0; axis < 3; axis++) {
-            if (!fields[axis].isFocused() && parsed(fields[axis]) != at[axis]) fields[axis].setText(String.valueOf(at[axis]));
+            if (!fields[axis].isFocused() && parsed(fields[axis]) != at[axis]) fields[axis].setText(idle.ui.common.Lang.tr(String.valueOf(at[axis])));
         }
         gridTry.setDisable(!game.canProbeGrid());
         boolean big = !view.gridClickable();
         gridZoomIn.setDisable(!big || view.gridSpan() <= DimensionView.GRID_CLICK_CELLS);
         gridZoomOut.setDisable(!big || view.gridZoom() == 0);
         String size = Format.whole(n) + " × " + Format.whole(n) + " × " + Format.whole(n);
-        gridSize.setText("Grille de " + size + " cases" + (big ? ", la carte en montre " + Format.whole(view.gridSpan()) + " × "
+        gridSize.setText(idle.ui.common.Lang.tr("Grille de " + size + " cases" + (big ? ", la carte en montre " + Format.whole(view.gridSpan()) + " × "
                 + Format.whole(view.gridSpan()) : "") + " · " + game.gridAttempts() + (game.gridAttempts() > 1 ? " essais" : " essai")
-                + " par point");
+                + " par point"));
         String last = lastProbeText();
         String how = big ? "Visez une case (un clic sur la carte, ou ses coordonnées), puis « Essayer »"
                 : "Cliquez une case pour l'essayer";
-        gridHint.setText(game.isDimensionAutoPlayed(8)
+        gridHint.setText(idle.ui.common.Lang.tr(game.isDimensionAutoPlayed(8)
                 ? "Essais automatiques : " + cadence(8) + ", une case près d'un point ; sur "
                         + "une grande grille ils ne trouvent presque jamais, réduite souvent. Vos essais comptent en plus." + last
                 : how + " (la molette ou les flèches haut et bas changent de couche) : plus elle est près d'un point caché, "
-                        + "plus elle donne de repères ; celle qui le contient le trouve, " + Format.multiplier(Game.GRID_FOUND) + "." + last);
+                        + "plus elle donne de repères ; celle qui le contient le trouve, " + Format.multiplier(Game.GRID_FOUND) + "." + last));
         StringBuilder levels = new StringBuilder().append(Detail.shown());
         for (Game.GridUpgrade upgrade : Game.GridUpgrade.values()) levels.append('/').append(game.gridLevel(upgrade));
         if (changed(gridDetail, levels.toString())) {
-            gridDetail.setText(Detail.only("La grille compte " + size + " cases ; " + game.gridPointCount() + " point"
+            gridDetail.setText(idle.ui.common.Lang.tr(Detail.only("La grille compte " + size + " cases ; " + game.gridPointCount() + " point"
                 + (game.gridPointCount() > 1 ? "s s'y cachent" : " s'y cache") + ", et chacun n'a que " + game.gridAttempts()
                 + (game.gridAttempts() > 1 ? " essais" : " essai") + " : un essai vise le point le plus proche, et une fois ses "
                 + "essais épuisés, ou trouvé, le point se cache ailleurs. Un essai donne " + shardText(game.gridValue())
@@ -376,7 +376,7 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                 + " par niveau, jusqu'à " + Game.GRID_MIN_CELLS + " cases par côté : moins de cases, plus de chances. "
                 + revealText(game.gridReveal())
                 + " Les repères, le seuil et les améliorations de la grille traversent les univers ; le seuil marque la "
-                + "dimension d'un rond vert, et les repères paient aussi la graine profonde."));
+                + "dimension d'un rond vert, et les repères paient aussi la graine profonde.")));
             gridDetail.setVisible(!gridDetail.getText().isEmpty());
             gridDetail.setManaged(gridDetail.isVisible());
         }
@@ -446,27 +446,27 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
         onMirrorPace = whenChosen == null ? chosen -> { } : whenChosen;
         game.setMirrorPace(pace);
         mirrorPace.setValue(game.mirrorPace());
-        mirrorPaceText.setText(mirrorPaceText());
+        mirrorPaceText.setText(idle.ui.common.Lang.tr(mirrorPaceText()));
     }
 
     void refreshMirror() {
         // La mémorisation achetée allonge le temps par case : le texte de la barre suit.
-        if (changed(mirrorPaceText, mirrorPaceText())) mirrorPaceText.setText(mirrorPaceText());
-        mirrorShards.setText("Reflets du miroir : " + shardText(game.state().mirrorShards()));
+        if (changed(mirrorPaceText, mirrorPaceText())) mirrorPaceText.setText(idle.ui.common.Lang.tr(mirrorPaceText()));
+        mirrorShards.setText(idle.ui.common.Lang.tr("Reflets du miroir : " + shardText(game.state().mirrorShards())));
         threshold(mirrorThreshold, game.isDimensionThresholdReached(9), game.state().mirrorShardsEarned(), Game.MIRROR_THRESHOLD,
                 "reflets gagnés", 9);
-        mirrorCounts.setText("Motif de " + game.mirrorLength() + " cases · record " + game.mirrorBest() + " · réussis "
+        mirrorCounts.setText(idle.ui.common.Lang.tr("Motif de " + game.mirrorLength() + " cases · record " + game.mirrorBest() + " · réussis "
                 + Format.whole(game.mirrorSuccesses()) + " · manqués " + Format.whole(game.mirrorFails())
-                + (game.mirrorAllowedMistakes() > 0 ? " · erreurs " + game.mirrorMistakes() + " / " + game.mirrorAllowedMistakes() : ""));
+                + (game.mirrorAllowedMistakes() > 0 ? " · erreurs " + game.mirrorMistakes() + " / " + game.mirrorAllowedMistakes() : "")));
         int wins = game.mirrorWinsToGrow();
-        mirrorBoard.setText("Plateau " + game.mirrorColumns() + " × " + game.mirrorRows() + " — " + (wins <= 0 ? "au plus grand"
-                : "encore " + wins + (wins > 1 ? " réussites" : " réussite") + " avant de l'agrandir"));
+        mirrorBoard.setText(idle.ui.common.Lang.tr("Plateau " + game.mirrorColumns() + " × " + game.mirrorRows() + " — " + (wins <= 0 ? "au plus grand"
+                : "encore " + wins + (wins > 1 ? " réussites" : " réussite") + " avant de l'agrandir")));
         String last = switch (game.mirrorLastResult()) {
             case SUCCESS -> " Dernier motif réussi : +" + shardText(game.mirrorLastGain()) + ".";
             case FAIL -> " Dernier motif manqué : +" + shardText(game.mirrorLastGain()) + ".";
             default -> "";
         };
-        mirrorHint.setText(game.isDimensionAutoPlayed(9)
+        mirrorHint.setText(idle.ui.common.Lang.tr(game.isDimensionAutoPlayed(9)
                 ? "Miroir automatique : il reproduit une case " + cadence(9) + ", sans faute "
                         + "jusqu'à " + Game.MIRROR_AUTO_MAX + " cases, puis se trompe. Vos clics comptent en plus." + last
                 : switch (game.mirrorPhase()) {
@@ -475,12 +475,12 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                     case INPUT -> "De mémoire, cliquez à droite le reflet de chaque case, dans l'ordre : "
                             + game.mirrorPosition() + " / " + game.mirrorLength() + "." + last;
                     case PAUSE -> "Le motif suivant arrive." + last;
-                });
+                }));
         StringBuilder levels = new StringBuilder().append(Detail.shown());
         for (Game.MirrorUpgrade upgrade : Game.MirrorUpgrade.values()) levels.append('/').append(game.mirrorLevel(upgrade));
         levels.append('/').append(game.mirrorGrowth());
         if (changed(mirrorDetail, levels.toString())) {
-            mirrorDetail.setText(Detail.only("Le plateau fait " + game.mirrorColumns() + " × " + game.mirrorRows()
+            mirrorDetail.setText(idle.ui.common.Lang.tr(Detail.only("Le plateau fait " + game.mirrorColumns() + " × " + game.mirrorRows()
                 + " cases, coupé au milieu par le miroir. Chaque case du motif reste allumée " + seconds(game.mirrorShowSeconds())
                 + " s ; ensuite, le motif s'éteint et attend. Réussi, un motif de L cases donne " + shardText(game.mirrorValue())
                 + " × L × " + ElementText.number(game.mirrorLengthFactor()) + " puissance (L − " + Game.MIRROR_START
@@ -493,7 +493,7 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                 + "d'un rond vert, et les reflets paient aussi les saisons de la graine. Toutes les " + Game.MIRROR_GROW_EVERY
                 + " réussites, le plateau s'agrandit d'une colonne de chaque côté et d'une ligne, et le gain de "
                 + Format.multiplier(1 + Game.MIRROR_BOARD) + " de plus, " + game.mirrorMaxGrowth() + " fois au plus (gain "
-                + Format.multiplier(1 + Game.MIRROR_BOARD * game.mirrorGrowth()) + " maintenant)."));
+                + Format.multiplier(1 + Game.MIRROR_BOARD * game.mirrorGrowth()) + " maintenant).")));
             mirrorDetail.setVisible(!mirrorDetail.getText().isEmpty());
             mirrorDetail.setManaged(mirrorDetail.isVisible());
         }
@@ -508,7 +508,7 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
      */
     void refreshMix() {
         int stage = game.mixStage();
-        mixStage.setText(mixStageText(stage));
+        mixStage.setText(idle.ui.common.Lang.tr(mixStageText(stage)));
         double goal = game.mixStageGoal(), earned = game.state().mixStageEarned();
         boolean last = stage >= Game.MIX_STAGES;
         double share = last ? 1 : Math.max(0, Math.min(1, earned / goal));
@@ -518,11 +518,11 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
         mixBarRest.setMinWidth(MIX_BAR_WIDTH * (1 - share));
         mixBarRest.setPrefWidth(MIX_BAR_WIDTH * (1 - share));
         mixBarRest.setMaxWidth(MIX_BAR_WIDTH * (1 - share));
-        mixProgress.setText(last ? "Tout est mêlé" : shardText(Math.min(earned, goal)) + " / " + shardText(goal) + " fragments gagnés à cette étape");
+        mixProgress.setText(idle.ui.common.Lang.tr(last ? "Tout est mêlé" : shardText(Math.min(earned, goal)) + " / " + shardText(goal) + " fragments gagnés à cette étape"));
         mixAdvance.setVisible(!last);
         mixAdvance.setManaged(!last);
         mixAdvance.setDisable(!game.canAdvanceMix());
-        mixShards.setText("Fragments du mélange : " + shardText(game.state().mixShards()));
+        mixShards.setText(idle.ui.common.Lang.tr("Fragments du mélange : " + shardText(game.state().mixShards())));
         threshold(mixThreshold, game.isDimensionThresholdReached(10), game.state().mixShardsEarned(), Game.MIX_THRESHOLD,
                 "fragments gagnés", 10);
         StringBuilder info = new StringBuilder("Malus " + percentOf(game.mixMalus()) + " · étape "
@@ -537,15 +537,15 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
         if (game.isMixing(8)) info.append(" · trésors ").append(game.mixTreasures());
         if (game.isMixing(9)) info.append(" · paires de suite ").append(game.mixPairStreak());
         if (game.mixLastGain() > 0) info.append(" · dernier gain +").append(ElementText.number(game.mixLastGain()));
-        mixInfo.setText(info.toString());
-        mixHint.setText((game.isDimensionAutoPlayed(10)
+        mixInfo.setText(idle.ui.common.Lang.tr(info.toString()));
+        mixHint.setText(idle.ui.common.Lang.tr((game.isDimensionAutoPlayed(10)
                 ? "Mélange automatique : " + cadence(10) + ", il mène le point vers l'éclat le plus proche, plonge à sa profondeur, tient et relâche "
                         + "la charge en rythme, clique et passe seul à l'étape suivante. Vous pouvez jouer avec lui. "
-                : "") + mixHintFor(stage, 1 + 1 + Game.MIX_CHARGE_STEP * game.mixLevel(Game.MixUpgrade.CHARGE)));
+                : "") + mixHintFor(stage, 1 + 1 + Game.MIX_CHARGE_STEP * game.mixLevel(Game.MixUpgrade.CHARGE))));
         StringBuilder levels = new StringBuilder().append(Detail.shown()).append('/').append(stage);
         for (Game.MixUpgrade upgrade : Game.MixUpgrade.values()) levels.append('/').append(game.mixLevel(upgrade));
         if (changed(mixDetail, levels.toString())) {
-            mixDetail.setText(Detail.only("Chaque graduation que passe la boule vaut le gain (" + (1 + game.mixLevel(Game.MixUpgrade.GAIN))
+            mixDetail.setText(idle.ui.common.Lang.tr(Detail.only("Chaque graduation que passe la boule vaut le gain (" + (1 + game.mixLevel(Game.MixUpgrade.GAIN))
                     + ", fois les omégas), multiplié par le malus (" + percentOf(game.mixMalus()) + ", au départ de chaque étape "
                     + percentOf(Game.MIX_MALUS) + ") et par les dimensions mêlées (+" + percent(Game.MIX_STAGE_BONUS) + " chacune après la "
                     + "ligne, ici " + Format.multiplier(game.mixStageMultiplier()) + "). "
@@ -564,7 +564,7 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
                     + (stage >= 9 ? "Un reflet ramassé juste après son éclat vaut " + Format.multiplier(game.mixPairFactor())
                             + ", +" + percent(Game.MIX_PAIR_STREAK) + " par paire de suite. " : "")
                     + "Passer à l'étape suivante remet à zéro les améliorations du mélange ; les fragments, eux, restent, et paient "
-                    + "aussi la bulle des racines de la graine."));
+                    + "aussi la bulle des racines de la graine.")));
             mixDetail.setVisible(!mixDetail.getText().isEmpty());
             mixDetail.setManaged(mixDetail.isVisible());
         }
@@ -580,7 +580,7 @@ public abstract class DimensionWindowRefresh extends DimensionWindowBase {
         for (Game.MixUpgrade upgrade : Game.MixUpgrade.values()) {
             if (stage >= upgrade.stage()) continue;
             Button button = mixButtons.get(upgrade);
-            button.setText(mixName(upgrade) + "\nÀ l'étape " + upgrade.stage());
+            button.setText(idle.ui.common.Lang.tr(mixName(upgrade) + "\nÀ l'étape " + upgrade.stage()));
             button.setDisable(true);
             button.setStyle(UPGRADE_STYLE + " -fx-padding: 8 16; -fx-border-width: 1; -fx-text-fill: #5c6580; -fx-background-color: #0b0e17;"
                     + " -fx-border-color: #1f2638; -fx-border-style: dashed;");

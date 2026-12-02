@@ -48,8 +48,8 @@ public final class ResourceHead extends VBox {
 
     /** Le nombre, et la ligne du dessous. */
     public void set(String number, String below) {
-        if (!number.equals(value.getText())) value.setText(number);
-        if (!below.equals(sub.getText())) sub.setText(below);
+        if (!idle.ui.common.Lang.tr(number).equals(value.getText())) value.setText(idle.ui.common.Lang.tr(number));
+        if (!idle.ui.common.Lang.tr(below).equals(sub.getText())) sub.setText(idle.ui.common.Lang.tr(below));
     }
 
     /** En petit, quand le bandeau rapetisse. */

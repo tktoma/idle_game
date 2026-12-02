@@ -215,9 +215,9 @@ public final class PeriodicTablePage extends VBox {
         }
         Labels.note(targetLabel);
         // Version 0.314 : ce que coûte une famille visée, au survol des boutons (une ligne dessous avant).
-        Tooltip targetsTip = new Tooltip("Viser une famille coûte le nombre de synthèses indiqué (×3 à ×10). Les premières sont "
+        Tooltip targetsTip = new Tooltip(idle.ui.common.Lang.tr("Viser une famille coûte le nombre de synthèses indiqué (×3 à ×10). Les premières sont "
                 + "payées sans rien donner ; la dernière donne un élément de la famille, en priorité un que vous n'avez pas. "
-                + "La synthèse automatique suit la cible.");
+                + "La synthèse automatique suit la cible."));
         targetsTip.setWrapText(true);
         targetsTip.setMaxWidth(420);
         Tooltip.install(targets, targetsTip);
@@ -258,11 +258,11 @@ public final class PeriodicTablePage extends VBox {
             legend.put(category, entry);
             legendBox.getChildren().add(entry);
         }
-        legendHint.setText("Un nouvel élément rapporte toujours plus qu'un doublon : quatre exemplaires "
+        legendHint.setText(idle.ui.common.Lang.tr("Un nouvel élément rapporte toujours plus qu'un doublon : quatre exemplaires "
                 + "ne comptent que pour deux, neuf pour trois. Un élément arrivé à son maximum d'exemplaires ne sort "
                 + "plus : les tirages vont aux autres. Les éléments marqués ★ sont uniques : "
                 + "ils ne sortent qu'une fois, et le premier obtenu débloque la synthèse automatique. "
-                + "Un ensemble compte les éléments différents, pas les exemplaires : un seul de chaque suffit.");
+                + "Un ensemble compte les éléments différents, pas les exemplaires : un seul de chaque suffit."));
         Labels.note(legendHint);
 
         // Les cases grandissent et rétrécissent avec la fenêtre ; le haut de la page aussi.
@@ -289,6 +289,7 @@ public final class PeriodicTablePage extends VBox {
         preference.setValue("Aucune");
         preference.setVisibleRowCount(ElementCategory.values().length + 1);
         preference.setFocusTraversable(false);
+        preference.setConverter(idle.ui.common.LangScene.converter());
         preference.setStyle("-fx-font-size: 12px;");
         preference.setOnAction(event -> {
             if (fillingPreference) return;
@@ -353,8 +354,8 @@ public final class PeriodicTablePage extends VBox {
         // Une étape de synthèse ciblée a été payée sans rien donner : on le dit, sinon le clic semble perdu.
         if (count > shownSynthesisCount && target != null && game.state().elements().equals(shown)) {
             resultLabel.getTooltip().setText("");
-            resultLabel.setText("Étape payée : encore " + left + (left > 1 ? " synthèses" : " synthèse")
-                    + " avant l'élément visé (" + target.label().toLowerCase(Locale.ROOT) + ").");
+            resultLabel.setText(idle.ui.common.Lang.tr("Étape payée : encore " + left + (left > 1 ? " synthèses" : " synthèse")
+                    + " avant l'élément visé (" + target.label().toLowerCase(Locale.ROOT) + ")."));
             resultLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: " + COLORS.get(target) + ";");
         }
         shownSynthesisCount = count;
@@ -363,7 +364,7 @@ public final class PeriodicTablePage extends VBox {
             refreshProgress();
             refreshExplosion();
             String automation = automationStatus();
-            automationLabel.setText(automation);
+            automationLabel.setText(idle.ui.common.Lang.tr(automation));
             automationLabel.setVisible(!automation.isEmpty());
             automationLabel.setManaged(!automation.isEmpty());
             legendBox.setVisible(Detail.shown());
@@ -455,7 +456,7 @@ public final class PeriodicTablePage extends VBox {
     private void clickCell(Element element) {
         if (game.freeElementsAvailable() > 0 && game.elementCount(element.number()) == 0 && game.claimFreeElement(element.number())) {
             resultLabel.getTooltip().setText("");
-            resultLabel.setText("Élément gratuit : " + element.name() + " (" + element.symbol() + ").");
+            resultLabel.setText(idle.ui.common.Lang.tr("Élément gratuit : " + element.name() + " (" + element.symbol() + ")."));
             refresh();
             return;
         }
@@ -476,9 +477,9 @@ public final class PeriodicTablePage extends VBox {
                 preference.setValue(wanted);
                 fillingPreference = false;
             }
-            preferenceTip.setText(preferred == null ? "Ses chances montent à chaque tirage au hasard, ×2 au plus."
+            preferenceTip.setText(idle.ui.common.Lang.tr(preferred == null ? "Ses chances montent à chaque tirage au hasard, ×2 au plus."
                     : "Chances ×" + String.format(java.util.Locale.ROOT, "%.2f", game.preferenceMultiplier(preferred))
-                            + " (+" + Math.round(Game.PREFERENCE_STEP * 100) + " % par tirage au hasard, ×2 au plus ; l'explosion la remet à ×1).");
+                            + " (+" + Math.round(Game.PREFERENCE_STEP * 100) + " % par tirage au hasard, ×2 au plus ; l'explosion la remet à ×1)."));
         }
     }
 
@@ -496,12 +497,12 @@ public final class PeriodicTablePage extends VBox {
         boolean second = game.isSecondUniverse();
         if (second && free > 0) parts.add(free + (free > 1 ? " éléments gratuits" : " élément gratuit"));
         String text = String.join(narrowTop ? "   |   " : "\n", parts);
-        if (!text.equals(progressLabel.getText())) progressLabel.setText(text);
-        progressLabel.getTooltip().setText(!second ? "Les éléments découverts, les exemplaires obtenus sur le maximum, et la chance "
+        if (!idle.ui.common.Lang.tr(text).equals(progressLabel.getText())) progressLabel.setText(idle.ui.common.Lang.tr(text));
+        progressLabel.getTooltip().setText(idle.ui.common.Lang.tr(!second ? "Les éléments découverts, les exemplaires obtenus sur le maximum, et la chance "
                 + "qu'une synthèse donne deux éléments."
                 : free > 0 ? "Cliquez un élément pas encore découvert pour le prendre gratuitement."
                 : "Éléments gratuits : un tous les " + Game.FREE_ELEMENT_EVERY + " éléments découverts (prochain à "
-                        + ((game.discoveredElements() / Game.FREE_ELEMENT_EVERY + 1) * Game.FREE_ELEMENT_EVERY) + ").");
+                        + ((game.discoveredElements() / Game.FREE_ELEMENT_EVERY + 1) * Game.FREE_ELEMENT_EVERY) + ")."));
     }
 
     private void refreshTable() {
@@ -512,8 +513,8 @@ public final class PeriodicTablePage extends VBox {
         nextFilter.setManaged(filter);
         if (!filter) filterOn = false;
         java.util.Set<Integer> now = filterOn ? game.elementsForNextStep() : java.util.Set.of();
-        nextFilter.setText(filterOn ? "Utiles au prochain astre : " + now.size() + (now.size() > 1 ? " éléments éclairés" : " élément éclairé")
-                + " (tout montrer)" : "Montrer les éléments utiles au prochain astre");
+        nextFilter.setText(idle.ui.common.Lang.tr(filterOn ? "Utiles au prochain astre : " + now.size() + (now.size() > 1 ? " éléments éclairés" : " élément éclairé")
+                + " (tout montrer)" : "Montrer les éléments utiles au prochain astre"));
         nextFilter.setStyle("-fx-font-size: 12px; -fx-padding: 4 12; -fx-cursor: hand; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + (filterOn ? " -fx-text-fill: #10151f; -fx-background-color: #ffd27f;"
                         : " -fx-text-fill: #ffd27f; -fx-background-color: #141a26; -fx-border-color: #ffd27f88;"));
@@ -539,15 +540,15 @@ public final class PeriodicTablePage extends VBox {
 
         paintCells();
         showDetail();
-        bonusLabel.setText(bonusSummary());
+        bonusLabel.setText(idle.ui.common.Lang.tr(bonusSummary()));
         refreshSets();
         if (pageSkin == idle.core.universe.Skin.PAGE_MEDALS) paintMedals();
         for (ElementCategory category : ElementCategory.values()) {
             double chance = game.categoryChance(category);
-            legend.get(category).setText("■ " + category.label() + " ("
+            legend.get(category).setText(idle.ui.common.Lang.tr("■ " + category.label() + " ("
                     + (chance > 0 ? percent(chance) : "complet")
                     + (category.unique() ? "" : ", " + game.maxCopiesOf(category) + " exemplaires au plus")
-                    + ") : " + category.description());
+                    + ") : " + category.description()));
         }
     }
 
@@ -565,9 +566,9 @@ public final class PeriodicTablePage extends VBox {
         targetLabel.setVisible(hint);
         targetLabel.setManaged(hint);
         if (!unlocked) {
-            targetLabel.setText("Synthèse ciblée : à acheter dans l'arbre de matière noire"
+            targetLabel.setText(idle.ui.common.Lang.tr("Synthèse ciblée : à acheter dans l'arbre de matière noire"
                     + Detail.only(" (branche matière noire). Elle permet de choisir la famille de l'élément à venir, "
-                            + "contre plusieurs synthèses."));
+                            + "contre plusieurs synthèses.")));
             return;
         }
         String base = "-fx-font-size: 11px; -fx-padding: 3 8; -fx-cursor: hand; -fx-background-radius: 6; -fx-border-radius: 6;";
@@ -577,8 +578,8 @@ public final class PeriodicTablePage extends VBox {
         targetButtons.forEach((category, button) -> {
             String color = COLORS.get(category);
             double chance = game.categoryChance(category);
-            button.setText(category.label() + " ×" + category.targetTries()
-                    + (Detail.shown() ? chance > 0 ? "  (" + percent(chance) + " au hasard)" : "  (complet)" : ""));
+            button.setText(idle.ui.common.Lang.tr(category.label() + " ×" + category.targetTries()
+                    + (Detail.shown() ? chance > 0 ? "  (" + percent(chance) + " au hasard)" : "  (complet)" : "")));
             button.setStyle(base + (category == target
                     ? " -fx-text-fill: #10151f; -fx-background-color: " + color + "; -fx-border-color: #ffffff;"
                     : " -fx-text-fill: " + color + "; -fx-background-color: #16202e; -fx-border-color: " + color + "66;"));
@@ -587,17 +588,17 @@ public final class PeriodicTablePage extends VBox {
         // Sans cible, rien sous les boutons : ce qu'elle coûte se lit à leur survol (version 0.314).
         targetLabel.setVisible(target != null);
         targetLabel.setManaged(target != null);
-        targetLabel.setText(target == null ? ""
+        targetLabel.setText(idle.ui.common.Lang.tr(target == null ? ""
                 : "Cible : " + target.label().toLowerCase(Locale.ROOT) + ", encore " + left
                         + (left > 1 ? " synthèses" : " synthèse")
                         + Detail.only(". Chaque élément visé coûte " + target.targetTries() + " synthèses ; un élément "
-                                + "que vous n'avez pas sort en priorité."));
+                                + "que vous n'avez pas sort en priorité.")));
     }
 
     /** Remplit une tuile par ensemble : avancement, bonus, et ce qui en est déjà actif. */
     private void refreshSets() {
         // Version 0.314 : les complets seuls ; les tuiles disent le reste.
-        setsTitle.setText("Ensembles : " + game.completedSets() + (game.completedSets() > 1 ? " complets" : " complet"));
+        setsTitle.setText(idle.ui.common.Lang.tr("Ensembles : " + game.completedSets() + (game.completedSets() > 1 ? " complets" : " complet")));
         setCards.forEach((set, tile) -> {
             int found = game.setProgress(set);
             int size = set.members().size();
@@ -664,10 +665,10 @@ public final class PeriodicTablePage extends VBox {
             boolean maxed = game.isElementMaxed(element.number());
             String color = COLORS.get(element.category());
             Label cell = cells.get(element.number());
-            cell.setText(compact ? element.symbol()     // minuscule : rien que les lettres
+            cell.setText(idle.ui.common.Lang.tr(compact ? element.symbol()     // minuscule : rien que les lettres
                     : treasure && maxed && !unique ? element.symbol() + "\n✕"     // le trésor déterré
                     : unique ? element.symbol() + "\n★"
-                    : copies > 0 ? element.symbol() + "\n" + Math.min(copies, max) + "/" + max : element.symbol());
+                    : copies > 0 ? element.symbol() + "\n" + Math.min(copies, max) + "/" + max : element.symbol()));
             // Pas encore obtenu : éteint. Possédé : allumé. Au maximum : couleur pleine.
             if (tableSkin != null) {
                 String skinFont = compact ? "-fx-font-size: " + Math.max(7, Math.round(cellSize * 0.2)) + "px; " : font;
@@ -675,7 +676,7 @@ public final class PeriodicTablePage extends VBox {
                 cell.setStyle(skinFont + TableSkinStyles.cellStyle(tableSkin, color, copies > 0, maxed, spot)
                         + (!filterOn ? "" : filtered.contains(element.number()) ? " -fx-border-color: #ffd27f; -fx-border-width: 2;"
                                 : " -fx-opacity: 0.3;"));
-                tooltips.get(element.number()).setText(detail(element, "\n"));
+                tooltips.get(element.number()).setText(idle.ui.common.Lang.tr(detail(element, "\n")));
                 continue;
             }
             cell.setStyle(font + CELL_STYLE + (maxed
@@ -686,7 +687,7 @@ public final class PeriodicTablePage extends VBox {
                     // Le filtre du prochain astre : ce qu'il demande cerclé d'or, le reste estompé.
                     + (!filterOn ? "" : filtered.contains(element.number()) ? " -fx-border-color: #ffd27f; -fx-border-width: 2;"
                             : " -fx-opacity: 0.3;"));
-            tooltips.get(element.number()).setText(detail(element, "\n"));
+            tooltips.get(element.number()).setText(idle.ui.common.Lang.tr(detail(element, "\n")));
         }
     }
 
@@ -702,7 +703,7 @@ public final class PeriodicTablePage extends VBox {
         // Plus de deux d'un coup : plusieurs synthèses automatiques entre deux images, on résume.
         if (gained.size() > 2) {
             resultLabel.getTooltip().setText("");
-            resultLabel.setText(gained.size() + " éléments obtenus");
+            resultLabel.setText(idle.ui.common.Lang.tr(gained.size() + " éléments obtenus"));
             resultLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: #ffe9c2;");
             return;
         }
@@ -723,8 +724,8 @@ public final class PeriodicTablePage extends VBox {
             pop.setToY(1);
             pop.play();
         }
-        resultLabel.setText(text.toString());
-        resultLabel.getTooltip().setText(effects.toString());
+        resultLabel.setText(idle.ui.common.Lang.tr(text.toString()));
+        resultLabel.getTooltip().setText(idle.ui.common.Lang.tr(effects.toString()));
         resultLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: " + COLORS.get(gained.get(0).category()) + ";");
     }
 
@@ -776,9 +777,9 @@ public final class PeriodicTablePage extends VBox {
         double seconds = armed.getAsDouble();
         String text = seconds > 0 ? "Confirmer l'explosion\n(" + (int) Math.ceil(seconds) + " s)"
                 : "Explosion du tableau\n+" + Format.darkMatter(game.nextExplosionDarkMatter()) + " matière noire";
-        if (!text.equals(explodeButton.getText())) explodeButton.setText(text);
+        if (!idle.ui.common.Lang.tr(text).equals(explodeButton.getText())) explodeButton.setText(idle.ui.common.Lang.tr(text));
         String hint = explosionHint.get();
-        if (!hint.equals(explodeButton.getTooltip().getText())) explodeButton.getTooltip().setText(hint);
+        if (!idle.ui.common.Lang.tr(hint).equals(explodeButton.getTooltip().getText())) explodeButton.getTooltip().setText(idle.ui.common.Lang.tr(hint));
     }
 
     /** Le bouton de l'explosion : pour les vérifications. */
@@ -823,7 +824,7 @@ public final class PeriodicTablePage extends VBox {
         }
         detailLabel.setVisible(true);
         detailLabel.setManaged(true);
-        detailLabel.setText(detail(selected, "   |   "));
+        detailLabel.setText(idle.ui.common.Lang.tr(detail(selected, "   |   ")));
         detailLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: " + COLORS.get(selected.category()) + ";");
     }
 

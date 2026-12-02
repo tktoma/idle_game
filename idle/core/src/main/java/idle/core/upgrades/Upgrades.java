@@ -54,7 +54,7 @@ public final class Upgrades {
     public static final int COUPLING_MAX_LEVEL = 1000;
 
     /** Écart entre deux paliers de « Vitesse de création », en niveaux. */
-    public static final int SPEED_MILESTONE_EVERY = 25;
+    public static final int SPEED_MILESTONE_EVERY = idle.core.Balance.Knob.SPEED_MILESTONE_EVERY.count();
 
     /**
      * Ce que Persistance garde à chaque niveau : la part des niveaux de chaque amélioration payée en

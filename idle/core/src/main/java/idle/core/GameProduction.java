@@ -100,7 +100,7 @@ public abstract class GameProduction extends GameMatterAutomation {
     public static final double COMET_VISIBLE_SECONDS = 45;
 
     /** Durée du sillage d'une comète saisie, en secondes, et ce par quoi il multiplie l'expansion. */
-    public static final double COMET_BOOST_SECONDS = 120;
+    public static final double COMET_BOOST_SECONDS = Balance.Knob.COMET_BOOST_SECONDS.value();
 
     public static final double COMET_BOOST = 2;
 
@@ -187,9 +187,9 @@ public abstract class GameProduction extends GameMatterAutomation {
     public static final double SKY_EVENT_VISIBLE_SECONDS = 3 * 60;
 
     /** Le vent de particules : ce par quoi il multiplie les particules, et combien de temps. */
-    public static final double WIND_FACTOR = 2;
+    public static final double WIND_FACTOR = Balance.Knob.WIND_FACTOR.value();
 
-    public static final double WIND_SECONDS = 120;
+    public static final double WIND_SECONDS = Balance.Knob.WIND_SECONDS.value();
 
     /** La fenêtre d'exploration : ce qu'elle fait gagner aux sondes en vol, en secondes de voyage. */
     public static final double EXPLORATION_SECONDS = 10 * 60;

@@ -232,10 +232,10 @@ public abstract class DimensionViewLoop extends DimensionViewDuration {
             g.setGlobalAlpha(Math.max(0, 1 - t));
             g.setFill(tint);
             g.setFont(Font.font(15));
-            if (!mark.text.isEmpty()) g.fillText(mark.text, mark.x, mark.y - 16 - 26 * t);
+            if (!mark.text.isEmpty()) g.fillText(idle.ui.common.Lang.tr(mark.text), mark.x, mark.y - 16 - 26 * t);
             g.setFill(Color.WHITE);
             g.setFont(Font.font(12));
-            if (!mark.gain.isEmpty()) g.fillText(mark.gain, mark.x, mark.y - (mark.text.isEmpty() ? 6 : 32) - 26 * t);
+            if (!mark.gain.isEmpty()) g.fillText(idle.ui.common.Lang.tr(mark.gain), mark.x, mark.y - (mark.text.isEmpty() ? 6 : 32) - 26 * t);
         }
         g.setGlobalAlpha(1);
         g.setLineCap(StrokeLineCap.SQUARE);

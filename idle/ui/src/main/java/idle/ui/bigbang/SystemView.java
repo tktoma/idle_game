@@ -89,7 +89,7 @@ public final class SystemView extends Canvas {
             g.setFill(Color.color(zone.getRed(), zone.getGreen(), zone.getBlue(), 0.75));
             g.setFont(Font.font(11));
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText("zone habitable : une planète océan ici, +2", (from + to) / 2, 14);
+            g.fillText(idle.ui.common.Lang.tr("zone habitable : une planète océan ici, +2"), (from + to) / 2, 14);
         }
 
         // L'étoile, dans le skin des astres choisi, comme ses planètes et leurs lunes.
@@ -123,7 +123,7 @@ public final class SystemView extends Canvas {
             if (!has) {
                 g.setFill(muted);
                 g.setFont(Font.font(11));
-                g.fillText("orbite " + (orbit + 1) + " libre", x, h - 22);
+                g.fillText(idle.ui.common.Lang.tr("orbite " + (orbit + 1) + " libre"), x, h - 22);
                 continue;
             }
             Body planet = game.body(planets.get(orbit));
@@ -141,17 +141,17 @@ public final class SystemView extends Canvas {
             }
             g.setFill(text);
             g.setFont(Font.font(11));
-            g.fillText(planet.name(), x, h - 34);
+            g.fillText(idle.ui.common.Lang.tr(planet.name()), x, h - 34);
             g.setFill(color);
-            g.fillText((placed ? "✓ " : "✗ ") + kind(planet), x, h - 20);
+            g.fillText(idle.ui.common.Lang.tr((placed ? "✓ " : "✗ ") + kind(planet)), x, h - 20);
             g.setFill(muted);
-            g.fillText("orbite " + (orbit + 1), x, h - 6);
+            g.fillText(idle.ui.common.Lang.tr("orbite " + (orbit + 1)), x, h - 6);
         }
         g.setTextAlign(TextAlignment.LEFT);
         if (planets.isEmpty()) {
             g.setFill(muted);
             g.setFont(Font.font(12));
-            g.fillText("Ajoutez des planètes : les telluriques près de l'étoile, les glacées et gazeuses au loin.", 128, 30);
+            g.fillText(idle.ui.common.Lang.tr("Ajoutez des planètes : les telluriques près de l'étoile, les glacées et gazeuses au loin."), 128, 30);
         }
     }
 

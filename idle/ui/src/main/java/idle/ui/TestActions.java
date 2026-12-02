@@ -208,7 +208,7 @@ final class TestActions {
 
     void leakCompleted() { state().addCompletedChallenge(Challenges.LEAK.id()); }
 
-    void bangCalmFull() { state().setBangCalm(Game.BIG_BANG_CALM_SECONDS); }
+    void bangCalmFull() { state().setBangCalm(game.bigBangCalmSeconds()); }
 
     void heavierTable() { state().setTableWeightLevel(state().tableWeightLevel() + 1); }
 

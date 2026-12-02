@@ -402,7 +402,12 @@ public abstract class BigBangPageBase extends VBox {
 
     /** Le texte d'un sous-onglet avec son nom entier (celui des trois noms longs est gardé dans ses données). */
     static String full(Button tab) {
-        return tab.getUserData() instanceof String name && !tab.getText().startsWith(name) ? name + tab.getText().substring(tab.getText().indexOf(' ') < 0 ? tab.getText().length() : tab.getText().indexOf(' ')) : tab.getText();
+        if (!(tab.getUserData() instanceof String name)) return tab.getText();
+        // Le nom gardé est en français ; le texte affiché suit la langue (0.331) : le nom entier se prend dans sa langue.
+        String shown = idle.ui.common.Lang.tr(name);
+        String text = tab.getText();
+        if (text.startsWith(name) || text.startsWith(shown)) return text;
+        return shown + text.substring(text.indexOf(' ') < 0 ? text.length() : text.indexOf(' '));
     }
 
     /** Ce que {@link #fitTabs} a mesuré la dernière fois : la largeur et les sous-onglets affichés. */
@@ -423,7 +428,7 @@ public abstract class BigBangPageBase extends VBox {
         for (Button tab : tabs) {
             if (!tab.isManaged()) continue;
             count++;
-            measure.setText(full(tab));
+            measure.setText(idle.ui.common.Lang.tr(full(tab)));
             measure.setFont(javafx.scene.text.Font.font(13));
             text13 += measure.getLayoutBounds().getWidth();
         }

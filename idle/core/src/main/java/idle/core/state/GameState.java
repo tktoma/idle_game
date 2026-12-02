@@ -644,7 +644,15 @@ public final class GameState extends GameStateResets {
         setProbeSamples((long) data.real("probeSamples", 0));
         setProbeBoostLeft(data.real("probeBoostLeft", 0));
         records.clear();
-        data.doubles("records").forEach(this::setRecord);
+        // Avant la version 0.335, un record n'avait que son étape : il compte pour l'univers où la partie en est.
+        int universe = universeFormed ? 2 + extraUniverses : 1;
+        Map<String, Double> read = data.doubles("records");
+        read.forEach((key, seconds) -> { if (key.indexOf('.') >= 0) setRecord(key, seconds); });
+        read.forEach((key, seconds) -> {
+            if (key.indexOf('.') >= 0) return;
+            String now = recordKey(universe, key);
+            if (!records.containsKey(now) || seconds < records.get(now)) setRecord(now, seconds);
+        });
         // Le profil et les albums : une sauvegarde d'avant n'en a pas, tout part vide.
         setPlayerName(SaveData.unescape(data.text("playerName", "")));
         setAvatar(SaveData.unescape(data.text("avatar", "")));

@@ -290,18 +290,18 @@ public final class UniversePage extends VBox {
         // Le deuxième univers attend la brindille de la graine ; il s'ouvre alors tout seul.
         boolean nextOpen = game.canOpenNextUniverse();
         next.setVisible(nextOpen && !launch.isPlaying());
-        next.setText("Lancer l'univers " + (universes + 1));
+        next.setText(idle.ui.common.Lang.tr("Lancer l'univers " + (universes + 1)));
         String playing = "La partie de l'univers " + (universes + 1) + " est en cours, dans les anciens onglets : former "
                 + "l'univers, à la fin, le crée.";
         Labels.tip(head.value(), String.join("   |   ", below) + (replaying ? "\n\n" + playing : ""));
         // Version 0.317 : pendant la partie de l'univers suivant, plus de ligne ; elle est au survol du nombre.
         nextLine.setVisible(!replaying);
         nextLine.setManaged(!replaying);
-        nextLine.setText(replaying ? "" : !nextOpen ? nextStageLine(game.nextUniverseStage())
+        nextLine.setText(idle.ui.common.Lang.tr(replaying ? "" : !nextOpen ? nextStageLine(game.nextUniverseStage())
                 : launch.isPlaying() ? "L'univers " + (universes + 1) + " se lance…"
                 : "La graine a atteint son palier " + game.nextUniverseStage() + ", " + Game.SEED_STAGE_NAMES.get(game.nextUniverseStage() - 1)
                         + " : cliquez « Lancer l'univers " + (universes + 1) + " ». " + "Les anciens onglets reviennent pour une partie neuve. Former l'univers à la fin de cette partie crée le suivant, et remet tout à zéro."
-                        + (game.isSkinsUnlocked() ? "" : " Dès la cinquième fusion de cette partie, l'onglet Skins s'ouvre."));
+                        + (game.isSkinsUnlocked() ? "" : " Dès la cinquième fusion de cette partie, l'onglet Skins s'ouvre.")));
         int open = game.dimensionsUnlocked();
         dimensions.setUnlocked(open);
         dimensions.setMarked(1, game.isLineThresholdReached());
@@ -324,30 +324,30 @@ public final class UniversePage extends VBox {
         }
         replayFinale.setVisible(game.isGameFinished());
         replayFinale.setManaged(replayFinale.isVisible());
-        dimensionsLine.setText(game.isGameFinished()
+        dimensionsLine.setText(idle.ui.common.Lang.tr(game.isGameFinished()
                 ? "Le défi final est réussi : les dix paliers sont atteints, la partie est finie. Le jeu, lui, continue."
                 : challenge
                 ? "Le défi final : " + game.finalTiersReached() + " / " + Game.MAX_DIMENSIONS + " paliers atteints. Chaque "
                         + "dimension se remplit de vert vers son palier, en puissances de dix ; les dix atteints, la partie est finie."
                 : open + " / " + Game.MAX_DIMENSIONS + " dimensions ouvertes : une de plus à chaque univers, jusqu'au dixième."
-                        + " Cliquez une dimension ouverte pour y entrer.");
+                        + " Cliquez une dimension ouverte pour y entrer."));
         Map<String, Double> history = game.state().voidHistory();
         boolean bubbles = !game.treeBubblesShown().isEmpty();
         voidCumul.setVisible(!history.isEmpty() || bubbles);
         voidCumul.setManaged(voidCumul.isVisible());
         if (history.isEmpty()) {
-            voidCumul.setText("Énergie du vide accumulée : 0");
-            voidCumul.getTooltip().setText("Ce qu'il reste d'énergie du vide à la formation d'un univers s'ajoute ici, et paie "
-                    + "les bulles de l'arbre.");
+            voidCumul.setText(idle.ui.common.Lang.tr("Énergie du vide accumulée : 0"));
+            voidCumul.getTooltip().setText(idle.ui.common.Lang.tr("Ce qu'il reste d'énergie du vide à la formation d'un univers s'ajoute ici, et paie "
+                    + "les bulles de l'arbre."));
         } else {
             StringBuilder each = new StringBuilder();
             history.forEach((universe, stock) -> each.append(each.length() == 0 ? "" : ", ").append("univers ").append(universe)
                     .append(" : ").append(Format.count(BigNum.of(stock))));
             // Elle paie les bulles de l'arbre ; la ligne dit ce qu'il en reste à dépenser.
             // Version 0.313 : le total seul ; le détail par univers et ce qu'il reste à dépenser, au survol.
-            voidCumul.setText("Énergie du vide accumulée : " + Format.count(BigNum.of(game.voidAccumulated())));
-            voidCumul.getTooltip().setText("Par univers : " + each + ", ce qu'il restait à la formation de chacun. À dépenser "
-                    + "pour les bulles de l'arbre : " + Format.count(BigNum.of(game.voidAvailable())) + ".");
+            voidCumul.setText(idle.ui.common.Lang.tr("Énergie du vide accumulée : " + Format.count(BigNum.of(game.voidAccumulated()))));
+            voidCumul.getTooltip().setText(idle.ui.common.Lang.tr("Par univers : " + each + ", ce qu'il restait à la formation de chacun. À dépenser "
+                    + "pour les bulles de l'arbre : " + Format.count(BigNum.of(game.voidAvailable())) + "."));
         }
         // Il n'y a qu'une graine : pas de compteur, la graine est là dès que l'univers est formé.
         seedView.setSeeds(game.isUniverseFormed() ? 1 : 0);
@@ -365,7 +365,7 @@ public final class UniversePage extends VBox {
                 + (game.seedSoilFactor() > 1 ? ", chaque arrosage compte " + game.seedSoilFactor() : "")
                 // La graine profonde : ce qu'elle multiplie, une fois achetée.
                 + (game.deepSeed() > 1 + 1e-9 ? ", graine profonde " + Format.multiplier(BigNum.of(game.deepSeed())) : "") + ")";
-        seedStatus.setText(stage >= Game.SEED_STAGES ? "L'arbre-monde : la graine a fini de grandir"
+        seedStatus.setText(idle.ui.common.Lang.tr(stage >= Game.SEED_STAGES ? "L'arbre-monde : la graine a fini de grandir"
                 : game.isSeedStageCapped()
                 ? can + Game.SEED_STAGE_NAMES.get(stage - 1).substring(0, 1).toUpperCase() + Game.SEED_STAGE_NAMES.get(stage - 1).substring(1)
                         + " attend l'univers " + (game.universes() + 1) + " pour passer au palier " + (stage + 1) + " ; "
@@ -375,11 +375,11 @@ public final class UniversePage extends VBox {
                         + (stage + 1) + " : " + Game.SEED_STAGE_NAMES.get(stage) + pace
                 : game.state().seedSprouted()
                 ? can + "Arroser le germe : " + waterings + (waterings > 1 ? " arrosages" : " arrosage") + " sur " + Game.SEED_TWIG_WATERINGS + pace
-                : can + "Le premier arrosage fait germer la graine");
+                : can + "Le premier arrosage fait germer la graine"));
         seedUpgrades.refresh();
-        seedTab.setText("Graine d'univers");
-        mainTab.setText("Univers (" + universes + ")");
-        dimensionsTab.setText("Dimensions (" + open + "/" + Game.MAX_DIMENSIONS + ")");
+        seedTab.setText(idle.ui.common.Lang.tr("Graine d'univers"));
+        mainTab.setText(idle.ui.common.Lang.tr("Univers (" + universes + ")"));
+        dimensionsTab.setText(idle.ui.common.Lang.tr("Dimensions (" + open + "/" + Game.MAX_DIMENSIONS + ")"));
     }
 
     /** « 3.2e6 / 2.5e7 », ou « Palier atteint : 2.5e7 » : l'avancée d'une dimension vers son palier. */

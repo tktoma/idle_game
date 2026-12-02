@@ -74,10 +74,10 @@ public final class ChronoCorner extends VBox {
 
     private void refreshText() {
         double chosen = game.chronoSpeed();
-        line.setText("×" + Format.darkMatter(chosen) + "   " + Format.duration(game.chronoStored()));
-        line.getTooltip().setText("Gardé " + Format.duration(game.chronoStored()) + " sur " + Format.duration(game.chronoCapacity())
+        line.setText(idle.ui.common.Lang.tr("×" + Format.darkMatter(chosen) + "   " + Format.duration(game.chronoStored())));
+        line.getTooltip().setText(idle.ui.common.Lang.tr("Gardé " + Format.duration(game.chronoStored()) + " sur " + Format.duration(game.chronoCapacity())
                 + (chosen <= 1 + 1e-9 ? " · ×1, il se remplit"
-                : " · ×" + Format.darkMatter(chosen) + (game.isChronoRunning() ? ", le jeu accélère" : ", vide : il attend")));
+                : " · ×" + Format.darkMatter(chosen) + (game.isChronoRunning() ? ", le jeu accélère" : ", vide : il attend"))));
     }
 
     /** Pour les vérifications. */

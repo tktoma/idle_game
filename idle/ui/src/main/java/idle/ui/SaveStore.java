@@ -64,6 +64,8 @@ public final class SaveStore {
 
     private final boolean enabled;
     private final Path folder;
+    /** Le nom du fichier, sans son extension : « partie », « essai », ou celui d'une course (version 0.326). */
+    private final String name;
     private final Path file;
     private final Path backup;
     private final Path checkpoints;
@@ -74,6 +76,7 @@ public final class SaveStore {
     private SaveStore(boolean enabled, Path folder, String name) {
         this.enabled = enabled;
         this.folder = folder;
+        this.name = name;
         this.file = folder.resolve(name + ".sav");
         this.backup = folder.resolve(name + ".bak");
         // Le profil de test a ses propres points : ses ressources gratuites ne passent jamais dans la vraie partie.
@@ -100,6 +103,66 @@ public final class SaveStore {
             // pas d'accès à l'environnement : on se rabat sur le dossier personnel
         }
         return Path.of(System.getProperty("user.home", "."), ".idle");
+    }
+
+    /**
+     * Version 0.326 : la sauvegarde d'une course, dans le même dossier que celle-ci et sous un autre nom ; la partie
+     * principale n'y est jamais écrite. Une course d'une course reste la même course.
+     */
+    SaveStore race() { return isRace() ? this : new SaveStore(enabled, folder, RACE_PREFIX + name); }
+
+    /** Vrai pour la sauvegarde d'une course. */
+    boolean isRace() { return name.startsWith(RACE_PREFIX); }
+
+    /** Le début du nom des fichiers d'une course. */
+    static final String RACE_PREFIX = "course-";
+
+    /** Le fichier qui dit qu'une course est en cours, et contre quels temps elle se court ({@link Race.Plan}). */
+    Path racePlanFile() { return folder.resolve(RACE_PREFIX + mainName() + ".txt"); }
+
+    /** Version 0.329 : l'historique des courses de cette partie, une ligne par course quittée. */
+    Path raceLogFile() { return folder.resolve("courses-" + mainName() + ".txt"); }
+
+    /** Version 0.329 : les meilleurs temps d'arrivée aux actes, et leurs sauvegardes ({@link #raceActFile}). */
+    Path raceActsFile() { return folder.resolve("courses-" + mainName() + "-actes.txt"); }
+
+    /**
+     * Version 0.329 : la sauvegarde de la course la plus rapide à cet acte, prise à l'instant où elle l'atteint. Depuis
+     * la 0.333, un acte par univers (« courses-partie-u2-a3.sav ») ; les actes 2 et 3 du premier univers relisent le
+     * fichier d'avant (« courses-partie-first_explosion.sav ») tant qu'aucun meilleur temps ne l'a remplacé.
+     */
+    Path raceActFile(Race.Act act) {
+        Path now = raceActSave(act);
+        if (Files.isRegularFile(now) || act.universe() != 1 || act.number() < 2) return now;
+        idle.core.state.GameStats.Step step = Race.ACTS.get(act.number() - 2);
+        Path before = folder.resolve("courses-" + mainName() + "-" + step.name().toLowerCase(java.util.Locale.ROOT) + ".sav");
+        return Files.isRegularFile(before) ? before : now;
+    }
+
+    /** Version 0.333 : où s'écrit la sauvegarde du meilleur temps à cet acte. */
+    Path raceActSave(Race.Act act) { return folder.resolve("courses-" + mainName() + "-" + act.key() + ".sav"); }
+
+    /** Version 0.333 : le dossier des courses de l'historique, un sous-dossier par course. */
+    Path raceRunsFolder() { return folder.resolve("courses-" + mainName()); }
+
+    /** Version 0.333 : le dossier d'une course de l'historique : ses parties aux actes passés, et à la fin. */
+    Path raceRunFolder(long id) { return raceRunsFolder().resolve(String.valueOf(id)); }
+
+    /** Le nom de la partie principale, celle d'une course ou non. */
+    private String mainName() { return isRace() ? name.substring(RACE_PREFIX.length()) : name; }
+
+    /** Efface la sauvegarde et sa copie de secours (une course finie) ; vrai si plus rien ne reste. */
+    boolean erase() {
+        if (!enabled) return true;
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(backup);
+            savedAt = 0;
+            return true;
+        } catch (IOException | RuntimeException failed) {
+            problem = failed.getMessage() == null ? failed.getClass().getSimpleName() : failed.getMessage();
+            return false;
+        }
     }
 
     /** Vrai si le jeu sauvegarde : faux seulement quand il a été lancé avec {@code --sans-sauvegarde}. */

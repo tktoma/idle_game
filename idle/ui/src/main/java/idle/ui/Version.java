@@ -21,6 +21,182 @@ public final class Version {
 
     /** Les notes de version, de la plus récente à la plus ancienne. */
     static final List<Note> NOTES = joined(List.of(
+            new Note("0.337", "Le jeu final : un exécutable sans outils de test", List.of(
+                    "Une tâche « jeuFinal » (./gradlew :app:jeuFinal, ou jeu-final.bat / jeu-final.sh) construit un zip "
+                            + "du jeu avec son exécutable et son propre Java : rien à installer pour jouer.",
+                    "Le jeu final n'a ni les bots, ni le panneau de test, ni le profil test UI : les arguments --test et "
+                            + "--test-ui y sont ignorés, et le fichier d'équilibrage n'est pas lu. Les sauvegardes restent "
+                            + "les mêmes.",
+                    "Les textes nouveaux ont leur version anglaise.")),
+            new Note("0.336", "Course : l'univers affiché, les temps par univers", List.of(
+                    "Pendant une course, l'univers où elle en est s'affiche sous le chrono.",
+                    "Un bouton « Voir les temps par univers » ouvre un menu déroulant des univers qui ont des records (et "
+                            + "de celui de la partie) ; dessous, le record de chaque étape dans l'univers choisi. Il marche "
+                            + "pendant la course et en dehors.",
+                    "Les départs depuis le meilleur temps d'un acte, et les reprises d'une course de l'historique, se "
+                            + "choisissent au même menu, univers par univers ; le plus avancé est proposé d'abord. Le menu "
+                            + "se cache quand il n'y a qu'un univers.",
+                    "Les textes nouveaux ont leur version anglaise.")),
+            new Note("0.335", "Records par univers", List.of(
+                    "Chaque univers a ses records d'étapes : le temps de la première fusion, de la première explosion… "
+                            + "jusqu'à l'univers formé se compare aux meilleurs temps de ce même univers, et non plus à ceux "
+                            + "de tous les univers mêlés.",
+                    "Une course de zéro se compare aux records du premier univers ; quand elle passe à l'univers suivant, "
+                            + "aux records de celui-ci. Une course qui part d'un acte se compare aux records de l'univers de "
+                            + "cet acte.",
+                    "Les records d'avant cette version comptent pour l'univers où en est votre partie. Les statistiques "
+                            + "(page Records) disent de quel univers sont les records montrés, et les réglages aussi.",
+                    "Une course continuée garde ses temps à battre de chaque univers, gardés dans son dossier ; une "
+                            + "course de la 0.333 ou de la 0.334 n'a que ceux de son tableau, comptés pour l'univers d'où elle est partie.",
+                    "Les textes nouveaux ont leur version anglaise.")),
+            new Note("0.334", "Course : choisir celle qu'une nouvelle remplace", List.of(
+                    "Quand l'historique des courses est plein (30 courses), une course nouvelle (de zéro, depuis un "
+                            + "meilleur temps ou reprise à un acte) ne part plus en effaçant la plus ancienne : la page prévient "
+                            + "et montre les courses, et vous choisissez laquelle remplacer (deux clics). « Annuler » renonce au "
+                            + "départ.",
+                    "La course choisie est effacée, avec ses parties gardées, quand vous quittez la nouvelle course ; "
+                            + "en attendant, l'historique la marque « remplacée quand vous quitterez la course ». Continuer une "
+                            + "course ne demande rien : elle garde sa place.",
+                    "Les textes nouveaux ont leur version anglaise.")),
+            new Note("0.333", "Course : continuer, reprendre, supprimer", List.of(
+                    "Dans l'historique de l'onglet Course, une course ouverte a ses boutons : la continuer là où vous "
+                            + "l'aviez quittée (chrono compris, contre ses temps à battre d'alors), la reprendre à un acte d'un "
+                            + "univers qu'elle a passé, ou la supprimer avec ses parties gardées. Chaque bouton demande deux clics.",
+                    "Chaque course garde sa partie à chaque acte passé et à la fin, dans un dossier à elle. Chaque univers a "
+                            + "trois actes : l'acte 1 à son début, l'acte 2 à sa première explosion, l'acte 3 à son premier Big "
+                            + "Bang. Une course qui sort de l'historique (au-delà de 30) perd son dossier.",
+                    "Au départ d'une course, le choix : commencer de zéro, ou depuis votre meilleur temps à un acte d'un "
+                            + "univers. Les meilleurs temps gardés depuis la 0.329 se relisent comme ceux des actes 2 et 3 du "
+                            + "premier univers.",
+                    "Les courses d'avant cette version restent dans l'historique, sans partie gardée : elles ne peuvent "
+                            + "que se supprimer.",
+                    "Les textes nouveaux ont leur version anglaise.")),
+            new Note("0.332", "Deux textes de plus en anglais", List.of(
+                    "En anglais, le résumé de l'objectif traduit aussi l'étape du troisième acte (« Act 3: other "
+                            + "assemblies »), et la vitesse de la matière noire l'appui verrouillé (« Press locked at 60 %: "
+                            + "+0 % per second »).",
+                    "Les deux points et points-virgules restés à la française dans une traduction se collent au mot "
+                            + "d'avant.")),
+            new Note("0.331", "Le reste de l'anglais, et des sons qui ne sautent plus", List.of(
+                    "En anglais, les textes que le jeu assemble à partir de ses données se traduisent aussi : succès et "
+                            + "leurs bonus, éléments et familles, molécules et leurs formules, astres et leur matière, "
+                            + "cellules de l'arbre, quarks, collisionneur, défis de Big Bang, saison et météo de la graine, "
+                            + "étapes du mélange, rebonds de la brane, ligne de sauvegarde, années-lumière…",
+                    "Un texte qui ne change que par ses nombres (une production qui monte) reprend sa traduction sans "
+                            + "la rechercher à chaque image.",
+                    "Les sons ne sautent plus quand on clique vite, au clicker et ailleurs : tous les bruitages passent "
+                            + "par une seule sortie audio, ouverte une fois, où ils se mêlent ; avant, chaque son ouvrait la "
+                            + "sienne, et les ouvertures s'empilaient. Au clicker, le point gagné par un clic ne joue plus "
+                            + "sa note en plus du clic.",
+                    "Effet de bord : un son peut partir jusqu'à six centièmes de seconde après son geste (la réserve "
+                            + "de la sortie) ; si la sortie unique est refusée, les sons repartent comme avant.")),
+            new Note("0.330", "Version anglaise complète", List.of(
+                    "En anglais, tous les textes du jeu sont traduits : objectifs, cartes et leurs détails, réglages et "
+                            + "leurs explications, catégories de notifications, sons, skins, statistiques, aide, défis, "
+                            + "dimensions, sondes, vide et graine (environ 7 000 textes). Les notes de version restent en "
+                            + "français pour l'instant.",
+                    "Un texte assemblé par le jeu se traduit morceau par morceau : ses parties variables (un nom, un état) "
+                            + "se traduisent à leur tour, et un long texte se coupe à ses retours à la ligne, ses « · », ses "
+                            + "phrases.",
+                    "Les grands nombres en toutes lettres passent à l'échelle anglaise (1e9 = billion), les signes devant "
+                            + "le nom des cartes et les guillemets restent à leur place.",
+                    "Les textes que le jeu réécrit à chaque image s'écrivent directement traduits : en anglais, le jeu "
+                            + "garde ses 60 images par seconde. Les menus déroulants, les bulles et les dessins (onglets "
+                            + "Big Bang, Univers, dimensions…) suivent aussi la langue.",
+                    "Les statistiques ne se fient plus au texte affiché de leurs onglets : en anglais, la prochaine "
+                            + "sous-page reste cachée tant qu'elle dévoilerait quelque chose.",
+                    "Le réglage de la langue dit simplement « Choisissez la langue du jeu. Choose the game's language. ».")),
+            new Note("0.329", "Course : historique et départ aux meilleurs actes", List.of(
+                    "Une course quittée entre dans l'historique de l'onglet Course (ses 30 dernières, et la meilleure partie "
+                            + "finie, marquée ★, toujours gardée) : date, chrono, et comment elle s'est arrêtée. Un clic sur "
+                            + "une course montre ses temps étape par étape, avec les écarts de l'époque ; un second clic les cache.",
+                    "Pendant une course, la plus rapide arrivée à l'acte 2 (première explosion) et à l'acte 3 (premier Big "
+                            + "Bang) garde la partie de cet instant et son temps. Un bouton « Commencer à l'acte 2 / 3 » repart "
+                            + "de cette partie, chrono compris ; une course partie d'un acte ne compte pas comme partie entière.",
+                    "En quittant, la course est écrite une dernière fois avant d'entrer dans l'historique.")),
+            new Note("0.328", "Version anglaise, étape 1", List.of(
+                    "Un réglage « Langue · Language », en tête de l'affichage, passe le jeu en anglais. La traduction "
+                            + "avance par étapes : ce qui n'est pas encore traduit reste en français.",
+                    "Étape 1 : les onglets et leurs compteurs, les sous-onglets courants, les titres et les boutons des "
+                            + "réglages, les quantités d'achat, les noms des thèmes et des notations, les raccourcis, le titre "
+                            + "et la recherche de l'aide, l'onglet Course et les étapes datées (environ 330 textes).",
+                    "Les pages restent écrites en français ; un dictionnaire (idle/ui/lang/en.txt, une ligne par texte, "
+                            + "le français puis l'anglais) les traduit à l'affichage, et le retour au français rend chaque "
+                            + "texte d'origine.")),
+            new Note("0.327", "Intégration continue à jour", List.of(
+                    "Les essais d'interface tournent déjà sur GitHub sans écran (xvfb, 450 essais) ; les actions passent à "
+                            + "Node 24, que GitHub impose : checkout v6, setup-java v5, upload-artifact v6, setup-gradle v5.",
+                    "Les fichiers .github/workflows vont à la racine du dépôt, à côté du dossier idle/.")),
+            new Note("0.326", "Mode course", List.of(
+                    "Le jeu fini, un nouvel onglet, Course, lance une partie neuve chrono en main, à côté de votre partie : "
+                            + "celle-ci est écrite et mise de côté dans son fichier, intacte ; la course a le sien.",
+                    "Le chrono de la course est en haut de l'onglet ; dessous, chaque étape datée, de la première fusion à "
+                            + "l'univers formé, avec son record d'avant la course, son temps dans la course et l'écart (« − » "
+                            + "en avance, « + » en retard), en direct pour la prochaine étape.",
+                    "Pendant la course, l'import et les points de reprise attendent, et « Recommencer de zéro » ne fait "
+                            + "repartir que la course. Fermer le jeu ne l'arrête pas : elle se reprend au lancement.",
+                    "Quitter la course rend la partie principale. On choisit alors de compter ou non le temps passé hors "
+                            + "d'elle comme une absence : pas du tout, en entier (24 h au plus), ou tant d'heures et de minutes. "
+                            + "Les records battus pendant la course passent dans la partie principale.",
+                    "L'aide a son paragraphe Course et le glossaire son mot ; l'icône de l'onglet est un chronomètre, sous "
+                            + "chaque skin des icônes.")),
+            new Note("0.325", "Valeurs d'équilibrage dans un fichier", List.of(
+                    "Un fichier « equilibrage.properties », dans le dossier des données (celui de la sauvegarde), change "
+                            + "des valeurs du jeu sans recompiler : 40 réglages, du rythme général aux seuils du Big Bang, "
+                            + "de l'absence au vide. Il se lit au lancement.",
+                    "Le modèle « equilibrage-modele.properties », réécrit à chaque lancement, liste chaque réglage avec sa "
+                            + "phrase et sa valeur d'origine, en commentaire. Une ligne inconnue, illisible ou hors limites est "
+                            + "ignorée, et les réglages (« Valeurs d'équilibrage ») disent ce qui a changé et pourquoi une "
+                            + "ligne a été ignorée ; le rapport de bug le dit aussi.",
+                    "Sans fichier, rien ne change ; les bots et les essais jouent toujours avec les valeurs d'origine.")),
+            new Note("0.324", "Recherche dans l'aide, et un petit glossaire", List.of(
+                    "L'aide a un champ de recherche : sans tenir compte des majuscules ni des accents, chaque mot tapé doit "
+                            + "être là ; seuls les paragraphes qui répondent restent, réduits à leurs phrases trouvées, et une "
+                            + "ligne dit combien. Échap efface la recherche, puis ferme l'aide.",
+                    "Un glossaire suit l'aide : trente-sept mots du jeu, une phrase chacun, de « Particule » à « Gluon ». "
+                            + "Comme l'aide, il ne nomme que ce que la partie a déjà montré.")),
+            new Note("0.323", "Achat jusqu'au prochain palier", List.of(
+                    "La rangée Quantité a un quatrième choix, « palier » : un clic achète d'un coup tous les niveaux "
+                            + "jusqu'au prochain palier, ou rien tant que tout n'est pas payable. La vitesse va à son palier "
+                            + "(tous les 25 niveaux, offerts compris), le générateur au groupe complet suivant, les autres "
+                            + "améliorations (particules et atomes) à la dizaine.",
+                    "La carte montre le prix de tout le chemin et ne s'éclaire qu'une fois tout payable ; les raccourcis "
+                            + "achètent de même. Chaque bouton de quantité a sa bulle.",
+                    "Bots : le Méthodique achète la vitesse au palier avant le reste.")),
+            new Note("0.322", "Bilan : essais de GitHub corrigés, nettoyage", List.of(
+                    "Deux essais d'interface échouaient sur GitHub (436 essais, xvfb) : le rond de fusion était mesuré avant "
+                            + "d'avoir sa taille (l'essai mesure maintenant après la mise en page de la fenêtre), et l'onglet "
+                            + "Skins montrait les skins du collisionneur selon l'ordre des questions posées au souvenir de ce qui "
+                            + "a été vu. Chaque étape compte maintenant celles qui la suivent : un univers formé vaut pour "
+                            + "l'explosion, le collisionneur, le Big Bang et la galaxie, quel que soit l'ordre.",
+                    "Allègement : ce que le joueur a vu se relève deux fois par seconde au lieu de chaque image ; les "
+                            + "conditions des skins ne sont lues qu'une fois ; une étape déjà vue répond sans rien relire.",
+                    "Nettoyage : imports inutiles retirés (trois fichiers) ; un fichier d'arguments de compilation égaré "
+                            + "depuis la 0.307 (javac.20261125_223420.args) est supprimé du dépôt.",
+                    "Bilan de l'analyste (Speedrunner, graine 201, une décision toutes les 5 s) : univers 1 à 11 en 20.0, "
+                            + "15.1, 11.4, 7.0, 6.5, 6.0, 4.6, 3.3, 2.8, 2.3 et 1.5 h de jeu, 80.4 h en tout pour 79 visées ; "
+                            + "Régulier 157.6 h (161.3 en 0.307).")),
+            new Note("0.321", "Le calme vaut une heure à l'univers 2", List.of(
+                    "Le premier Big Bang de l'univers 2 demande 10⁹⁰⁰⁰⁰ particules, celui de l'univers 3 10⁷⁵⁰⁰⁰ (10⁴⁵⁰⁰⁰ "
+                            + "avant, comme les univers suivants, qui le gardent).",
+                    "Le calme du Big Bang efface ce seuil en 28 minutes à l'univers 2 et en 25 minutes ensuite (20 en 0.320) : "
+                            + "le seuil baisse pendant que les particules montent encore, le Big Bang arrive avant la fin.",
+                    "Mesures (Speedrunner, graine 201, depuis le moment où seules les particules manquent) : univers 2, "
+                            + "60 min en continuant d'acheter, 19 min avec le calme ; univers 3, 34 min et 15 min.",
+                    "Effet de bord : pour qui ne joue pas le calme, l'univers 2 dure 33 minutes de plus et l'univers 3 "
+                            + "16 minutes de plus (temps visés : 15 h et 11 h).")),
+            new Note("0.320", "Le calme du Big Bang sert enfin", List.of(
+                    "Le calme du Big Bang (récompense de la Fuite) efface le seuil de particules en 20 minutes au lieu d'une "
+                            + "heure. Seul un achat d'amélioration fait à la main le remet à zéro : les achats des automatismes "
+                            + "et les explosions ne l'interrompent plus.",
+                    "Avant, l'attente ordinaire des particules (une demi-heure à l'univers 2) était plus courte que le calme, "
+                            + "et les automatismes le remettaient sans cesse à zéro : il ne servait jamais (6 secondes au plus "
+                            + "pour le robot).",
+                    "Mesures (Speedrunner, depuis le moment où il ne manque que les particules) : univers 2, 27 min en "
+                            + "achetant, 12 min en laissant le calme agir (38 min en restant absent avant cette version) ; "
+                            + "univers 3, 18 min en achetant, 10 min avec le calme.",
+                    "Effet de bord : le calme vaut aussi pour les Big Bangs suivants et les autres univers, pour qui "
+                            + "s'arrête d'acheter. Le Speedrunner, référence de l'équilibrage, ne le joue pas.")),
             new Note("0.319", "Le bout de l'arbre réparti sur ses trois branches", List.of(
                     "Arbre de matière noire : la branche des particules finissait par six cases du seuil du Big Bang, achetées "
                             + "en quelques minutes. Trois changent de branche avec les mêmes effets : « Seuil » (+1 matière noire "

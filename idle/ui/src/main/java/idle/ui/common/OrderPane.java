@@ -75,7 +75,7 @@ public final class OrderPane extends VBox {
         setMaxWidth(778);
         setStyle("-fx-background-color: #151226; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #2f2748;"
                 + " -fx-padding: 10 14;");
-        title.setText("Ordre d'achat de « " + name + " »");
+        title.setText(idle.ui.common.Lang.tr("Ordre d'achat de « " + name + " »"));
         title.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: " + GameApp.DARK_MATTER_COLOR + ";");
         mode.setStyle(BUTTON_STYLE);
         mode.setFocusTraversable(false);
@@ -105,14 +105,14 @@ public final class OrderPane extends VBox {
     /** Recopie le réglage et la liste. */
     public void refresh() {
         boolean mine = ordered.getAsBoolean();
-        mode.setText(mine ? "Mon ordre" : capitalized(cheapest));
-        note.setText(mine
+        mode.setText(idle.ui.common.Lang.tr(mine ? "Mon ordre" : capitalized(cheapest)));
+        note.setText(idle.ui.common.Lang.tr(mine
                 ? "La première ligne qui n'est pas finie est la seule achetée : l'automatisme l'attend s'il le faut."
                         + Detail.only(" Ce qui dépasse le plafond d'atomes, ou n'est pas encore débloqué, est sauté. Un clic "
                                 + "sur le bouton revient à « " + cheapest + " ».")
                 : "Il achète ce qui coûte le moins parmi ce que vous pouvez payer."
                         + Detail.only(" Un clic sur le bouton vous laisse ranger la liste : il n'achètera plus que la "
-                                + "première ligne qui n'est pas finie."));
+                                + "première ligne qui n'est pas finie.")));
         list.setVisible(mine);
         list.setManaged(mine);
         if (!mine) return;
@@ -124,7 +124,7 @@ public final class OrderPane extends VBox {
             list.getChildren().get(i).setManaged(used);
             if (!used) continue;
             Entry entry = shown.get(i);
-            names.get(i).setText((i + 1) + ". " + entry.name() + (entry.done() ? "  (fini)" : ""));
+            names.get(i).setText(idle.ui.common.Lang.tr((i + 1) + ". " + entry.name() + (entry.done() ? "  (fini)" : "")));
             names.get(i).setOpacity(entry.done() ? 0.5 : 1);
             ups.get(i).setDisable(i == 0);
             downs.get(i).setDisable(i == shown.size() - 1);

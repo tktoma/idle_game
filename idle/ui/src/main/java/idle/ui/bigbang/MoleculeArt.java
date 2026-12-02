@@ -244,7 +244,7 @@ final class MoleculeArt {
                     g.setFill(INK);
                     g.setFont(label(size));
                     g.setTextAlign(TextAlignment.CENTER);
-                    g.fillText(atom.symbol(), x, y + size * 0.36);
+                    g.fillText(idle.ui.common.Lang.tr(atom.symbol()), x, y + size * 0.36);
                 }
             }
         }
@@ -290,9 +290,9 @@ final class MoleculeArt {
                     double x = looks.screenX[index];
                     double y = looks.screenY[index] + size * 0.36;
                     g.setFill(INK);
-                    g.fillText(symbol, x + 1, y + 1);
+                    g.fillText(idle.ui.common.Lang.tr(symbol), x + 1, y + 1);
                     g.setFill(Color.WHITE);
-                    g.fillText(symbol, x, y);
+                    g.fillText(idle.ui.common.Lang.tr(symbol), x, y);
                 }
             } else {
                 g.setFill(dominant);

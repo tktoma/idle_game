@@ -229,10 +229,10 @@ public final class ChartPane extends Pane {
         g.setTextAlign(TextAlignment.LEFT);
         g.setFill(look.text());
         g.setFont(Font.font("System", FontWeight.BOLD, 13));
-        g.fillText(title, 12, 19);
+        g.fillText(idle.ui.common.Lang.tr(title), 12, 19);
         g.setFont(Font.font(11));
         g.setFill(look.muted());
-        if (!subtitle.isEmpty()) g.fillText(subtitle, 12, 34);
+        if (!subtitle.isEmpty()) g.fillText(idle.ui.common.Lang.tr(subtitle), 12, 34);
 
         double top = series.size() > 1 ? TOP_WITH_LEGEND : TOP_PLAIN;
         double plotWidth = width - LEFT - RIGHT;
@@ -254,7 +254,7 @@ public final class ChartPane extends Pane {
         }
         if (x0 > x1) {
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText("Pas encore de relevé", LEFT + plotWidth / 2, top + plotHeight / 2);
+            g.fillText(idle.ui.common.Lang.tr("Pas encore de relevé"), LEFT + plotWidth / 2, top + plotHeight / 2);
             return;
         }
         if (x1 - x0 < 1e-9) x1 = x0 + 1;
@@ -295,14 +295,14 @@ public final class ChartPane extends Pane {
         for (double value : marks) {
             double y = Math.floor(top + plotHeight - (value - yMin) / (yMax - yMin) * plotHeight) + 0.5;
             g.strokeLine(LEFT, y, LEFT + plotWidth, y);
-            g.fillText(yLabel.apply(value), LEFT - 8, y + 4);
+            g.fillText(idle.ui.common.Lang.tr(yLabel.apply(value)), LEFT - 8, y + 4);
         }
         g.setTextAlign(TextAlignment.CENTER);
         double xStep = xStep(x1 - x0, Math.max(2, (int) (plotWidth / 90)));
         for (double value = Math.ceil(x0 / xStep - 1e-9) * xStep; value <= x1 + 1e-9; value += xStep) {
             double x = Math.floor(LEFT + (value - x0) / (x1 - x0) * plotWidth) + 0.5;
             g.strokeLine(x, top + plotHeight, x, top + plotHeight + 4);
-            g.fillText(xLabel.apply(value), x, height - 8);
+            g.fillText(idle.ui.common.Lang.tr(xLabel.apply(value)), x, height - 8);
         }
         ChartSkinStyles.plainGrid(g);
         ChartSkinStyles.overGrid(g, skin, LEFT, top, plotWidth, plotHeight);
@@ -317,7 +317,7 @@ public final class ChartPane extends Pane {
                 g.setLineWidth(2);
                 g.strokeLine(x, top - 13.5, x + 14, top - 13.5);
                 g.setFill(look.muted());
-                g.fillText(each.name(), x + 19, top - 10);
+                g.fillText(idle.ui.common.Lang.tr(each.name()), x + 19, top - 10);
                 x += 30 + each.name().length() * 6.2;
             }
         }
@@ -391,7 +391,7 @@ public final class ChartPane extends Pane {
         }
         g.setFill(look.text());
         g.setTextAlign(TextAlignment.LEFT);
-        for (int i = 0; i < ends.size(); i++) g.fillText(endTexts.get(i), ends.get(i)[0], ends.get(i)[1]);
+        for (int i = 0; i < ends.size(); i++) g.fillText(idle.ui.common.Lang.tr(endTexts.get(i)), ends.get(i)[0], ends.get(i)[1]);
 
         if (isFinite(hover)) drawHover(g, x0, x1, yMin, yMax, top, plotWidth, plotHeight, skin, palette, look);
     }
@@ -436,7 +436,7 @@ public final class ChartPane extends Pane {
         g.setFont(Font.font(11));
         g.setFill(look.muted());
         double textY = top + 16;
-        g.fillText(xLabel.apply(first.x()[nearest]), boxX + 8, textY);
+        g.fillText(idle.ui.common.Lang.tr(xLabel.apply(first.x()[nearest])), boxX + 8, textY);
         index = 0;
         for (Series each : series) {
             Color stroke = ChartSkinStyles.strokeColor(skin, ChartSkinStyles.seriesColor(palette, each.color()), index++);
@@ -447,7 +447,7 @@ public final class ChartPane extends Pane {
             g.setLineWidth(2);
             g.strokeLine(boxX + 8, textY - 4, boxX + 18, textY - 4);
             g.setFill(look.text());
-            g.fillText(yLabel.apply(each.y()[nearest]) + (series.size() > 1 ? "  " + each.name() : ""), boxX + 24, textY);
+            g.fillText(idle.ui.common.Lang.tr(yLabel.apply(each.y()[nearest]) + (series.size() > 1 ? "  " + each.name() : "")), boxX + 24, textY);
         }
     }
 

@@ -412,12 +412,12 @@ public final class ProfilePage extends VBox {
             tabs[i].setManaged(open);
         }
         if (!isOpen(selected)) select(PROFILE);
-        tabs[PROFILE].setText(NAMES[PROFILE] + Readiness.dot(selected != PROFILE && hasNews()));
+        tabs[PROFILE].setText(idle.ui.common.Lang.tr(NAMES[PROFILE] + Readiness.dot(selected != PROFILE && hasNews())));
         switch (selected) {
             case PROFILE -> refreshProfile();
             case JOURNAL -> refreshJournal();
             default -> {
-                albumIntros[selected - MOLECULES].setText(ALBUM_INTROS[selected - MOLECULES] + Detail.only(ALBUM_DETAIL));
+                albumIntros[selected - MOLECULES].setText(idle.ui.common.Lang.tr(ALBUM_INTROS[selected - MOLECULES] + Detail.only(ALBUM_DETAIL)));
                 albums[selected - MOLECULES].setLook(game.chosenSkin(SkinVisual.ALBUM), pictureKey());
                 albums[selected - MOLECULES].refresh();
             }
@@ -457,10 +457,10 @@ public final class ProfilePage extends VBox {
         // Le joueur écrit : son texte n'est pas recopié par-dessus.
         if (!nameField.isFocused() && !nameField.getText().equals(game.state().playerName())) nameField.setText(game.state().playerName());
         Title worn = game.currentTitle();
-        titleLabel.setText(worn == null ? "Pas encore de titre" : "« " + worn.label() + " »");
-        playedLabel.setText("Temps de jeu : " + Format.duration(game.state().timePlayed()));
-        universesLabel.setText("Univers formés : " + Format.whole(game.universes()));
-        bangsLabel.setText("Big Bangs : " + Format.whole(game.bigBangs()));
+        titleLabel.setText(idle.ui.common.Lang.tr(worn == null ? "Pas encore de titre" : "« " + worn.label() + " »"));
+        playedLabel.setText(idle.ui.common.Lang.tr("Temps de jeu : " + Format.duration(game.state().timePlayed())));
+        universesLabel.setText(idle.ui.common.Lang.tr("Univers formés : " + Format.whole(game.universes())));
+        bangsLabel.setText(idle.ui.common.Lang.tr("Big Bangs : " + Format.whole(game.bigBangs())));
         // Version 0.318 : les univers et les Big Bangs ne se comptent qu'une fois vus.
         boolean universe = seen.has(Seen.UNIVERSE, game);
         universesLabel.setVisible(universe);
@@ -468,7 +468,7 @@ public final class ProfilePage extends VBox {
         boolean bang = seen.has(Seen.BIG_BANG, game);
         bangsLabel.setVisible(bang);
         bangsLabel.setManaged(bang);
-        titlesLabel.setText("Titres obtenus : " + game.state().earnedTitles().size() + " / " + Title.values().length);
+        titlesLabel.setText(idle.ui.common.Lang.tr("Titres obtenus : " + game.state().earnedTitles().size() + " / " + Title.values().length));
         Image custom = customImage();
         String avatar = wornAvatar(custom);
         Avatar drawn = Avatar.of(avatar);
@@ -507,7 +507,7 @@ public final class ProfilePage extends VBox {
                     "Une image PNG, JPG, GIF ou BMP : elle est copiée dans le dossier du jeu, à côté de la sauvegarde, et "
                             + "recadrée en rond.", "", "");
             importButton.setDisable(folder.get() == null);
-            importButton.setText(folder.get() == null ? "Jeu lancé sans sauvegarde : pas d'image importée" : "Choisir une image…");
+            importButton.setText(idle.ui.common.Lang.tr(folder.get() == null ? "Jeu lancé sans sauvegarde : pas d'image importée" : "Choisir une image…"));
         }
 
         key = game.state().chosenTitle() + "/" + game.state().earnedTitles().size() + "/" + Detail.shown() + "/" + Card.signsShown()
@@ -530,11 +530,11 @@ public final class ProfilePage extends VBox {
             wearLatest.setDisable(!chosen);
             wearLatest.setVisible(worn != null);
             wearLatest.setManaged(worn != null);
-            titlesNote.setText(worn == null ? "Le premier titre tombe avec le premier générateur. Un titre ne donne aucun bonus : il dit jusqu'où vous êtes allé."
+            titlesNote.setText(idle.ui.common.Lang.tr(worn == null ? "Le premier titre tombe avec le premier générateur. Un titre ne donne aucun bonus : il dit jusqu'où vous êtes allé."
                     : "Un clic sur un titre obtenu le porte." + (chosen ? "" : " Sans choix, vous portez le plus récent.")
                             + Detail.only(" Le plus récent est le dernier de la liste parmi ceux obtenus. Un titre ne donne aucun bonus ; "
                                     + "il reste acquis pour de bon" + (seen.has(Seen.UNIVERSE, game) ? ", Big Bang, univers et « Recommencer de zéro » compris"
-                                    : seen.has(Seen.BIG_BANG, game) ? ", Big Bang et « Recommencer de zéro » compris" : ", « Recommencer de zéro » compris") + "."));
+                                    : seen.has(Seen.BIG_BANG, game) ? ", Big Bang et « Recommencer de zéro » compris" : ", « Recommencer de zéro » compris") + ".")));
         }
     }
 
@@ -639,7 +639,7 @@ public final class ProfilePage extends VBox {
     }
 
     private String say(String text) {
-        importNote.setText(text);
+        importNote.setText(idle.ui.common.Lang.tr(text));
         importNote.setVisible(true);
         importNote.setManaged(true);
         return text;
@@ -653,10 +653,10 @@ public final class ProfilePage extends VBox {
         EventLog log = EventLog.of(game);
         if (log.version() == journalVersion) return;
         journalVersion = log.version();
-        journalNote.setText(log.size() == 0
+        journalNote.setText(idle.ui.common.Lang.tr(log.size() == 0
                 ? "Rien pour l'instant. Tout ce que le jeu annonce (palier, succès, titre, explosion, amélioration acquise) "
                         + "viendra se noter ici, même si les notifications sont coupées."
-                : "La plus récente en haut. Le journal dure le temps d'un lancement : il n'est pas sauvegardé.");
+                : "La plus récente en haut. Le journal dure le temps d'un lancement : il n'est pas sauvegardé."));
         journalList.getChildren().clear();
         for (EventLog.Entry entry : log.entries()) {
             Label when = new Label(entry.clock() + "  ·  " + Format.duration(entry.played()) + " de jeu");

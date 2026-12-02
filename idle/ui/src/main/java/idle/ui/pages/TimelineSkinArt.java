@@ -41,7 +41,7 @@ final class TimelineSkinArt {
         Label name = new Label(title);
         name.setWrapText(true);
         name.setMaxWidth(TimelinePane.WIDTH);
-        Tooltip.install(name, new Tooltip(TimelinePane.phases(r)));
+        Tooltip.install(name, new Tooltip(idle.ui.common.Lang.tr(TimelinePane.phases(r))));
         return switch (skin) {
             case TIMELINE_FILM -> {
                 name.setStyle("-fx-font-size: 12px; -fx-font-family: monospace; -fx-text-fill: #e0c060; -fx-background-color: #0a0a0c; -fx-padding: 1 6;");

@@ -82,6 +82,33 @@ public abstract class GameAppBase extends Application {
     abstract void showStartButton();
     abstract void hideStartButton();
     abstract void resetGame();
+
+    /**
+     * Version 0.329 : les actes que la partie en cours a déjà passés comptent comme vus par la course ; depuis la 0.333,
+     * dans l'univers où elle en est.
+     */
+    void noteRaceActsDone() {
+        raceUniverse = game.universes() + 1;
+        raceActsDone.clear();
+        for (idle.core.state.GameStats.Step step : Race.ACTS) {
+            if (game.state().stats().reachedThisUniverse(step)) raceActsDone.add(step);
+        }
+    }
+    /**
+     * Version 0.326 : lance une course, à côté de la partie principale ; depuis cet acte (0.329), {@code null} : de zéro.
+     * Version 0.334 : {@code replaces}, la course de l'historique plein qu'elle remplacera ({@code -1} : aucune).
+     */
+    abstract void startRace(Race.Act from, long replaces);
+    /** Version 0.333 : continue une course de l'historique, de là où elle a été quittée, contre ses temps à battre. */
+    abstract void continueRace(Race.Run run);
+    /** Version 0.333 : une course nouvelle, depuis la partie qu'une course de l'historique a gardée à cet acte. */
+    abstract void resumeRace(Race.Run run, Race.Act act, long replaces);
+    /** Version 0.333 : efface une course de l'historique, et ses parties gardées. */
+    abstract void deleteRace(Race.Run run);
+    /** Version 0.329 : garde la sauvegarde d'un acte que la course vient d'atteindre plus vite que jamais. */
+    abstract void checkRaceActs();
+    /** Version 0.326 : quitte la course et rend la partie principale, {@code absence} secondes rejouées. */
+    abstract void quitRace(double absence);
     abstract Card fuseCard();
     abstract void forgetOldPages();
     abstract boolean keyPressed(KeyCode code);
@@ -168,7 +195,7 @@ public abstract class GameAppBase extends Application {
     static final double EXPLOSION_CONFIRM_SECONDS = 5;
 
     /** Les onglets du jeu. */
-    enum Tab { PARTICLES, ATOMS, AUTOMATION, DARK_MATTER, COLLIDER, BIG_BANG, UNIVERSE, VOID, HADRONS, PROFILE, ACHIEVEMENTS, STATS, SETTINGS, SKINS }
+    enum Tab { PARTICLES, ATOMS, AUTOMATION, DARK_MATTER, COLLIDER, BIG_BANG, UNIVERSE, VOID, HADRONS, PROFILE, ACHIEVEMENTS, STATS, SETTINGS, SKINS, RACE }
 
     /** Le nom d'un onglet, sans compteur : sur les fenêtres d'explication, et dans le rapport de bug. */
     static String tabName(Tab tab) {
@@ -187,6 +214,7 @@ public abstract class GameAppBase extends Application {
             case STATS -> "Statistiques";
             case SETTINGS -> "Réglages";
             case SKINS -> "Skins";
+            case RACE -> "Course";
         };
     }
 
@@ -235,6 +263,8 @@ public abstract class GameAppBase extends Application {
     final HBox secondRow = new HBox(10, regimeButton, secondLabel);
     /** L'onglet des skins, sous les réglages : il s'ouvre dans le deuxième univers, après cinq fusions. */
     final Button skinsTab = new Button("Skins");
+    /** Version 0.326 : l'onglet de la course, une fois le jeu fini. */
+    final Button raceTab = new Button("Course");
     final AtomView atomsTabIcon = new AtomView(22);
     /** Les icônes animées des autres onglets, chacune dans la couleur de son onglet. */
     final TabIcon particlesIcon = new TabIcon(TabIcon.Kind.PARTICLES, PARTICLES_COLOR, 20);
@@ -250,8 +280,9 @@ public abstract class GameAppBase extends Application {
     final TabIcon statsIcon = new TabIcon(TabIcon.Kind.STATS, STATS_COLOR, 20);
     final TabIcon settingsIcon = new TabIcon(TabIcon.Kind.SETTINGS, SETTINGS_COLOR, 20);
     final TabIcon skinsIcon = new TabIcon(TabIcon.Kind.SKINS, idle.ui.pages.SkinsPage.COLOR, 20);
+    final TabIcon raceIcon = new TabIcon(TabIcon.Kind.RACE, RacePage.COLOR, 20);
     final TabIcon[] tabIcons = {particlesIcon, automationIcon, darkMatterIcon, colliderIcon, bigBangIcon, universeIcon, voidIcon,
-            hadronsIcon, profileIcon, achievementsIcon, statsIcon, settingsIcon, skinsIcon};
+            hadronsIcon, profileIcon, achievementsIcon, statsIcon, settingsIcon, skinsIcon, raceIcon};
     /**
      * Le rôle d'un onglet, qui décide de son allure : les actes du jeu (cadre plein), ce qui tourne
      * à côté (cadre en pointillés), et les pages pour s'y retrouver (sans cadre, rangées à part).
@@ -259,7 +290,7 @@ public abstract class GameAppBase extends Application {
     enum TabRole { ACT, SIDE, META }
     /** Les onglets, dans l'ordre, et l'écart qui sépare les pages pour s'y retrouver des autres. */
     final Button[] tabButtons = {particlesTab, atomsTab, automationTab, darkMatterTab, colliderTab, bigBangTab,
-            universeTab, voidTab, hadronsTab, profileTab, achievementsTab, statsTab, settingsTab, skinsTab};
+            universeTab, voidTab, hadronsTab, profileTab, achievementsTab, statsTab, settingsTab, skinsTab, raceTab};
     final javafx.scene.layout.Region tabGap = new javafx.scene.layout.Region();
     /** À gauche, l'espace qui pousse les pages pour s'y retrouver en bas de la colonne. */
     final javafx.scene.layout.Region sideSpacer = new javafx.scene.layout.Region();
@@ -270,7 +301,7 @@ public abstract class GameAppBase extends Application {
     long pressedAt;
     boolean justDragged;
     final HBox tabBar = new HBox(4, particlesTab, atomsTab, automationTab, darkMatterTab, colliderTab, bigBangTab,
-            universeTab, voidTab, hadronsTab, tabGap, profileTab, achievementsTab, statsTab, settingsTab, skinsTab);
+            universeTab, voidTab, hadronsTab, tabGap, profileTab, achievementsTab, statsTab, settingsTab, skinsTab, raceTab);
     /** À gauche, le nom de l'onglet affiché quand il n'a pas de sous-onglets : la barre du haut garde sa hauteur. */
     final Label tabTitle = new Label();
     /** À gauche : la colonne de droite, avec le haut de la fenêtre et les pages ; la colonne des onglets descend jusqu'en bas. */
@@ -300,6 +331,64 @@ public abstract class GameAppBase extends Application {
     final SettingsPage settingsPage = new SettingsPage(settings, this::resetGame, this::applyAppearance, saveActions());
     final idle.ui.pages.SkinsPage skinsPage = new idle.ui.pages.SkinsPage(game);
     final ScrollPane skinsScroll = new ScrollPane(skinsPage);
+    /**
+     * Version 0.326 : la course. Pendant une course, {@link #store} est celle de la course et {@link #mainStore} garde la
+     * partie principale ; hors course, {@link #racePlan} et {@link #mainStore} sont {@code null}.
+     */
+    Race.Plan racePlan;
+    SaveStore mainStore;
+    /** Version 0.329 : les actes que la course en cours a déjà passés (leur meilleur temps est déjà comparé). */
+    final java.util.EnumSet<idle.core.state.GameStats.Step> raceActsDone = java.util.EnumSet.noneOf(idle.core.state.GameStats.Step.class);
+    /** Version 0.333 : l'univers où la course en est ; quand il change, l'acte 1 du suivant est gardé. */
+    int raceUniverse;
+    final RacePage racePage = new RacePage(game, new RacePage.Actions() {
+        @Override
+        public Race.Plan plan() { return racePlan; }
+
+        @Override
+        public boolean canSave() { return store.enabled(); }
+
+        @Override
+        public void start(Race.Act from, long replaces) { startRace(from, replaces); }
+
+        @Override
+        public java.util.SortedMap<Race.Act, Double> actBests() {
+            java.util.SortedMap<Race.Act, Double> bests = store.enabled() ? Race.actBests(store.raceActsFile()) : new java.util.TreeMap<>();
+            bests.keySet().removeIf(act -> !java.nio.file.Files.isRegularFile(store.raceActFile(act)));
+            return bests;
+        }
+
+        @Override
+        public java.util.SortedMap<Race.Act, Double> runActs(Race.Run run) {
+            return store.enabled() ? Race.runActs(store.raceRunFolder(run.startedAt())) : new java.util.TreeMap<>();
+        }
+
+        @Override
+        public boolean runSaved(Race.Run run) {
+            return store.enabled() && java.nio.file.Files.isRegularFile(store.raceRunFolder(run.startedAt()).resolve(Race.END_SAVE));
+        }
+
+        @Override
+        public void continueRun(Race.Run run) { continueRace(run); }
+
+        @Override
+        public void resume(Race.Run run, Race.Act act, long replaces) { resumeRace(run, act, replaces); }
+
+        @Override
+        public void delete(Race.Run run) { deleteRace(run); }
+
+        @Override
+        public java.util.List<Race.Run> history() {
+            return store.enabled() ? Race.history(store.raceLogFile()) : java.util.List.of();
+        }
+
+        @Override
+        public void quit(double absence) { quitRace(absence); }
+
+        @Override
+        public boolean offline() { return settings.offline(); }
+    });
+    final ScrollPane raceScroll = new ScrollPane(racePage);
     final ScrollPane settingsScroll = new ScrollPane(settingsPage);
     final ScrollPane achievementsScroll = new ScrollPane(achievementsPage);
     /** Le centre de l'onglet « Particules » : les générateurs, et le bouton de démarrage tant que la partie n'a pas commencé. */
@@ -407,6 +496,7 @@ public abstract class GameAppBase extends Application {
             case VOID -> voidPage.head();
             case HADRONS -> hadronsPage.head();
             case UNIVERSE -> universePage.head();
+            case RACE -> racePage.head();
             default -> null;
         };
     }
@@ -475,6 +565,9 @@ public abstract class GameAppBase extends Application {
     final AbsencePane absencePane = new AbsencePane(this::save);
     /** Les fenêtres d'explication : un onglet qui s'ouvre, une nouveauté du deuxième univers. */
     final PopupPane popupPane = new PopupPane(game);
+    /** Le moment du dernier geste dans chaque dimension (1 à 10), en nanosecondes. */
+    final long[] lastGesture = new long[11];
+
     List<PopupPane.Entry> popupEntries;
     /** L'écran de fin : une fois par partie, quand l'univers se forme. */
     final EndPane endPane = new EndPane(game);
@@ -489,7 +582,7 @@ public abstract class GameAppBase extends Application {
     final Map<Upgrade, Card> upgradeCards = new LinkedHashMap<>();
     /** Les améliorations côte à côte ; dans une fenêtre étroite, elles se rangent sur plusieurs rangées. */
     private final TileGrid upgradeGrid = new TileGrid(170, 4, 8);
-    /** Les trois quantités d'achat : ×1, ×10, max. */
+    /** Les quatre quantités d'achat : ×1, ×10, max, palier (version 0.323). */
     final BuyAmountRow amountRow = new BuyAmountRow(settings, this::refresh);
     /** Raccourci → amélioration payée en particules qu'il achète. */
     final Map<Shortcuts.Action, Upgrade> upgradeActions = new EnumMap<>(Shortcuts.Action.class);
@@ -529,6 +622,7 @@ public abstract class GameAppBase extends Application {
             sound.click(toggle ? Sound.Cue.TOGGLE : Sound.Cue.PURCHASE, settings.volume());
         });
         dimensionWindow.setOnGesture(dimension -> {
+            if (dimension >= 1 && dimension < lastGesture.length) lastGesture[dimension] = System.nanoTime();
             if (!settings.sound()) return;
             // Le miroir sonne par son piano (les cases reproduites), pas par un geste.
             if (dimension == 9) return;
@@ -567,7 +661,16 @@ public abstract class GameAppBase extends Application {
         // La partie sauvegardée est reprise avant que rien ne s'affiche.
         List<String> arguments = getParameters().getRaw();
         store = SaveStore.of(arguments);
+        // Version 0.326 : une course en cours se reprend dans son propre fichier ; la partie principale reste dans le sien.
+        Race.Plan plan = store.enabled() ? Race.load(store.racePlanFile()) : null;
+        if (plan != null) {
+            racePlan = plan;
+            mainStore = store;
+            store = store.race();
+        }
         SaveStore.Loaded loaded = store.load(game);
+        // Les actes déjà passés par la course reprise ne se recomparent pas.
+        if (racePlan != null) noteRaceActsDone();
         // Le profil test UI part d'une partie préparée (chaque acte ouvert, tous les skins), jamais sauvegardée.
         boolean uiTesting = arguments.contains("--test-ui");
         if (uiTesting) {
@@ -599,7 +702,7 @@ public abstract class GameAppBase extends Application {
         for (Upgrade upgrade : game.upgrades(Resource.PARTICLES)) {
             Card card = new Card(PARTICLES_COLOR);
             card.setOnAction(() -> {
-                game.buy(upgrade.id(), settings.buyAmount().count());
+                settings.buyAmount().buy(game, upgrade.id());
                 refresh();
             });
             upgradeCards.put(upgrade, card);
@@ -628,8 +731,10 @@ public abstract class GameAppBase extends Application {
         Labels.transparent(settingsScroll);
         Labels.transparent(achievementsScroll);
         pages = new StackPane(particlesPage, atomsPage, automationPage, darkMatterPage, colliderPage, bigBangPage,
-                universePage, voidPage, hadronsPage, profilePage, achievementsScroll, statsPage, settingsScroll, skinsScroll);
+                universePage, voidPage, hadronsPage, profilePage, achievementsScroll, statsPage, settingsScroll, skinsScroll, raceScroll);
         Labels.transparent(skinsScroll);
+        Labels.transparent(raceScroll);
+        raceScroll.setFitToWidth(true);
         particlesTab.setOnAction(event -> open(Tab.PARTICLES));
         atomsTab.setOnAction(event -> open(Tab.ATOMS));
         automationTab.setOnAction(event -> open(Tab.AUTOMATION));
@@ -644,6 +749,7 @@ public abstract class GameAppBase extends Application {
         statsTab.setOnAction(event -> open(Tab.STATS));
         settingsTab.setOnAction(event -> open(Tab.SETTINGS));
         skinsTab.setOnAction(event -> open(Tab.SKINS));
+        raceTab.setOnAction(event -> open(Tab.RACE));
         atomsTab.setGraphic(atomsTabIcon);
         particlesTab.setGraphic(particlesIcon);
         automationTab.setGraphic(automationIcon);
@@ -658,6 +764,7 @@ public abstract class GameAppBase extends Application {
         statsTab.setGraphic(statsIcon);
         settingsTab.setGraphic(settingsIcon);
         skinsTab.setGraphic(skinsIcon);
+        raceTab.setGraphic(raceIcon);
         for (Button tab : tabButtons) {
             tab.setGraphicTextGap(6);
             tab.setFocusTraversable(false);
@@ -840,6 +947,8 @@ public abstract class GameAppBase extends Application {
                 repeatHeldKeys(dt);
                 explosionArmed = Math.max(0, explosionArmed - dt);
                 if (selectedTab == Tab.SETTINGS) settingsPage.frame(dt);
+                racePage.tick(dt);
+                if (racePlan != null) checkRaceActs();
                 announce(dt);
                 // La musique suit le moment de la partie, et la fenêtre d'une dimension ouverte.
                 int openDimension = dimensionWindow.isOpen() ? dimensionWindow.dimension().number() : 0;
@@ -891,7 +1000,11 @@ public abstract class GameAppBase extends Application {
                 for (SoundEvents.Heard heard : soundEvents.frame(game, SoundEvents.heardTab(selectedTab.name(), voidPage.selected() == idle.ui.vacuum.VoidPage.PAIRS,
                         colliderPage.selected() == ColliderPane.ENERGY), openDimension)) {
                     if (!settings.sound()) continue;
-                    if (heard.cue() == null) sound.gain(heard.dimension(), settings.volume());
+                    if (heard.cue() == null) {
+                        // Version 0.331 : le point gagné par un geste qui vient de sonner (un clic du clicker) ne
+                        // double pas son son : deux sons par clic encombraient la sortie et en faisaient sauter.
+                        if (!SoundEvents.justGestured(lastGesture, heard.dimension(), System.nanoTime())) sound.gain(heard.dimension(), settings.volume());
+                    }
                     else if (heard.cue() == Sound.Cue.MIRROR) sound.piano(heard.note(), settings.volume());
                     else if (heard.cue() == Sound.Cue.SEASON) sound.season(heard.note(), settings.volume());
                     else sound.click(heard.cue(), settings.volume());

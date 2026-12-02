@@ -821,7 +821,7 @@ final class BodySkinArt {
         g.setTextBaseline(VPos.CENTER);
         g.setFont(serif(size));
         g.setFill(line);
-        g.fillText(palette.caps, x, y + middle);
+        g.fillText(idle.ui.common.Lang.tr(palette.caps), x, y + middle);
         g.setTextAlign(align);
         g.setTextBaseline(baseline);
         g.setFont(font);

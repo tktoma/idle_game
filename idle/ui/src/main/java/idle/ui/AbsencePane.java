@@ -96,15 +96,15 @@ final class AbsencePane extends Overlay {
             }
         }
         Absence.Report report = absence.report();
-        summary.setText(summary(report, absence.isDone() ? -1 : absence.total()));
+        summary.setText(idle.ui.common.Lang.tr(summary(report, absence.isDone() ? -1 : absence.total())));
         if (!absence.isDone()) {
-            body.setText("Rattrapage : " + (int) Math.floor(absence.progress() * 100) + " %  ("
-                    + Format.duration(absence.done()) + " sur " + Format.duration(absence.total()) + ")");
-            button.setText("Passer la suite");
+            body.setText(idle.ui.common.Lang.tr("Rattrapage : " + (int) Math.floor(absence.progress() * 100) + " %  ("
+                    + Format.duration(absence.done()) + " sur " + Format.duration(absence.total()) + ")"));
+            button.setText(idle.ui.common.Lang.tr("Passer la suite"));
         } else {
             List<String> lines = lines(report);
-            body.setText(lines.isEmpty() ? "Rien de nouveau." : String.join("\n", lines));
-            button.setText("Continuer");
+            body.setText(idle.ui.common.Lang.tr(lines.isEmpty() ? "Rien de nouveau." : String.join("\n", lines)));
+            button.setText(idle.ui.common.Lang.tr("Continuer"));
         }
     }
 

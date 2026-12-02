@@ -42,11 +42,11 @@ public abstract class GameCollider extends GameDarkTree {
     /** Quarks beaux rendus quand le top se désintègre sans servir : rater le moment ne coûte rien. */
     public static final int TOP_CONSOLATION_BOTTOM = 3;
     /** Chance qu'un croisement donne une collision, sans les améliorations. */
-    public static final double COLLISION_CHANCE = 0.15;
+    public static final double COLLISION_CHANCE = Balance.Knob.COLLISION_CHANCE.value();
     /** Ce que chaque niveau de focalisation ajoute à cette chance. */
     public static final double LUCK_CHANCE = 0.03;
     /** Secondes de production que rapporte un croisement capté d'un clic. */
-    public static final double CROSSING_SECONDS = 3;
+    public static final double CROSSING_SECONDS = Balance.Knob.CROSSING_SECONDS.value();
     /** Au-delà de ce nombre de croisements d'un coup (une longue absence), le butin se compte en moyenne. */
     static final int CROSSINGS_ONE_BY_ONE = 400;
     /** Les collisions gardées pour le dessin des faisceaux. */
@@ -548,8 +548,8 @@ public abstract class GameCollider extends GameDarkTree {
     }
 
     /** L'énergie produite qu'il faut au trou noir, puis au trou noir supermassif, le dernier avant la galaxie. */
-    public static final double BLACK_HOLE_ENERGY = 1e12;
-    public static final double SUPERMASSIVE_ENERGY = 1e15;
+    public static final double BLACK_HOLE_ENERGY = Balance.Knob.BLACK_HOLE_ENERGY.value();
+    public static final double SUPERMASSIVE_ENERGY = Balance.Knob.SUPERMASSIVE_ENERGY.value();
 
     /**
      * L'énergie du collisionneur que demande cet astre : produite depuis le début, pour les deux trous
@@ -617,7 +617,8 @@ public abstract class GameCollider extends GameDarkTree {
      * ×2 d'atomes ne changeaient aucun palier. Multiplicatifs, ils pèsent : l'univers 1 du Speedrunner (5 s) passe
      * de 20 h 55 à 20 h 16, tout le gain entre le premier et le huitième Big Bang.
      */
-    public static final double CHAIN_PARTICLES_STEP = 10, CHAIN_ATOMS_STEP = 1.3, CHAIN_DARK_STEP = 1.3, CHAIN_SPACE_STEP = 1.5;
+    public static final double CHAIN_PARTICLES_STEP = Balance.Knob.CHAIN_PARTICLES_STEP.value(), CHAIN_ATOMS_STEP = Balance.Knob.CHAIN_ATOMS_STEP.value(),
+            CHAIN_DARK_STEP = Balance.Knob.CHAIN_DARK_STEP.value(), CHAIN_SPACE_STEP = Balance.Knob.CHAIN_SPACE_STEP.value();
 
     /** Ce par quoi le collisionneur multiplie les particules : la chaîne, et la surchauffe d'un quark top. */
     public double colliderParticlesMultiplier() {

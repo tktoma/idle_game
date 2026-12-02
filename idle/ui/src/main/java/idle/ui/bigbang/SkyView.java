@@ -145,7 +145,7 @@ public final class SkyView extends Canvas {
             g.setFill(skinned ? SkySkinArt.textColor(skin) : TEXT);
             g.setFont(Font.font(12));
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText("Le ciel est vide : formez un premier amas de roches.", w / 2, h / 2);
+            g.fillText(idle.ui.common.Lang.tr("Le ciel est vide : formez un premier amas de roches."), w / 2, h / 2);
             g.setTextAlign(TextAlignment.LEFT);
             return;
         }
@@ -200,7 +200,7 @@ public final class SkyView extends Canvas {
                     g.setFont(Font.font(11));
                 } else if (named) {
                     g.setFill(TEXT);
-                    g.fillText(body.name(), x + place / 2, middle + down + 12);
+                    g.fillText(idle.ui.common.Lang.tr(body.name()), x + place / 2, middle + down + 12);
                 }
                 x += place + GAP * shrink;
             }

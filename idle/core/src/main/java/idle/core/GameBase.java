@@ -114,7 +114,7 @@ public abstract class GameBase {
      * l'aune de la production (la croissance de la matière noire, le seuil du rendement de fusion)
      * se compte en production de départ : ces règles gardent ainsi l'allure qu'elles avaient.
      */
-    public static final double TEMPO = 12;
+    public static final double TEMPO = Balance.Knob.TEMPO.value();
 
     /** Vitesse de départ d'un générateur : 0,25 × {@link #TEMPO}, soit trois particules par seconde. */
     public static final BigNum BASE_SPEED = BigNum.of(0.25 * TEMPO);
@@ -126,9 +126,9 @@ public abstract class GameBase {
      * périodique : de là, elle a tout son élan. Rien ne ralentit plus ensuite, ni après une explosion, ni dans
      * l'univers suivant. Seule une partie neuve repasse par là.
      */
-    public static final double FIRST_RUN_PACE = 13;
-    public static final double FIRST_ATOMS_PACE = 9;
-    public static final double FIRST_GAME_PACE = 2.8;
+    public static final double FIRST_RUN_PACE = Balance.Knob.FIRST_RUN_PACE.value();
+    public static final double FIRST_ATOMS_PACE = Balance.Knob.FIRST_ATOMS_PACE.value();
+    public static final double FIRST_GAME_PACE = Balance.Knob.FIRST_GAME_PACE.value();
     /** Atomes créés où la création passe au palier suivant de son élan : 1, 5, puis 30. */
     public static final int FIRST_ATOMS_UNTIL = 5;
     /**
@@ -155,14 +155,14 @@ public abstract class GameBase {
      * heures les seules particules, avec ce seuil une vingtaine de minutes. Les univers 3 et suivants gardent le même
      * seuil.
      */
-    public static final BigNum BIG_BANG_PARTICLES = BigNum.of(1, 45000);
+    public static final BigNum BIG_BANG_PARTICLES = BigNum.of(1, Balance.Knob.BIG_BANG_PARTICLES.count());
 
     /**
      * Particules des Big Bangs suivants, au troisième acte : 10⁵⁰⁰⁰⁰ depuis la version 0.125 (10¹³⁰⁵ en 0.124,
      * 10³⁰⁰⁰ avant). Chaque cycle du troisième acte refait un deuxième acte en raccourci : 40 à 90 minutes pour le
      * Speedrunner jusqu'au cinquième Big Bang.
      */
-    public static final BigNum BIG_BANG_PARTICLES_LATER = BigNum.of(1, 50000);
+    public static final BigNum BIG_BANG_PARTICLES_LATER = BigNum.of(1, Balance.Knob.BIG_BANG_PARTICLES_LATER.count());
 
     /**
      * Particules du tout premier Big Bang de la partie : celui de l'acte 2 du premier univers. 10⁴⁰⁰⁰⁰ depuis la
@@ -170,7 +170,7 @@ public abstract class GameBase {
      * arrive toujours vers 7 h 30, et sa dernière attente, sur les particules, dure une vingtaine de minutes. Les
      * univers suivants gardent {@link #BIG_BANG_PARTICLES}.
      */
-    public static final BigNum FIRST_UNIVERSE_BIG_BANG_PARTICLES = BigNum.of(1, 40000);
+    public static final BigNum FIRST_UNIVERSE_BIG_BANG_PARTICLES = BigNum.of(1, Balance.Knob.FIRST_UNIVERSE_BIG_BANG_PARTICLES.count());
 
     /**
      * Particules des Big Bangs suivants du premier univers : 10¹⁶⁰⁰⁰ depuis la version 0.307 (10³⁰⁰⁰⁰ avant, pour un
@@ -178,11 +178,19 @@ public abstract class GameBase {
      * repart de zéro et met une heure à repasser de 10¹⁸⁰⁰⁰ à 10³⁰⁰⁰⁰ ; c'est elle qui faisait durer les Big Bangs 2 à 4
      * du Speedrunner (30, 65 et 88 minutes). Les univers suivants gardent {@link #BIG_BANG_PARTICLES_LATER}.
      */
-    public static final BigNum FIRST_UNIVERSE_BIG_BANG_PARTICLES_LATER = BigNum.of(1, 16000);
+    public static final BigNum FIRST_UNIVERSE_BIG_BANG_PARTICLES_LATER = BigNum.of(1, Balance.Knob.FIRST_UNIVERSE_BIG_BANG_PARTICLES_LATER.count());
+
+    /**
+     * Version 0.321 : le premier Big Bang des univers 2 et 3 demande plus que {@link #BIG_BANG_PARTICLES}, pour que le
+     * calme du Big Bang (récompense de la Fuite) y vaille la peine : la dernière attente, sur les particules, dure une
+     * heure à l'univers 2 et une demi-heure à l'univers 3 en continuant d'acheter, contre {@link #bigBangCalmSeconds()}
+     * en laissant le calme agir. En ordres de grandeur, pour l'univers 2 puis le 3 ; les suivants gardent 10⁴⁵⁰⁰⁰.
+     */
+    public static final double[] EARLY_UNIVERSE_BIG_BANG_EXPONENTS = {Balance.Knob.SECOND_UNIVERSE_FIRST_BIG_BANG.count(), Balance.Knob.THIRD_UNIVERSE_FIRST_BIG_BANG.count()};
 
     /** Les particules que demande le prochain Big Bang : beaucoup pour le premier, moins pour les suivants, moins encore au premier univers. */
     public BigNum bigBangParticles() {
-        BigNum need = state.universeFormed() ? (state.bigBangs() != 0 ? BIG_BANG_PARTICLES_LATER : BIG_BANG_PARTICLES)
+        BigNum need = state.universeFormed() ? (state.bigBangs() != 0 ? BIG_BANG_PARTICLES_LATER : firstBigBangParticles())
                 : (state.bigBangs() != 0 ? FIRST_UNIVERSE_BIG_BANG_PARTICLES_LATER : FIRST_UNIVERSE_BIG_BANG_PARTICLES);
         // La barre haute : une fois et demie plus d'ordres de grandeur.
         if (raisedBar()) need = BigNum.pow10(need.log10() * BangChallenge.RAISED_PARTICLES);
@@ -191,12 +199,32 @@ public abstract class GameBase {
     }
 
     /**
-     * Le calme du Big Bang, récompense du défi « Fuite » (une épreuve en 0.114) : tant qu'aucune amélioration
-     * n'est achetée, les particules que demande le Big Bang baissent peu à peu, en ordres de grandeur,
-     * jusqu'à une seule au bout de {@link #BIG_BANG_CALM_SECONDS}. Une heure sans rien acheter suffit donc
-     * toujours pour la condition des particules. La moindre amélioration fait tout repartir.
+     * Le calme du Big Bang, récompense du défi « Fuite » (une épreuve en 0.114) : tant que le joueur n'achète aucune
+     * amélioration, les particules que demande le Big Bang baissent peu à peu, en ordres de grandeur, jusqu'à une seule
+     * au bout de {@link #BIG_BANG_CALM_SECONDS}. La moindre amélioration achetée à la main fait tout repartir.
+     * <p>Version 0.320 : vingt minutes au lieu d'une heure (28 et 25 minutes depuis la 0.321, {@link #bigBangCalmSeconds()}),
+     * et ni les achats des automatismes ni les explosions ne le rompent plus. Avant, l'attente ordinaire (une demi-heure à l'univers 2) était plus courte que le calme, et les
+     * automatismes le remettaient sans cesse à zéro : la récompense ne servait jamais.
      */
-    public static final double BIG_BANG_CALM_SECONDS = 3600;
+    public static final double BIG_BANG_CALM_SECONDS = Balance.Knob.BIG_BANG_CALM_SECONDS.value();
+
+    /** Version 0.321 : le calme de l'univers 3 et des suivants. */
+    public static final double LATER_BIG_BANG_CALM_SECONDS = Balance.Knob.LATER_BIG_BANG_CALM_SECONDS.value();
+
+    /**
+     * La durée du calme dans cet univers (version 0.321) : 28 minutes à l'univers 2, 25 ensuite. Réglée au robot
+     * (Speedrunner, graine 201) pour que le premier Big Bang arrive 20 minutes (univers 2) et 15 minutes (univers 3)
+     * après le moment où seules les particules manquent, sans plus rien acheter à la main : le seuil baisse pendant que
+     * les particules montent encore, et les deux se croisent avant la fin du calme.
+     */
+    public double bigBangCalmSeconds() { return universes() <= 1 ? BIG_BANG_CALM_SECONDS : LATER_BIG_BANG_CALM_SECONDS; }
+
+    /** Le premier Big Bang d'un univers après le premier : plus haut aux univers 2 et 3. */
+    BigNum firstBigBangParticles() {
+        int index = universes() - 1;
+        return index >= 0 && index < EARLY_UNIVERSE_BIG_BANG_EXPONENTS.length
+                ? BigNum.pow10(EARLY_UNIVERSE_BIG_BANG_EXPONENTS[index]) : BIG_BANG_PARTICLES;
+    }
 
     /**
      * Les défis de Big Bang du deuxième univers : chacun réussi multiplie, en plus de sa récompense,
@@ -264,27 +292,27 @@ public abstract class GameBase {
         if (!state.completedChallenges().contains(Challenges.LEAK.id())) return 0;
         // La barre haute ne se contourne pas en attendant.
         if (raisedBar()) return 0;
-        return Math.min(1, state.bangCalm() / BIG_BANG_CALM_SECONDS);
+        return Math.min(1, state.bangCalm() / bigBangCalmSeconds());
     }
 
     /**
      * Atomes à avoir en main pour le Big Bang : dix fois ce qu'une partie d'une demi-minute en laisse quand l'arbre
      * vient d'être fini. Il faut laisser tourner une partie, donc couper l'explosion automatique.
      */
-    public static final BigNum BIG_BANG_ATOMS = BigNum.of(1, 12);
+    public static final BigNum BIG_BANG_ATOMS = BigNum.of(1, Balance.Knob.BIG_BANG_ATOMS.count());
 
     /**
      * Les atomes des Big Bangs du premier univers : dix fois moins. En 0.179, les Big Bangs 3, 4 et 7
      * du Speedrunner attendaient les seuls atomes 54, 35 et 55 minutes ; la phase des sept Big Bangs durait 6 h 52,
      * la cible est six heures. Les univers suivants gardent {@link #BIG_BANG_ATOMS}.
      */
-    public static final BigNum FIRST_UNIVERSE_BIG_BANG_ATOMS = BigNum.of(1, 11);
+    public static final BigNum FIRST_UNIVERSE_BIG_BANG_ATOMS = BigNum.of(1, Balance.Knob.FIRST_UNIVERSE_BIG_BANG_ATOMS.count());
 
     /**
      * Matière noire à avoir en réserve, sans la dépenser, pour le Big Bang : une cinquantaine
      * d'explosions à onze matières noires.
      */
-    public static final BigNum BIG_BANG_DARK_MATTER = BigNum.of(500);
+    public static final BigNum BIG_BANG_DARK_MATTER = BigNum.of(Balance.Knob.BIG_BANG_DARK_MATTER.value());
 
     /** Vrai pendant le défi de Big Bang « Barre haute ». */
     boolean raisedBar() { return BangChallenge.RAISED.name().equals(state.activeBangChallenge()); }
@@ -302,7 +330,7 @@ public abstract class GameBase {
      * sans changer l'heure du Big Bang. 10 000 depuis la version 0.307 (42 000 avant) : la matière noire gagnée
      * grossit moins vite, et la réserve est réunie un quart d'heure avant les particules.
      */
-    public static final BigNum FIRST_BIG_BANG_DARK_MATTER = BigNum.of(10_000);
+    public static final BigNum FIRST_BIG_BANG_DARK_MATTER = BigNum.of(Balance.Knob.FIRST_BIG_BANG_DARK_MATTER.value());
 
     /**
      * La matière noire en réserve que demande le Big Bang : plus pour le tout premier, et plus pendant la barre haute.
@@ -319,7 +347,7 @@ public abstract class GameBase {
     public static final int BIG_BANG_ACHIEVEMENTS = 40;
 
     /** Espace que l'expansion de la matière ajoute chaque seconde, pour chaque Big Bang déclenché. */
-    public static final double SPACE_PER_SECOND = 1;
+    public static final double SPACE_PER_SECOND = Balance.Knob.SPACE_PER_SECOND.value();
 
     /**
      * Espace qu'occupe une molécule, par proton, avant ce que son état y ajoute ({@link Molecule.State#spaceFactor()})
@@ -369,7 +397,7 @@ public abstract class GameBase {
      * onzième. Avec ×1,3 les treize défis se gagnaient encore en moins d'une minute à tous les univers (mesures 0.183 et
      * 0.203) ; la production montant bien plus vite d'un univers à l'autre, ×2 ne barre jamais la route.
      */
-    public static final double CHALLENGE_UNIVERSE_GROWTH = 2.0;
+    public static final double CHALLENGE_UNIVERSE_GROWTH = Balance.Knob.CHALLENGE_UNIVERSE_GROWTH.value();
 
     /**
      * L'amélioration de matière noire qui compte le plus, Noyaux sombres ({@code dark_shop_atoms}) :
@@ -502,7 +530,7 @@ public abstract class GameBase {
      * les premiers paliers dans le quart d'heure, Débordement (le mont Everest) vers une heure, l'univers observable vers
      * la fin.
      */
-    public static final double DARK_MATTER_GROWTH_PER_UNIT = 0.1;
+    public static final double DARK_MATTER_GROWTH_PER_UNIT = Balance.Knob.DARK_MATTER_GROWTH_PER_UNIT.value();
 
     /**
      * Résistance de la matière noire à sa propre croissance : la vitesse est divisée par sa taille (comptée en protons)
@@ -512,7 +540,7 @@ public abstract class GameBase {
      * 10²⁹ m en cinq minutes après la première explosion, puis jusqu'à 10²⁵⁰ m : les paliers et toute la branche de
      * taille tombaient d'un coup. Elle s'étale maintenant, du proton à l'univers observable, sur le deuxième acte.
      */
-    public static final double DARK_MATTER_RESISTANCE = 0.25;
+    public static final double DARK_MATTER_RESISTANCE = Balance.Knob.DARK_MATTER_RESISTANCE.value();
 
     /**
      * Le poids de l'avancement de la partie dans l'élan de la matière noire (version 0.307) : voir
@@ -615,7 +643,7 @@ public abstract class GameBase {
     }
 
     /** Ce que chaque ordre de grandeur de hadrons d'une sorte ajoute à son bonus : +25 %. */
-    public static final double HADRON_BOOST_STEP = 0.25;
+    public static final double HADRON_BOOST_STEP = Balance.Knob.HADRON_BOOST_STEP.value();
 
     /**
      * Le bonus d'une sorte de hadrons : ×(1 + {@link #HADRON_BOOST_STEP} × log₁₀(1 + n)), n ceux

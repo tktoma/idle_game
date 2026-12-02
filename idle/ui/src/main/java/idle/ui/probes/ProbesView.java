@@ -121,7 +121,7 @@ public final class ProbesView extends Canvas {
                 g.setFill(dim());
                 g.setFont(Font.font(11));
                 g.setTextAlign(TextAlignment.RIGHT);
-                g.fillText("Place libre", targetX() + 60, y + 4);
+                g.fillText(idle.ui.common.Lang.tr("Place libre"), targetX() + 60, y + 4);
                 g.setTextAlign(TextAlignment.LEFT);
             }
         }
@@ -152,7 +152,7 @@ public final class ProbesView extends Canvas {
         g.setFill(skin == null ? TEXT : ProbeSkinArt.text(skin));
         g.setFont(Font.font(11));
         g.setTextAlign(TextAlignment.CENTER);
-        g.fillText("Hangar", x, y + 34);
+        g.fillText(idle.ui.common.Lang.tr("Hangar"), x, y + 34);
         g.setTextAlign(TextAlignment.LEFT);
     }
 
@@ -192,7 +192,7 @@ public final class ProbesView extends Canvas {
             g.setFill(lit());
             g.setFont(Font.font(12));
             g.setTextAlign(TextAlignment.RIGHT);
-            g.fillText("Butin prêt · cliquer", targetX() - 16, y + 4);
+            g.fillText(idle.ui.common.Lang.tr("Butin prêt · cliquer"), targetX() - 16, y + 4);
             g.setTextAlign(TextAlignment.LEFT);
         } else {
             // En vol : une traîne (le Classique seul : les skins ont la leur dans la trajectoire), puis la sonde, pointée le long de sa route.
@@ -207,7 +207,7 @@ public final class ProbesView extends Canvas {
             g.setFill(dim());
             g.setFont(Font.font(11));
             g.setTextAlign(TextAlignment.RIGHT);
-            g.fillText("arrivée dans " + ProbesPane.minutes(probe.left()), targetX() - 16, y + 4);
+            g.fillText(idle.ui.common.Lang.tr("arrivée dans " + ProbesPane.minutes(probe.left())), targetX() - 16, y + 4);
             g.setTextAlign(TextAlignment.LEFT);
         }
     }
@@ -267,7 +267,7 @@ public final class ProbesView extends Canvas {
         g.setFill(reached ? lit() : skin == null ? TEXT : ProbeSkinArt.text(skin));
         g.setFont(Font.font(10));
         g.setTextAlign(TextAlignment.CENTER);
-        g.fillText(where.label(), x, y + 26);
+        g.fillText(idle.ui.common.Lang.tr(where.label()), x, y + 26);
         g.setTextAlign(TextAlignment.LEFT);
     }
 

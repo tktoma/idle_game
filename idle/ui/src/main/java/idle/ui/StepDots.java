@@ -48,7 +48,7 @@ final class StepDots extends HBox {
             glow.setSpread(0.25);
             dot.setEffect(glow);
             dot.setCursor(Cursor.HAND);
-            Tooltip tip = new Tooltip(step.name);
+            Tooltip tip = new Tooltip(idle.ui.common.Lang.tr(step.name));
             Tooltip.install(dot, tip);
             dot.setVisible(false);
             dot.setManaged(false);
@@ -69,7 +69,7 @@ final class StepDots extends HBox {
             dot.setManaged(possible);
         }
         String text = hint == null || hint.isEmpty() ? step.name : step.name + "\n" + hint;
-        if (possible && !text.equals(tips.get(step).getText())) tips.get(step).setText(text);
+        if (possible && !text.equals(tips.get(step).getText())) tips.get(step).setText(idle.ui.common.Lang.tr(text));
     }
 
     /** Vrai si la pastille de ce pas est allumée : pour les vérifications. */

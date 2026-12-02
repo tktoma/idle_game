@@ -29,7 +29,10 @@ class Rythme181Test {
         assertEquals(50_000, game.bigBangParticles().log10(), 1e-9, "Big Bangs suivants des univers d'après");
         assertEquals(1e12, game.bigBangAtoms().toDouble(), 1);
         game.state().setBigBangs(0);
-        assertEquals(45_000, game.bigBangParticles().log10(), 1e-9, "premier Big Bang des univers d'après (0.307 : 190 000 avant)");
+        // 0.307 : 190 000 avant ; 0.321 : 90 000 à l'univers 2, 75 000 au 3, 45 000 ensuite.
+        assertEquals(90_000, game.bigBangParticles().log10(), 1e-9, "premier Big Bang de l'univers 2");
+        game.state().setExtraUniverses(2);
+        assertEquals(45_000, game.bigBangParticles().log10(), 1e-9, "premier Big Bang des univers d'après le troisième");
         assertEquals(500, game.bigBangDarkMatter().toDouble(), 1e-9);
         // Les constantes se tiennent : moins au premier univers, dans le même ordre.
         assertTrue(Game.FIRST_UNIVERSE_BIG_BANG_PARTICLES.lt(Game.BIG_BANG_PARTICLES));

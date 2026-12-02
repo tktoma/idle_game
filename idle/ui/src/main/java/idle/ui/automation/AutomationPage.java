@@ -77,7 +77,7 @@ public final class AutomationPage extends AutomationPageBase {
         // La coupure générale : le bouton n'existe que s'il y a quelque chose à couper.
         boolean paused = game.isAutomationPaused();
         show(pauseButton, anyToPause(game));
-        pauseButton.setText(paused ? "Relancer tous les automatismes" : "Couper tous les automatismes");
+        pauseButton.setText(idle.ui.common.Lang.tr(paused ? "Relancer tous les automatismes" : "Couper tous les automatismes"));
         pauseButton.setStyle("-fx-font-size: 13px; -fx-padding: 6 16; -fx-cursor: hand; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + (paused ? " -fx-text-fill: #1a0a08; -fx-background-color: #ff8a75; -fx-border-color: #ffffff;"
                 : " -fx-text-fill: #9be7a8; -fx-background-color: #16202e; -fx-border-color: #3a4a5e;"));
@@ -105,9 +105,9 @@ public final class AutomationPage extends AutomationPageBase {
         show(thresholdRow, threshold);
         if (threshold) {
             int generators = game.fusionThreshold();
-            thresholdLabel.setText("Fusion automatique à " + generators + " générateurs"
+            thresholdLabel.setText(idle.ui.common.Lang.tr("Fusion automatique à " + generators + " générateurs"
                     + Detail.only(" : elle attend d'en avoir autant, et rapporte "
-                            + generators / game.generatorsPerAtom() + " fois les atomes, prime de groupe en plus"));
+                            + generators / game.generatorsPerAtom() + " fois les atomes, prime de groupe en plus")));
             lessGenerators.setDisable(generators <= game.generatorsPerAtom());
             moreGenerators.setDisable(generators + game.generatorsPerAtom() > game.maxGeneratorCount());
         }
@@ -121,12 +121,12 @@ public final class AutomationPage extends AutomationPageBase {
         if (reserve) {
             BigNum kept = game.synthesisReserve();
             BigNum needed = game.synthesisCost().add(kept);
-            reserveLabel.setText(kept.sign() == 0
+            reserveLabel.setText(idle.ui.common.Lang.tr(kept.sign() == 0
                     ? "Réserve de la synthèse : aucune" + Detail.only(". Elle dépense tous les atomes dès qu'elle le peut.")
                     : "Réserve de la synthèse : " + Format.count(kept) + " atomes"
                             + (game.isSynthesisReserveBlocking() ? ", au-dessus du plafond : baissez-la" : "")
                             + Detail.only(". Elle ne synthétise qu'à partir de " + Format.count(needed)
-                                    + " atomes : la réserve reste pour vos achats."));
+                                    + " atomes : la réserve reste pour vos achats.")));
             lessReserve.setDisable(kept.sign() == 0);
             // Sous le plafond d'atomes, une réserve plus grande que lui ne pourrait jamais être respectée.
             moreReserve.setDisable(!game.isAtomCapLifted()
@@ -155,10 +155,10 @@ public final class AutomationPage extends AutomationPageBase {
         }
         show(ordinaryHint, anyShown && Detail.shown());
         // Ce que le joueur n'a encore jamais débloqué reste caché ; une ligne annonce la suite.
-        ordinaryNext.setText(!ordinary && !anyShown
+        ordinaryNext.setText(idle.ui.common.Lang.tr(!ordinary && !anyShown
                 ? "Les automatismes ordinaires se débloquent à " + Format.count(Game.UNLOCK_TOTAL_ATOMS)
                         + " atomes créés (vous : " + Format.count(game.state().totalAtoms()) + ")."
-                : "Un autre automatisme apparaîtra avec votre premier élément unique ★ du tableau périodique.");
+                : "Un autre automatisme apparaîtra avec votre premier élément unique ★ du tableau périodique."));
         show(ordinaryNext, someHidden);
 
         // Les automatismes de matière noire : seulement ceux que la matière noire gagnée a débloqués.
@@ -200,7 +200,7 @@ public final class AutomationPage extends AutomationPageBase {
         int spaceCount = (hold ? 1 : 0) + (creation ? 1 : 0) + (gather ? 1 : 0) + (form ? 1 : 0);
         show(spaceTitle, spaceCount > 0);
         show(spaceGrid, spaceCount > 0);
-        spaceTitle.setText(spaceCount > 1 ? "Automatismes du Big Bang" : "Automatisme du Big Bang");
+        spaceTitle.setText(idle.ui.common.Lang.tr(spaceCount > 1 ? "Automatismes du Big Bang" : "Automatisme du Big Bang"));
         spaceGrid.show(holdCard, hold);
         spaceGrid.show(moleculesCard, creation);
         spaceGrid.show(gatherCard, gather);
@@ -219,8 +219,8 @@ public final class AutomationPage extends AutomationPageBase {
                 Labels.tip(capNames.get(matter), rule);
                 String wanted = choiceOf(game.stateCap(matter));
                 if (!wanted.equals(choice.getValue())) choice.setValue(wanted);
-                capNames.get(matter).setText(MatterText.plural(matter) + " ("
-                        + ElementText.percent(game.stateShare(matter)) + ")");
+                capNames.get(matter).setText(idle.ui.common.Lang.tr(MatterText.plural(matter) + " ("
+                        + ElementText.percent(game.stateShare(matter)) + ")"));
             }
         }
         show(entrustedBox, creation && game.isStatesUnlocked() && !game.state().automatedMolecules().isEmpty());
@@ -228,11 +228,11 @@ public final class AutomationPage extends AutomationPageBase {
         if (creation && game.isStatesUnlocked()) refreshEntrusted();
         if (creation) {
             double share = game.autoMoleculeReserve();
-            spaceReserveLabel.setText(share <= 0 ? "Réserve d'espace de la création automatique : aucune"
+            spaceReserveLabel.setText(idle.ui.common.Lang.tr(share <= 0 ? "Réserve d'espace de la création automatique : aucune"
                             + Detail.only(". Elle prend tout l'espace libre dès qu'elle le peut.")
                     : "Réserve d'espace de la création automatique : " + ElementText.percent(share)
                             + Detail.only(". Elle ne crée que si " + ElementText.percent(share) + " de tout l'espace créé reste "
-                                    + "libre ensuite : cette part attend vos rassemblements et vos créations à la main."));
+                                    + "libre ensuite : cette part attend vos rassemblements et vos créations à la main.")));
             lessSpace.setDisable(share <= 0);
             moreSpace.setDisable(share >= SPACE_RESERVES[SPACE_RESERVES.length - 1] - 1e-9);
         }
@@ -293,10 +293,10 @@ public final class AutomationPage extends AutomationPageBase {
         boolean announce = next != null && game.isDarkMatterUnlocked();
         show(darkNext, announce);
         if (announce) {
-            darkNext.setText((anyDark ? "Prochain automatisme de matière noire à "
+            darkNext.setText(idle.ui.common.Lang.tr((anyDark ? "Prochain automatisme de matière noire à "
                     : "Un automatisme de matière noire apparaîtra à ")
                     + Format.count(next.darkMatter()) + " matières noires gagnées (vous : "
-                    + Format.darkMatter(game.darkMatterEarned()) + ").");
+                    + Format.darkMatter(game.darkMatterEarned()) + ")."));
         }
     }
 
@@ -368,7 +368,7 @@ public final class AutomationPage extends AutomationPageBase {
         show(colliderPauseButton, anyAutomate);
         if (anyAutomate) {
             boolean anyPaused = game.anyColliderAutomationPaused();
-            colliderPauseButton.setText(anyPaused ? "Relancer les automates du collisionneur" : "Couper les automates du collisionneur");
+            colliderPauseButton.setText(idle.ui.common.Lang.tr(anyPaused ? "Relancer les automates du collisionneur" : "Couper les automates du collisionneur"));
             colliderPauseButton.setStyle("-fx-font-size: 13px; -fx-padding: 4 14; -fx-cursor: hand; -fx-background-radius: 6;"
                     + " -fx-border-radius: 6; -fx-text-fill: " + ColliderPane.COLOR + "; -fx-background-color: #16202e;"
                     + " -fx-border-color: " + ColliderPane.COLOR + ";");

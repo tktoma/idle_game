@@ -189,11 +189,11 @@ public final class LootPane extends StackPane {
     void refresh() {
         if (!isOpen()) return;
         int left = game.probeRewardsOf(probe).size();
-        title.setText("Butin de la sonde · " + destination);
+        title.setText(idle.ui.common.Lang.tr("Butin de la sonde · " + destination));
         int done = total - left;
-        counter.setText(left == 0 ? "Tout est ouvert : " + total + (total > 1 ? " récompenses" : " récompense")
+        counter.setText(idle.ui.common.Lang.tr(left == 0 ? "Tout est ouvert : " + total + (total > 1 ? " récompenses" : " récompense")
                 : done == 0 ? total + (total > 1 ? " récompenses à ouvrir" : " récompense à ouvrir")
-                : "Ouvertes : " + done + " sur " + total);
+                : "Ouvertes : " + done + " sur " + total));
         boolean faceUp = shownText != null;
         Skin skin = game.chosenSkin(SkinVisual.PROBE);
         boolean skinned = !faceUp && ProbeSkinArt.draws(skin);
@@ -201,21 +201,21 @@ public final class LootPane extends StackPane {
         card.setStyle("-fx-background-color: " + (faceUp ? "#3a2a14" : skinned ? ProbeSkinArt.cardBack(skin) : "#1c140a")
                 + "; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-width: 2; -fx-border-color: " + border + "; -fx-cursor: hand;");
         String tint = faceUp ? tint(shownKind) : "#6b5a3e";
-        cardMark.setText(faceUp ? "◆" : skinned ? ProbeSkinArt.cardMark(skin) : "?");
+        cardMark.setText(idle.ui.common.Lang.tr(faceUp ? "◆" : skinned ? ProbeSkinArt.cardMark(skin) : "?"));
         cardMark.setStyle("-fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: " + tint + ";");
         cardKind.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: " + (faceUp ? tint : COLOR) + ";");
         if (!faceUp) {
-            cardKind.setText("Récompense");
-            cardText.setText("Une récompense de " + destination);
-            cardHint.setText("Cliquer pour l'ouvrir");
+            cardKind.setText(idle.ui.common.Lang.tr("Récompense"));
+            cardText.setText(idle.ui.common.Lang.tr("Une récompense de " + destination));
+            cardHint.setText(idle.ui.common.Lang.tr("Cliquer pour l'ouvrir"));
         } else {
-            cardKind.setText(shownKind);
-            cardText.setText(shownText);
-            cardHint.setText(left == 0 ? "Cliquer pour fermer" : "Cliquer pour la suivante (" + left + " encore)");
+            cardKind.setText(idle.ui.common.Lang.tr(shownKind));
+            cardText.setText(idle.ui.common.Lang.tr(shownText));
+            cardHint.setText(idle.ui.common.Lang.tr(left == 0 ? "Cliquer pour fermer" : "Cliquer pour la suivante (" + left + " encore)"));
         }
         openAll.setVisible(left > 0);
         openAll.setManaged(left > 0);
-        openAll.setText("Tout ouvrir (" + left + ")");
+        openAll.setText(idle.ui.common.Lang.tr("Tout ouvrir (" + left + ")"));
         opened.getChildren().clear();
         for (String[] each : history) opened.getChildren().add(small(each[0], each[1]));
     }

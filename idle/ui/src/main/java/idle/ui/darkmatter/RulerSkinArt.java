@@ -73,9 +73,9 @@ final class RulerSkinArt {
             }
             // Le texte brûlé au fer : une ombre sombre, puis la marque claire.
             g.setFill(BURN);
-            g.fillText(text, x + 1, top - 4);
+            g.fillText(idle.ui.common.Lang.tr(text), x + 1, top - 4);
             g.setFill(BURN_INK);
-            g.fillText(text, x, top - 5);
+            g.fillText(idle.ui.common.Lang.tr(text), x, top - 5);
         } else {
             double top = y - PLASTIC_HEIGHT / 2;
             g.setGlobalAlpha(0.75);
@@ -97,9 +97,9 @@ final class RulerSkinArt {
                 g.strokeLine(tx, top + PLASTIC_HEIGHT - 1, tx, top + PLASTIC_HEIGHT - 1 - depth);
             }
             g.setFill(Color.BLACK);
-            g.fillText(text, x + 3, top + 10);
+            g.fillText(idle.ui.common.Lang.tr(text), x + 3, top + 10);
             g.setFill(PLASTIC_LIGHT);
-            g.fillText(text, x, top - 5);
+            g.fillText(idle.ui.common.Lang.tr(text), x, top - 5);
         }
         g.setGlobalAlpha(1);
     }

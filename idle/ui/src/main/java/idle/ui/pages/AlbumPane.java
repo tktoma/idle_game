@@ -154,9 +154,9 @@ final class AlbumPane extends VBox {
                         "la première fois à " + Format.duration(at) + " de jeu", "");
             }
         }
-        counter.setText(known + " / " + entries.size());
-        note.setText(known == 0 ? "Rien encore : chaque " + what + " viendra prendre sa case."
-                : known == entries.size() ? "L'album est complet." : "Encore " + (entries.size() - known) + " à trouver : « ??? ».");
+        counter.setText(idle.ui.common.Lang.tr(known + " / " + entries.size()));
+        note.setText(idle.ui.common.Lang.tr(known == 0 ? "Rien encore : chaque " + what + " viendra prendre sa case."
+                : known == entries.size() ? "L'album est complet." : "Encore " + (entries.size() - known) + " à trouver : « ??? »."));
     }
 
     /** Ne montre que les molécules d'un rayon ; {@code null} les montre toutes. */

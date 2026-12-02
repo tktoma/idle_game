@@ -91,9 +91,25 @@ public final class GameApp extends GameAppTabs {
     }
 
     /** Recopie l'état du jeu dans les composants. */
+    /** Le dernier relevé de ce que le joueur a vu, en nanosecondes. */
+    private long seenNotedAt;
+
     void refresh() {
+        refreshPages();
+        // Version 0.328 : la langue choisie, appliquée à tout ce que les pages viennent d'écrire.
+        idle.ui.common.Lang.set(settings.language());
+        if (stage != null && stage.getScene() != null) idle.ui.common.LangScene.apply(stage.getScene().getRoot());
+    }
+
+    /** Remet chaque page à jour, en français : {@link #refresh()} applique ensuite la langue. */
+    private void refreshPages() {
         // Version 0.318 : ce que la partie montre est retenu, pour ne rien dévoiler ailleurs de ce qui n'a jamais été vu.
-        settings.seen().note(game);
+        // Deux fois par seconde suffit : une étape vue ne se perd pas (0.322).
+        long now = System.nanoTime();
+        if (now - seenNotedAt > 500_000_000L) {
+            seenNotedAt = now;
+            settings.seen().note(game);
+        }
         // Fenêtre étroite : les onglets se resserrent pour tenir sur une ligne.
         // Avec l'onglet « Big Bang » ils sont au moins huit (douze au plus) : la fenêtre de 800 px ne suffit plus aux noms entiers.
         boolean bigBang = game.isBigBangUnlocked();
@@ -162,7 +178,7 @@ public final class GameApp extends GameAppTabs {
             amountRow.paint(settings.buyAmount(), PARTICLES_COLOR);
             // Les autres raccourcis, ceux qui ne sont écrits sur aucune carte : en mode détails seulement.
             boolean keys = settings.shortcuts() && Detail.shown();
-            if (keys) shortcutsLabel.setText(shortcutsHint());   // caché, son texte n'a pas à suivre les touches
+            if (keys) shortcutsLabel.setText(idle.ui.common.Lang.tr(shortcutsHint()));   // caché, son texte n'a pas à suivre les touches
             shortcutsLabel.setVisible(keys);
             shortcutsLabel.setManaged(keys);
 
@@ -211,7 +227,7 @@ public final class GameApp extends GameAppTabs {
         atomsTab.setVisible(hasAtoms);
         atomsTab.setManaged(hasAtoms);
         readiness.frame();
-        atomsTab.setText("Atomes (" + Format.count(game.state().atoms()) + ")");
+        atomsTab.setText(idle.ui.common.Lang.tr("Atomes (" + Format.count(game.state().atoms()) + ")"));
         atomsPage.refresh(selectedTab == Tab.ATOMS);
 
         // L'onglet « Automatisation » n'existe qu'une fois un automatisme débloqué, ordinaire ou de matière noire. Dans la
@@ -219,22 +235,22 @@ public final class GameApp extends GameAppTabs {
         boolean automation = phase ? game.isDimensionAutomationUnlocked() : AutomationPage.hasContent(game) || everything;
         automationTab.setVisible(automation);
         automationTab.setManaged(automation);
-        automationTab.setText((narrow ? "Auto." : "Automatisation") + (game.isAutomationPaused() && AutomationPage.anyToPause(game) ? " (coupée)" : ""));
+        automationTab.setText(idle.ui.common.Lang.tr((narrow ? "Auto." : "Automatisation") + (game.isAutomationPaused() && AutomationPage.anyToPause(game) ? " (coupée)" : "")));
         automationPage.setOldTabsHidden(phase);
         if (selectedTab == Tab.AUTOMATION) automationPage.refresh();
 
         // L'onglet « Matière noire » n'existe qu'après la première explosion.
         darkMatterTab.setVisible(darkMatter);
         darkMatterTab.setManaged(darkMatter);
-        darkMatterTab.setText((narrow ? "M. noire (" : "Matière noire (") + Format.darkMatter(game.state().darkMatter()) + ")"
-                + Readiness.dot(readiness.darkMatter()));
+        darkMatterTab.setText(idle.ui.common.Lang.tr((narrow ? "M. noire (" : "Matière noire (") + Format.darkMatter(game.state().darkMatter()) + ")"
+                + Readiness.dot(readiness.darkMatter())));
         darkMatterPage.refresh(selectedTab == Tab.DARK_MATTER);
 
         // L'onglet du collisionneur s'ouvre à la première explosion et ne se referme plus.
         boolean collider = game.isColliderUnlocked() && !phase || everything;
         colliderTab.setVisible(collider);
         colliderTab.setManaged(collider);
-        colliderTab.setText((narrow ? "Collis." : "Collisionneur") + Readiness.dot(Readiness.Kind.COLLIDER, ColliderPage.ready(game)));
+        colliderTab.setText(idle.ui.common.Lang.tr((narrow ? "Collis." : "Collisionneur") + Readiness.dot(Readiness.Kind.COLLIDER, ColliderPage.ready(game))));
         if (selectedTab == Tab.COLLIDER) colliderPage.refresh();
 
         // L'onglet « Big Bang » n'existe qu'après le premier Big Bang. Il vient d'y en avoir un : on y va,
@@ -242,7 +258,7 @@ public final class GameApp extends GameAppTabs {
         if (everything) bigBang = true;
         bigBangTab.setVisible(bigBang && !phase);
         bigBangTab.setManaged(bigBang && !phase);
-        bigBangTab.setText((narrow ? "Big Bang" : "Big Bang (" + game.bigBangs() + ")") + Readiness.dot(readiness.bigBang()));
+        bigBangTab.setText(idle.ui.common.Lang.tr((narrow ? "Big Bang" : "Big Bang (" + game.bigBangs() + ")") + Readiness.dot(readiness.bigBang())));
         if (lastBigBangs >= 0 && game.bigBangs() > lastBigBangs && !everything) {
             selectTab(Tab.BIG_BANG);
             // L'animation plein écran du Big Bang : celle de son skin, ou la classique (version 0.246).
@@ -288,7 +304,7 @@ public final class GameApp extends GameAppTabs {
         boolean vacuum = game.isVoidUnlocked() && !phase || everything;
         voidTab.setVisible(vacuum);
         voidTab.setManaged(vacuum);
-        voidTab.setText("Le vide" + Readiness.dot(Readiness.Kind.VOID, VoidPage.ready(game)));
+        voidTab.setText(idle.ui.common.Lang.tr("Le vide" + Readiness.dot(Readiness.Kind.VOID, VoidPage.ready(game))));
         if (selectedTab == Tab.VOID) voidPage.refresh();
 
         // Les hadrons : ils se proposent dans le collisionneur avec la bulle de l'arbuste, au milieu, et
@@ -296,7 +312,7 @@ public final class GameApp extends GameAppTabs {
         boolean hadrons = game.isHadronsUnlocked() && !phase || everything;
         hadronsTab.setVisible(hadrons);
         hadronsTab.setManaged(hadrons);
-        hadronsTab.setText("Hadrons" + Readiness.dot(Readiness.Kind.HADRONS, HadronsPage.ready(game)));
+        hadronsTab.setText(idle.ui.common.Lang.tr("Hadrons" + Readiness.dot(Readiness.Kind.HADRONS, HadronsPage.ready(game))));
         if (selectedTab == Tab.HADRONS) hadronsPage.refresh();
 
         // Les succès et les statistiques ne se recalculent que lorsqu'on les regarde. L'onglet des succès
@@ -310,22 +326,28 @@ public final class GameApp extends GameAppTabs {
         boolean profile = game.isStarted() || everything;
         profileTab.setVisible(profile);
         profileTab.setManaged(profile);
-        profileTab.setText("Profil" + Readiness.dot(selectedTab != Tab.PROFILE && profilePage.hasNews()));
+        profileTab.setText(idle.ui.common.Lang.tr("Profil" + Readiness.dot(selectedTab != Tab.PROFILE && profilePage.hasNews())));
         if (selectedTab == Tab.PROFILE) profilePage.refresh();
-        settingsTab.setText(!settings.paused() ? "Réglages" : narrow ? "En pause" : "Réglages (pause)");
+        settingsTab.setText(idle.ui.common.Lang.tr(!settings.paused() ? "Réglages" : narrow ? "En pause" : "Réglages (pause)"));
         // Les skins : l'onglet s'ouvre après cinq fusions du deuxième univers, et ne se referme plus.
         boolean skins = game.isSkinsUnlocked() || everything;
         skinsTab.setVisible(skins);
         skinsTab.setManaged(skins);
-        skinsTab.setText(narrow ? "Skins" : "Skins (" + game.skinsUnlocked() + ")");
+        skinsTab.setText(idle.ui.common.Lang.tr(narrow ? "Skins" : "Skins (" + game.skinsUnlocked() + ")"));
         if (selectedTab == Tab.SKINS) skinsPage.refresh();
+        // Version 0.326 : la course, une fois le jeu fini, ou tant qu'une course est en cours.
+        boolean race = RacePage.open(game, racePlan) || everything;
+        raceTab.setVisible(race);
+        raceTab.setManaged(race);
+        if (selectedTab == Tab.RACE) racePage.refresh();
 
         // Un onglet qui vient de disparaître (après une explosion) ne peut pas rester affiché.
         if (((selectedTab == Tab.ATOMS && !hasAtoms) || (selectedTab == Tab.AUTOMATION && !automation)
                 || (selectedTab == Tab.DARK_MATTER && !darkMatter) || (selectedTab == Tab.BIG_BANG && (!bigBang || phase))
                 || (selectedTab == Tab.UNIVERSE && game.universes() == 0) || (selectedTab == Tab.PARTICLES && phase)
                 || (selectedTab == Tab.COLLIDER && !collider) || (selectedTab == Tab.VOID && !vacuum)
-                || (selectedTab == Tab.HADRONS && !hadrons) || (selectedTab == Tab.PROFILE && !profile)) && !everything) {
+                || (selectedTab == Tab.HADRONS && !hadrons) || (selectedTab == Tab.PROFILE && !profile)
+                || (selectedTab == Tab.RACE && !race)) && !everything) {
             selectTab(phase ? Tab.UNIVERSE : Tab.PARTICLES);
             // L'onglet « Particules » n'était plus recopié tant qu'il était caché : il l'est maintenant, avec tout le reste.
             refresh();
@@ -349,15 +371,15 @@ public final class GameApp extends GameAppTabs {
                         + (game.dimensionsUnlocked() > 1 ? " dimensions sur " : " dimension sur ") + Game.MAX_DIMENSIONS : "")
                 + ". La suite viendra.")) : List.of()) : Goals.lines(game, settings::goalPart, pace));
         String detailKey = Detail.keyName(settings.detailKey());
-        detailHint.setText(Detail.shown()
+        detailHint.setText(idle.ui.common.Lang.tr(Detail.shown()
                 ? (settings.detailToggle() ? detailKey + " : cacher les détails" : "Détails affichés")
-                : detailKey + " : détails");
+                : detailKey + " : détails"));
         detailHint.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 1 8; -fx-background-radius: 3;"
                 + " -fx-border-radius: 3;" + (Detail.shown()
                 ? " -fx-text-fill: #0b0e14; -fx-background-color: " + SETTINGS_COLOR + "; -fx-border-color: #ffffff;"
                 : " -fx-text-fill: " + SETTINGS_COLOR + "; -fx-background-color: transparent; -fx-border-color: #3a4a5e;"));
         KeyCode helpKey = settings.shortcuts() ? settings.key(Shortcuts.Action.HELP) : null;
-        helpButton.setText(helpPane.isOpen() ? "Fermer l'aide" : helpKey == null ? "Aide" : Shortcuts.name(helpKey) + " : aide");
+        helpButton.setText(idle.ui.common.Lang.tr(helpPane.isOpen() ? "Fermer l'aide" : helpKey == null ? "Aide" : Shortcuts.name(helpKey) + " : aide"));
         helpButton.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 1 8; -fx-cursor: hand; -fx-background-radius: 3;"
                 + " -fx-border-radius: 3;" + (helpPane.isOpen()
                 ? " -fx-text-fill: #0b0e14; -fx-background-color: " + SETTINGS_COLOR + "; -fx-border-color: #ffffff;"
@@ -373,7 +395,7 @@ public final class GameApp extends GameAppTabs {
             String constraint = bangChallenge == null ? "" : "Défi de Big Bang « " + bangChallenge.label() + " » depuis "
                     + Format.duration(game.bangChallengeTime()) + " : " + (Detail.shown() ? bangChallenge.rule()
                     : lowerFirst(bangChallenge.brief()) + ", jusqu'au prochain Big Bang");
-            challengeLabel.setText(constraint + (constraint.isEmpty() || ordinary.isEmpty() ? "" : "\n") + ordinary);
+            challengeLabel.setText(idle.ui.common.Lang.tr(constraint + (constraint.isEmpty() || ordinary.isEmpty() ? "" : "\n") + ordinary));
         }
     }
 
@@ -395,10 +417,11 @@ public final class GameApp extends GameAppTabs {
             return;
         }
         // Ce que le clic achèterait : la quantité choisie, ramenée à ce qui est à portée, un niveau au moins.
-        int count = Math.max(1, game.affordableLevels(id, settings.buyAmount().count()));
+        // Version 0.323 : « palier » montre tout le chemin jusqu'au palier, et ne s'éclaire qu'une fois tout payable.
+        int count = settings.buyAmount().levels(game, id);
         BigNum cost = game.costOf(id, count);
         double wait = game.secondsUntilParticles(cost);
-        boolean affordable = game.canBuy(id);
+        boolean affordable = settings.buyAmount().affordable(game, id);
         card.show(affordable ? Card.State.READY : game.levelOf(id) > 0 ? Card.State.STARTED : Card.State.WAITING,
                 level, mark, upgrade.name(), effectOf(upgrade), detailOf(upgrade),
                 (count > 1 ? "×" + count + " pour " : "") + Format.count(cost)

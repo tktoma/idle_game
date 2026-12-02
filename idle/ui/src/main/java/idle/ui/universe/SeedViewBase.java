@@ -362,7 +362,7 @@ public abstract class SeedViewBase extends Canvas {
         g.setFill(Color.WHITE);
         g.setFont(Font.font(12));
         g.setTextAlign(TextAlignment.CENTER);
-        g.fillText((long) Math.ceil(bloomLeft - 1e-9) + " s", at[0], at[1] + ring + 14);
+        g.fillText(idle.ui.common.Lang.tr((long) Math.ceil(bloomLeft - 1e-9) + " s"), at[0], at[1] + ring + 14);
         g.setGlobalAlpha(1);
     }
 
@@ -477,7 +477,7 @@ public abstract class SeedViewBase extends Canvas {
         g.setFill(weather == Game.Weather.SUN ? SUN : weather == Game.Weather.STORM ? RAIN : CLOUD);
         g.setFont(Font.font(12));
         g.setTextAlign(TextAlignment.LEFT);
-        g.fillText(weatherText(), x - r * 1.6, y + r * 2.6);
+        g.fillText(idle.ui.common.Lang.tr(weatherText()), x - r * 1.6, y + r * 2.6);
     }
 
     /** Un soleil : un disque et ses rayons, qui tournent doucement. */

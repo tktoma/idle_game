@@ -65,6 +65,10 @@ final class BugReport {
         text.append("Paliers de Big Bang : ").append(milestones(game)).append('\n');
         text.append("En cours : ").append(running(game)).append('\n');
         text.append("Sauvegarde : ").append(store.statusWithoutPath()).append('\n');
+        // Version 0.325 : un fichier d'équilibrage change le jeu ; le rapport le dit.
+        if (!idle.core.Balance.changed().isEmpty()) {
+            text.append("Équilibrage changé : ").append(String.join(" ; ", idle.core.Balance.report())).append('\n');
+        }
         text.append('\n');
         if (Crash.count() == 0) {
             text.append("Aucune erreur depuis le lancement.\n");

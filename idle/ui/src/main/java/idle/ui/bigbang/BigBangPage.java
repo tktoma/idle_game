@@ -83,35 +83,35 @@ public final class BigBangPage extends BigBangPageRefresh {
         // La barre garde sa place même sans meilleur achat : rien ne saute sous la souris.
         bestButton.setDisable(best == null);
         if (best == null) {
-            bestLabel.setText("Meilleur achat : aucune création possible pour l'instant");
+            bestLabel.setText(idle.ui.common.Lang.tr("Meilleur achat : aucune création possible pour l'instant"));
             Labels.tip(bestLabel, rule);
-            bestButton.setText("Créer le meilleur achat");
+            bestButton.setText(idle.ui.common.Lang.tr("Créer le meilleur achat"));
         } else {
             int lot = game.moleculesNextCreation(best.id());
             // Version 0.315 : le nom seul ; son rayon, son gain et la règle au survol.
             String named = "Meilleur achat : " + best.name() + " " + best.formula();
-            if (!named.equals(bestLabel.getText())) bestLabel.setText(named);
+            if (!idle.ui.common.Lang.tr(named).equals(bestLabel.getText())) bestLabel.setText(idle.ui.common.Lang.tr(named));
             Labels.tip(bestLabel, named + (best.kind() == kind ? "" : " (rayon " + best.kind().label() + ")") + ", "
                     + gainText(game.moleculeGain(best.id())) + " pour " + Format.count(game.moleculeNextSpace(best.id()))
                     + " d'espace. C'est la création possible maintenant qui rapporte le plus par unité d'espace : son bonus "
                     + "et ce que son état ajoute, rapportés à ce que valent déjà ces grandeurs.\n\n" + rule);
-            bestButton.setText(lot > 1 ? "Créer le meilleur achat ×" + lot : "Créer le meilleur achat");
+            bestButton.setText(idle.ui.common.Lang.tr(lot > 1 ? "Créer le meilleur achat ×" + lot : "Créer le meilleur achat"));
         }
-        sortButton.setText(sortedByYield ? "Ordre : meilleur rendement d'abord" : "Ordre : catalogue");
+        sortButton.setText(idle.ui.common.Lang.tr(sortedByYield ? "Ordre : meilleur rendement d'abord" : "Ordre : catalogue"));
         // Les favorites : leur pastille n'existe que s'il y en a ; la dernière retirée, on revient au rayon.
         List<Molecule> pinned = game.favoriteMolecules();
         if (favoritesShown && pinned.isEmpty()) selectKind(kind);
-        favoritesChip.setText("★ Favorites " + pinned.size());
+        favoritesChip.setText(idle.ui.common.Lang.tr("★ Favorites " + pinned.size()));
         favoritesChip.setVisible(!pinned.isEmpty());
         favoritesChip.setManaged(!pinned.isEmpty());
         ShoppingList shopping = game.shoppingList();
-        needsLabel.setText(needs(shopping, game.missingByKind()));
+        needsLabel.setText(idle.ui.common.Lang.tr(needs(shopping, game.missingByKind())));
         needsLabel.setVisible(!needsLabel.getText().isEmpty());
         needsLabel.setManaged(needsLabel.isVisible());
         kindChips.forEach((each, chip) -> {
             int[] total = totals.getOrDefault(each, new int[3]);
             // Pendant une recherche, chaque rayon dit combien de ses molécules correspondent.
-            chip.setText(each.label() + " " + (filtered ? total[2] + " sur " + total[1] : total[0] + "/" + total[1]));
+            chip.setText(idle.ui.common.Lang.tr(each.label() + " " + (filtered ? total[2] + " sur " + total[1] : total[0] + "/" + total[1])));
             boolean open = game.isMoleculeKindUnlocked(each);
             chip.setVisible(open);
             chip.setManaged(open);
@@ -124,10 +124,10 @@ public final class BigBangPage extends BigBangPageRefresh {
                 if (filtered && shown(molecule)) here[2]++;
             }
         }
-        moleculesFound.setText(!filtered ? "" : here[2] == 0
+        moleculesFound.setText(idle.ui.common.Lang.tr(!filtered ? "" : here[2] == 0
                 ? (favoritesShown ? "Aucune favorite ne correspond." : "Aucune molécule ne correspond, dans aucun rayon ouvert.")
                 : here[2] + (here[2] > 1 ? " molécules sur " : " molécule sur ") + here[1]
-                        + (favoritesShown ? " parmi les favorites" : " dans ce rayon"));
+                        + (favoritesShown ? " parmi les favorites" : " dans ce rayon")));
         moleculesFound.setVisible(filtered);
         moleculesFound.setManaged(filtered);
         boolean batch = filtered || favoritesShown;
@@ -137,7 +137,7 @@ public final class BigBangPage extends BigBangPageRefresh {
             boolean possible = false;
             for (Molecule molecule : shownMolecules()) possible |= game.canCreateMolecule(molecule.id());
             createShownButton.setDisable(!possible);
-            createShownButton.setText(possible ? "Créer le maximum de celles-ci" : "Rien à créer pour l'instant");
+            createShownButton.setText(idle.ui.common.Lang.tr(possible ? "Créer le maximum de celles-ci" : "Rien à créer pour l'instant"));
         }
         // Ce que le prochain pas demande de chaque sorte : la troisième ligne des cartes concernées.
         Map<String, ShoppingList.Item> wanted = new HashMap<>();
@@ -316,7 +316,7 @@ public final class BigBangPage extends BigBangPageRefresh {
                 : "Impulsion : prochaine charge dans " + Format.wait(Math.max(0.1, game.secondsUntilPulse()));
         pulseButton.setVisible(unlocked);
         pulseButton.setManaged(unlocked);
-        pulseButton.setText(text);
+        pulseButton.setText(idle.ui.common.Lang.tr(text));
         pulseButton.setDisable(charges == 0);
     }
 
@@ -343,13 +343,13 @@ public final class BigBangPage extends BigBangPageRefresh {
         cometButton.setVisible(comet);
         cometButton.setManaged(comet);
         if (comet) {
-            cometButton.setText("Une comète traverse l'expansion : la saisir (" + (int) Math.ceil(game.cometVisibleFor()) + " s)");
+            cometButton.setText(idle.ui.common.Lang.tr("Une comète traverse l'expansion : la saisir (" + (int) Math.ceil(game.cometVisibleFor()) + " s)"));
         }
         // Les anomalies du ciel : facultatives, et masquées si le joueur l'a choisi.
         SkyEvent sky = skyEventsShown.getAsBoolean() ? game.skyEvent() : null;
         skyEventButton.setVisible(sky != null);
         skyEventButton.setManaged(sky != null);
-        if (sky != null) skyEventButton.setText(skyEventText(sky) + " (" + Format.wait(game.skyEventVisibleFor()) + ")");
+        if (sky != null) skyEventButton.setText(idle.ui.common.Lang.tr(skyEventText(sky) + " (" + Format.wait(game.skyEventVisibleFor()) + ")"));
         String rate = ("+" + Format.amount(game.spacePerSecond()) + " par seconde"
                 + (game.darkMatterSpaceBoost() > 1 ? " (matière noire ×" + ElementText.number(game.darkMatterSpaceBoost()) + ")" : "")
                 + (game.cometBoost() > 1 ? " (sillage de comète ×" + ElementText.number(game.cometBoost()) + ", encore "
@@ -388,7 +388,7 @@ public final class BigBangPage extends BigBangPageRefresh {
         zoomIn.setDisable(far != null || spaceView.isClosest());
         viewToggle.setVisible(game.hasGalaxy());
         viewToggle.setManaged(game.hasGalaxy());
-        viewToggle.setText(far != null ? "Voir la galaxie" : spaceView.showsGalaxy() ? "Voir la matière" : "Voir la galaxie");
+        viewToggle.setText(idle.ui.common.Lang.tr(far != null ? "Voir la galaxie" : spaceView.showsGalaxy() ? "Voir la matière" : "Voir la galaxie"));
         boolean cluster = game.hasCosmos(Cosmos.CLUSTER) && far != Cosmos.CLUSTER;
         clusterView.setVisible(cluster);
         clusterView.setManaged(cluster);

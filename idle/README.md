@@ -25,6 +25,22 @@ Il faut **Java 21**. Gradle n'a pas besoin d'être installé : `gradlew` (ou `gr
 
 `profil-test-ui.sh` / `.bat` lance le profil test UI d'un double-clic.
 
+## Le jeu final (un exécutable à donner)
+
+```bash
+./gradlew :app:jeuFinal     # ou jeu-final.bat / jeu-final.sh d'un double-clic
+```
+
+Le zip arrive dans `app/build/distributions/Idle-<version>-<système>.zip`. Il contient un dossier `Idle` avec
+l'exécutable et son propre Java : rien à installer pour jouer. Sous Windows, on lance `Idle\Idle.exe` ; sous Linux,
+`Idle/bin/Idle` ; sous macOS, `Idle.app`. L'exécutable est celui du système où la tâche tourne : pour un `.exe`, on la
+lance sous Windows.
+
+Le jeu final n'a ni les bots (la distribution ne les emporte pas), ni le panneau de test (triche), ni le profil test
+UI : son lanceur passe `-Didle.release=true`, et le jeu ignore alors `--test` et `--test-ui`. Il ne lit pas non plus le
+fichier d'équilibrage. Les sauvegardes sont les mêmes que celles du jeu lancé par Gradle (dossier `.idle` de
+l'utilisateur).
+
 ## Les tests
 
 | Script (`.sh` et `.bat`) | Ce qu'il lance |

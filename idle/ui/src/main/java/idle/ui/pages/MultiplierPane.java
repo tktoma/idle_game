@@ -85,12 +85,12 @@ final class MultiplierPane extends VBox {
 
     private void draw(List<Multipliers.Share> shares, double log10) {
         shown.clear();
-        total.setText(chosen.label() + " : " + Format.amount(BigNum.pow10(log10)));
+        total.setText(idle.ui.common.Lang.tr(chosen.label() + " : " + Format.amount(BigNum.pow10(log10))));
         double gained = 0;
         for (Multipliers.Share share : shares) if (share.log10() > 0) gained += share.log10();
-        note.setText(gained <= 0 ? "Rien ne multiplie encore cette grandeur."
+        note.setText(idle.ui.common.Lang.tr(gained <= 0 ? "Rien ne multiplie encore cette grandeur."
                 : "Ordres de grandeur gagnés : " + orders(gained)
-                + ". La barre les partage entre les aspects du jeu ; un clic sur une ligne montre ses facteurs.");
+                + ". La barre les partage entre les aspects du jeu ; un clic sur une ligne montre ses facteurs."));
 
         bar.getChildren().clear();
         for (Multipliers.Share share : shares) {

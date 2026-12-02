@@ -73,9 +73,9 @@ public final class AchievementsPage extends VBox {
         countLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: " + GameApp.ACHIEVEMENTS_COLOR + ";");
         Labels.centered(bonusLabel, "-fx-font-size: 13px; -fx-text-fill: #e8f4ff;");
         Labels.note(hintLabel, 640);
-        hintLabel.setText("Chaque succès ajoute " + AchievementText.common() + ", quel qu'il soit. Les tuiles dorées "
+        hintLabel.setText(idle.ui.common.Lang.tr("Chaque succès ajoute " + AchievementText.common() + ", quel qu'il soit. Les tuiles dorées "
                 + "récompensent une action précise et portent en plus un bonus à elles. L'ordre est celui où on les "
-                + "obtient d'ordinaire ; survolez une tuile pour lire ce qu'elle demande.");
+                + "obtient d'ordinaire ; survolez une tuile pour lire ce qu'elle demande."));
 
 
         grid.setMaxWidth(820);
@@ -144,8 +144,8 @@ public final class AchievementsPage extends VBox {
         refreshCollider();
         refreshBang();
         int got = game.achievementCount();
-        countLabel.setText(got + " / " + game.achievements().size() + (got > 1 ? " succès obtenus" : " succès obtenu"));
-        bonusLabel.setText(summary());
+        countLabel.setText(idle.ui.common.Lang.tr(got + " / " + game.achievements().size() + (got > 1 ? " succès obtenus" : " succès obtenu")));
+        bonusLabel.setText(idle.ui.common.Lang.tr(summary()));
         hintLabel.setVisible(Detail.shown());
         hintLabel.setManaged(Detail.shown());
 
@@ -180,7 +180,7 @@ public final class AchievementsPage extends VBox {
         colliderGrid.setVisible(open);
         colliderGrid.setManaged(open);
         if (!open) return;
-        colliderTitle.setText("Succès du collisionneur : " + game.colliderAchievements() + " / " + ColliderAchievement.values().length);
+        colliderTitle.setText(idle.ui.common.Lang.tr("Succès du collisionneur : " + game.colliderAchievements() + " / " + ColliderAchievement.values().length));
         int rank = 0;
         for (Map.Entry<ColliderAchievement, Card> entry : colliderTiles.entrySet()) {
             ColliderAchievement achievement = entry.getKey();
@@ -202,7 +202,7 @@ public final class AchievementsPage extends VBox {
         bangGrid.setVisible(open);
         bangGrid.setManaged(open);
         if (!open) return;
-        bangTitle.setText("Succès du Big Bang : " + game.bangAchievements() + " / " + BangAchievement.values().length);
+        bangTitle.setText(idle.ui.common.Lang.tr("Succès du Big Bang : " + game.bangAchievements() + " / " + BangAchievement.values().length));
         int rank = 0;
         for (Map.Entry<BangAchievement, Card> entry : bangTiles.entrySet()) {
             BangAchievement achievement = entry.getKey();

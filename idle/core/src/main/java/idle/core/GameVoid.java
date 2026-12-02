@@ -41,7 +41,7 @@ public abstract class GameVoid extends GameBigBang {
      * explose d'une partie à l'autre (de 10⁶ à 10⁹ par seconde au premier Big Bang) : un prix fixe serait presque
      * gratuit dans l'une, hors d'atteinte dans l'autre.
      */
-    public static final double VOID_UNLOCK_COST = 1e9;
+    public static final double VOID_UNLOCK_COST = Balance.Knob.VOID_UNLOCK_COST.value();
     public static final double VOID_UNLOCK_SECONDS = 600;
     /** Combien de secondes vit une paire sans trou noir. */
     public static final double VOID_PAIR_LIFE = 6;
@@ -53,7 +53,7 @@ public abstract class GameVoid extends GameBigBang {
     private static final double VOID_PAIR_SPACE_SECONDS = 0.2;
     private static final double VOID_COST_STEP = 0.85;
     /** La fonte : 0,2 % par seconde (moitié en près de six minutes), −10 % par niveau. */
-    public static final double VOID_DECAY = 0.002;
+    public static final double VOID_DECAY = Balance.Knob.VOID_DECAY.value();
     private static final double VOID_DECAY_STEP = 0.9;
     /** La masse du trou noir au plus. */
     public static final double VOID_MAX_MASS = 15;

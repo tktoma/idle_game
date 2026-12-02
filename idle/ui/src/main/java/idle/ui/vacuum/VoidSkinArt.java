@@ -233,8 +233,8 @@ final class VoidSkinArt {
         g.setFill(Color.color(1, 1, 1, alpha));
         g.setFont(POLE);
         g.setTextAlign(TextAlignment.CENTER);
-        g.fillText("N", x - 2.5, y + 2.5);
-        g.fillText("S", x + 2.5, y + 2.5);
+        g.fillText(idle.ui.common.Lang.tr("N"), x - 2.5, y + 2.5);
+        g.fillText(idle.ui.common.Lang.tr("S"), x + 2.5, y + 2.5);
         g.setTextAlign(TextAlignment.LEFT);
     }
 

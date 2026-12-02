@@ -29,7 +29,7 @@ class TransitionTest {
         game.state().setDarkMatter(BigNum.of(500));
         game.state().setColliderEnergy(1e9);
         game.state().setTimePlayed(100_000);
-        game.state().setRecord(GameStats.Step.GALAXY.name(), 90_000);
+        game.state().setRecord(Game.recordKey(1, GameStats.Step.GALAXY), 90_000);
         game.achievements().stream().limit(12).forEach(achievement -> game.state().addAchievement(achievement.id()));
         game.state().setAutomationPaused(true);
         game.state().setChallengeTime("c1", 500);
@@ -64,7 +64,8 @@ class TransitionTest {
         // Gardé.
         assertTrue(game.achievementCount() >= achievements);
         assertEquals(100_000, game.state().timePlayed(), 1e-9);
-        assertEquals(90_000, game.recordOf(GameStats.Step.GALAXY), 1e-9);
+        assertEquals(90_000, game.recordOf(1, GameStats.Step.GALAXY), 1e-9);
+        assertTrue(Double.isNaN(game.recordOf(GameStats.Step.GALAXY)), "le nouvel univers a ses records à lui");
         assertTrue(game.state().automationPaused(), "les réglages de jeu restent");
         // Gagné.
         assertEquals(BigNum.of(Game.SEEDS_PER_UNIVERSE), game.state().universeSeeds());

@@ -74,14 +74,18 @@ class CoherenceTest {
             game.state().setTimePlayed(100_600);
             assertEquals(600, game.runTimePlayed(), 1e-9);
             game.takeNewRecords();
-            game.state().setTimePlayed(103_000);
+            game.state().setTimePlayed(105_500);
             game.noteStep(GameStats.Step.FIRST_MOLECULE);
-            assertEquals(3000, game.recordOf(GameStats.Step.FIRST_MOLECULE), 1e-9, "3 000 s de partie battent 5 000 s");
-            assertEquals(List.of(GameStats.Step.FIRST_MOLECULE), game.takeNewRecords());
+            // Version 0.335 : chaque univers a ses records ; le deuxième pose le sien, sans l'annoncer.
+            assertEquals(2, game.universeNumber());
+            assertEquals(5500, game.recordOf(GameStats.Step.FIRST_MOLECULE), 1e-9, "5 500 s : le premier temps de cet univers");
+            assertEquals(5000, game.recordOf(1, GameStats.Step.FIRST_MOLECULE), 1e-9, "celui du premier univers reste");
+            assertEquals(List.of(), game.takeNewRecords());
             // Tout cela survit à la sauvegarde.
             GameState back = reread(game.state());
             assertEquals(100_000, back.stats().universeStart(), 1e-9);
-            assertEquals(103_000, back.stats().reachedThisUniverseAt(GameStats.Step.FIRST_MOLECULE), 1e-9);
+            assertEquals(105_500, back.stats().reachedThisUniverseAt(GameStats.Step.FIRST_MOLECULE), 1e-9);
+            assertEquals(5500, back.records().get("u2.FIRST_MOLECULE"), 1e-9);
         }
 
         @Test
@@ -89,7 +93,7 @@ class CoherenceTest {
             // Par les vrais gestes du jeu, et non par noteStep : leurs appels testaient « la première fois du jeu entier ».
             Game game = GameTestSupport.realGame();
             for (GameStats.Step step : List.of(GameStats.Step.FIRST_FUSION, GameStats.Step.FIRST_EXPLOSION, GameStats.Step.FIRST_BIG_BANG)) {
-                game.state().setRecord(step.name(), 50_000);
+                game.state().setRecord(Game.recordKey(2, step), 50_000);
             }
             game.state().stats().noteFusion(BigNum.ONE, 1);         // la partie 1 a déjà fusionné, explosé
             game.state().stats().endRun();

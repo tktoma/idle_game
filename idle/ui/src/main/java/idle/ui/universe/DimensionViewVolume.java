@@ -320,7 +320,7 @@ public abstract class DimensionViewVolume extends DimensionViewCamera {
                 g.setFill(Color.WHITE);
                 g.setFont(Font.font(14));
                 g.setTextAlign(TextAlignment.CENTER);
-                g.fillText("Cliquez le cube pour y plonger", cx, cy + cubeReach() + 18);
+                g.fillText(idle.ui.common.Lang.tr("Cliquez le cube pour y plonger"), cx, cy + cubeReach() + 18);
             }
             return;
         }
@@ -385,7 +385,7 @@ public abstract class DimensionViewVolume extends DimensionViewCamera {
             UniverseView.glow(g, pickup.x, pickup.y, 12 + 34 * t, c, 0.8 * (1 - t));
             g.setFill(Color.WHITE);
             g.setGlobalAlpha(Math.max(0, 1 - t));
-            g.fillText(pickup.text, pickup.x, pickup.y - 18 - 30 * t);
+            g.fillText(idle.ui.common.Lang.tr(pickup.text), pickup.x, pickup.y - 18 - 30 * t);
         }
         g.setStroke(Color.WHITE);
         g.setLineWidth(1.2);
@@ -417,7 +417,7 @@ public abstract class DimensionViewVolume extends DimensionViewCamera {
         g.setFill(Color.WHITE);
         g.setFont(Font.font(13));
         g.setTextAlign(TextAlignment.CENTER);
-        g.fillText(String.format(Locale.ROOT, "%.1f s", Math.max(0, left)), w / 2, y + 26);
+        g.fillText(idle.ui.common.Lang.tr(String.format(Locale.ROOT, "%.1f s", Math.max(0, left))), w / 2, y + 26);
     }
 
     /** Un trait entre deux points du cube, coupé là où il passe derrière l'œil. */
@@ -689,7 +689,7 @@ public abstract class DimensionViewVolume extends DimensionViewCamera {
             double x = x0 + (x1 - x0) * touch.at;
             g.setFill(Color.WHITE);
             g.setGlobalAlpha(Math.max(0, 1 - touch.age / 1.2));
-            g.fillText(gain, x, cy - 26 - touch.age * 30);
+            g.fillText(idle.ui.common.Lang.tr(gain), x, cy - 26 - touch.age * 30);
         }
         // Les boules, chacune avec sa traînée le long de la route qu'elle vient de faire.
         double phase = game.state().linePhase(), trail = 0.012 * game.lineSpeed();
@@ -784,7 +784,7 @@ public abstract class DimensionViewVolume extends DimensionViewCamera {
             UniverseView.glow(g, pickup.x, pickup.y, 10 + 30 * t, gem, 0.7 * (1 - t));
             g.setFill(skinned ? INK : Color.WHITE);
             g.setGlobalAlpha(Math.max(0, 1 - t));
-            g.fillText(pickup.text, pickup.x, pickup.y - 18 - 30 * t);
+            g.fillText(idle.ui.common.Lang.tr(pickup.text), pickup.x, pickup.y - 18 - 30 * t);
         }
         // Le point du joueur, à sa taille, plus petit au loin.
         double[] p = onPlane(w, h, cx, game.planeX(), game.planeY());

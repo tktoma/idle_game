@@ -97,8 +97,8 @@ final class PageHeader extends StackPane {
             label.setManaged(shown);
             if (!shown) continue;
             Goals.Line line = lines.get(i);
-            if (!line.brief().equals(label.getText())) label.setText(line.brief());
-            if (!line.full().equals(label.getTooltip().getText())) label.getTooltip().setText(line.full());
+            if (!idle.ui.common.Lang.tr(line.brief()).equals(label.getText())) label.setText(idle.ui.common.Lang.tr(line.brief()));
+            if (!idle.ui.common.Lang.tr(line.full()).equals(label.getTooltip().getText())) label.getTooltip().setText(idle.ui.common.Lang.tr(line.full()));
         }
     }
 

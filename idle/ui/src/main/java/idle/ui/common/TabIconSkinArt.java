@@ -199,6 +199,13 @@ public final class TabIconSkinArt {
                     m.point(-0.21 + 0.17 * k, -0.12 + (k == 1 ? -0.04 : 0.02) + 0.03 * Math.sin(time * 1.6 + k * 2.1));
                 }
             }
+            case RACE -> {
+                // Version 0.326 : le cadran du chronomètre, son bouton, et l'aiguille qui tourne comme dans l'icône classique.
+                m.ring(0, 0.06, 0.32, 0.32, 10, 0);
+                m.point(0, -0.36);
+                double a = time * 1.2;
+                m.link(m.point(0, 0.06), m.point(0.24 * Math.sin(a), 0.06 - 0.24 * Math.cos(a)));
+            }
         }
         return m;
     }

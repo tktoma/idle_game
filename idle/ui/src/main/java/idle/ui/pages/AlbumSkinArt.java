@@ -148,7 +148,7 @@ final class AlbumSkinArt {
         g.setFont(Font.font("serif", 8));
         g.setTextAlign(TextAlignment.RIGHT);
         g.setTextBaseline(VPos.BOTTOM);
-        g.fillText(Integer.toString(number), x + w - 2, y + side - 1);
+        g.fillText(idle.ui.common.Lang.tr(Integer.toString(number)), x + w - 2, y + side - 1);
         // Le cachet, à cheval sur le coin haut droit.
         g.setGlobalAlpha(0.5);
         g.setLineWidth(1.2);
@@ -200,11 +200,11 @@ final class AlbumSkinArt {
         g.setFont(Font.font("System", FontWeight.BOLD, 8));
         g.setTextAlign(TextAlignment.LEFT);
         g.setTextBaseline(VPos.CENTER);
-        g.fillText("N° " + number, x + margin, y + band / 2);
+        g.fillText(idle.ui.common.Lang.tr("N° " + number), x + margin, y + band / 2);
         // Les étoiles de rareté, en bas : une à trois selon le rang dans l'album.
         int stars = 1 + (number % 3);
         g.setTextAlign(TextAlignment.RIGHT);
-        g.fillText("★".repeat(stars), x + w - margin, y + h - 6);
+        g.fillText(idle.ui.common.Lang.tr("★".repeat(stars)), x + w - margin, y + h - 6);
     }
 
     /** « Herbier » : une fiche ivoire tenue par deux bouts de ruban, le dessin pressé dessus, des lignes en bas ; vide, la fiche nue. */
@@ -230,7 +230,7 @@ final class AlbumSkinArt {
             g.setFont(Font.font("serif", FontPosture.ITALIC, 8));
             g.setTextAlign(TextAlignment.LEFT);
             g.setTextBaseline(VPos.BOTTOM);
-            g.fillText(shorten(entry.name(), 20), x + 9, y + h - 20);
+            g.fillText(idle.ui.common.Lang.tr(shorten(entry.name(), 20)), x + 9, y + h - 20);
         } else {
             g.setStroke(RULE);
             g.setLineDashes(3, 3);

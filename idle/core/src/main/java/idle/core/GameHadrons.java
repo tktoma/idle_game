@@ -30,7 +30,7 @@ public abstract class GameHadrons extends GameVoid {
     }
 
     /** Le prix d'ouverture, au moins : celui du vide. */
-    public static final double HADRONS_UNLOCK_COST = 1e9;
+    public static final double HADRONS_UNLOCK_COST = Balance.Knob.HADRONS_UNLOCK_COST.value();
     /** Le prix d'ouverture : dix minutes de production du collisionneur, comptées quand l'onglet se propose. */
     public static final double HADRONS_UNLOCK_SECONDS = 600;
     /** Garde-fou : le plus de hadrons d'une sorte qu'on a. */

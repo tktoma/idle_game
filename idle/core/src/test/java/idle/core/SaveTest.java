@@ -275,8 +275,8 @@ class SaveTest {
         state.setVoidSacrificed(BigNum.of(1, 50));
         for (int i = 0; i < GameState.VOID_UPGRADES; i++) state.setVoidLevel(i, i + 1);
         state.noteVoidHistory("3", 1234.5);
-        state.setRecord("FIRST_FUSION", 2280.5);
-        state.setRecord("GALAXY", 231_456.75);
+        state.setRecord("u1.FIRST_FUSION", 2280.5);
+        state.setRecord("u3.GALAXY", 231_456.75);
         // Le profil et les albums, avec des caractères que la sauvegarde doit échapper.
         state.setPlayerName("Zoé ; « la » 100 % = 1|2");
         state.setAvatar("custom");
@@ -547,6 +547,24 @@ class SaveTest {
             assertEquals(4, read.extraUniverses());
             assertEquals(40.176, read.universeSeeds().log10(), 1e-3);
             assertEquals(12, read.voidEnergy().toDouble(), 1e-9);
+        }
+
+        /** Version 0.335 : un record d'avant, sans univers, compte pour l'univers où la partie en est. */
+        @Test
+        void lesRecordsDAvantComptentPourLUniversEnCours() throws Exception {
+            GameState state = new GameState();
+            state.setUniverseFormed(true);
+            state.setExtraUniverses(2);
+            state.setRecord("FIRST_FUSION", 100);
+            state.setRecord("u4.FIRST_FUSION", 150);
+            state.setRecord("GALAXY", 50);
+            state.setRecord("u1.GALAXY", 70);
+            GameState read = copy(state);
+            assertEquals(Map.of("u4.FIRST_FUSION", 100.0, "u4.GALAXY", 50.0, "u1.GALAXY", 70.0), read.records(),
+                    "le meilleur des deux l'emporte ; ceux d'un univers restent les siens");
+            GameState fresh = new GameState();
+            fresh.setRecord("FIRST_FUSION", 30);
+            assertEquals(Map.of("u1.FIRST_FUSION", 30.0), copy(fresh).records(), "avant le premier univers : le premier");
         }
 
         /** Les quatre améliorations de l'univers (Brane, Bulk, Paysage, Omnivers) sont parties ; leurs niveaux, dans une ancienne sauvegarde, sont ignorés. */

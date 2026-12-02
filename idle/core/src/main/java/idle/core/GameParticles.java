@@ -460,10 +460,50 @@ public abstract class GameParticles extends GameProduction {
         state.setLevel(upgradeId, state.levelOf(upgradeId) + 1);
         // La fuite et le calme du Big Bang repartent de zéro à chaque amélioration achetée par le
         // joueur ; celles des automatismes ne comptent pas : on peut s'absenter sans couper l'automatisation.
-        if (!automating) state.setUpgradeCalm(0);
-        // Le calme du Big Bang : tout achat le rompt, celui des automatismes aussi.
-        state.setBangCalm(0);
+        // Le calme du Big Bang aussi, depuis la version 0.320 (avant, tout achat le rompait, celui des automatismes compris :
+        // il ne servait qu'en coupant toute l'automatisation).
+        if (!automating) {
+            state.setUpgradeCalm(0);
+            state.setBangCalm(0);
+        }
         return true;
+    }
+
+    /** Niveaux d'écart entre deux paliers ronds, pour une amélioration qui n'a pas de palier à elle. */
+    public static final int ROUND_STEP = 10;
+
+    /**
+     * Version 0.323 : les niveaux qui mènent au prochain palier de cette amélioration, un au moins, sans dépasser son
+     * maximum (0 une fois au maximum). La vitesse va à son palier (tous les 25 niveaux, offerts compris), les
+     * générateurs au groupe complet suivant (celui qui compte à la fusion), les autres au prochain multiple de
+     * {@value #ROUND_STEP} niveaux. C'est la quantité « palier » de l'interface.
+     */
+    public int levelsToNextStep(String upgradeId) {
+        Upgrade upgrade = upgrade(upgradeId);
+        int left = levelsLeft(upgrade);
+        if (left <= 0) return 0;
+        int steps;
+        if (upgrade.effect() instanceof Effect.MultiplySpeed speed && speed.hasMilestones()) {
+            steps = nextSpeedMilestone(upgradeId) - speedLevels(upgradeId);
+        } else if (upgrade.effect() instanceof Effect.AddGenerator) {
+            int group = Math.max(1, generatorsPerAtom());
+            steps = group - Math.floorMod(generatorCount(), group);
+        } else {
+            steps = ROUND_STEP - Math.floorMod(state.levelOf(upgrade.id()), ROUND_STEP);
+        }
+        return Math.max(1, Math.min(steps, left));
+    }
+
+    /**
+     * Version 0.323 : achète d'un coup tous les niveaux jusqu'au prochain palier ({@link #levelsToNextStep}), ou
+     * rien s'ils ne sont pas tous à portée : un palier à moitié atteint ne rapporte rien de plus.
+     *
+     * @return le nombre de niveaux achetés
+     */
+    public int buyToNextStep(String upgradeId) {
+        int steps = levelsToNextStep(upgradeId);
+        if (steps <= 0 || affordableLevels(upgradeId, steps) < steps) return 0;
+        return buy(upgradeId, steps);
     }
 
     /**

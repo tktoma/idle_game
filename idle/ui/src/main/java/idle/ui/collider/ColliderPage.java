@@ -132,11 +132,11 @@ public final class ColliderPage extends VBox {
         voidBox.setManaged(offered);
         if (offered) {
             double price = game.voidPrice(), energy = game.colliderEnergy();
-            voidOffer.setText("Le vide se propose. Le collisionneur peut y faire naître des paires de particules virtuelles, qui "
+            voidOffer.setText(idle.ui.common.Lang.tr("Le vide se propose. Le collisionneur peut y faire naître des paires de particules virtuelles, qui "
                     + "donnent l'énergie du vide, la ressource du deuxième acte de la partie secondaire. Il s'ouvre contre "
                     + "dix minutes de production du collisionneur, comptées à son arrivée, une fois par univers."
-                    + (energy < price ? " Encore " + Format.count(BigNum.of(price - energy)) + " énergie." : ""));
-            openVoid.setText("Ouvrir le vide : " + Format.count(BigNum.of(price)) + " énergie");
+                    + (energy < price ? " Encore " + Format.count(BigNum.of(price - energy)) + " énergie." : "")));
+            openVoid.setText(idle.ui.common.Lang.tr("Ouvrir le vide : " + Format.count(BigNum.of(price)) + " énergie"));
             openVoid.setDisable(!game.canOpenVoid());
         }
         boolean hadrons = game.isHadronsOffered();
@@ -144,21 +144,21 @@ public final class ColliderPage extends VBox {
         hadronsBox.setManaged(hadrons);
         if (hadrons) {
             double price = game.hadronsPrice(), energy = game.colliderEnergy();
-            hadronsOffer.setText("Les hadrons se proposent. Dans leur onglet, les gluons lient les quarks des collisions en "
+            hadronsOffer.setText(idle.ui.common.Lang.tr("Les hadrons se proposent. Dans leur onglet, les gluons lient les quarks des collisions en "
                     + "protons et en neutrons, puis, avec la bulle du cœur de l'arbre-monde, en particules exotiques. Chaque "
                     + "sorte renforce une grandeur ou baisse un prix, et les gluons qui les lient font garder plus à "
                     + "l'explosion et au Big Bang. L'onglet s'ouvre contre dix minutes de production du collisionneur, comptées à son "
                     + "arrivée, une fois par univers."
-                    + (energy < price ? " Encore " + Format.count(BigNum.of(price - energy)) + " énergie." : ""));
-            openHadrons.setText("Ouvrir les hadrons : " + Format.count(BigNum.of(price)) + " énergie");
+                    + (energy < price ? " Encore " + Format.count(BigNum.of(price - energy)) + " énergie." : "")));
+            openHadrons.setText(idle.ui.common.Lang.tr("Ouvrir les hadrons : " + Format.count(BigNum.of(price)) + " énergie"));
             openHadrons.setDisable(!game.canOpenHadrons());
         }
         boolean upgrades = game.isColliderUpgradesUnlocked();
         upgradesTab.setVisible(upgrades);
         upgradesTab.setManaged(upgrades);
-        energyTab.setText("Énergie" + Readiness.dot(Readiness.Kind.COLLIDER, game.hasTop()));
-        chainTab.setText("Chaîne" + Readiness.dot(Readiness.Kind.COLLIDER, upgradeReady(game, true)));
-        upgradesTab.setText("Améliorations" + Readiness.dot(Readiness.Kind.COLLIDER, upgradeReady(game, false)));
+        energyTab.setText(idle.ui.common.Lang.tr("Énergie" + Readiness.dot(Readiness.Kind.COLLIDER, game.hasTop())));
+        chainTab.setText(idle.ui.common.Lang.tr("Chaîne" + Readiness.dot(Readiness.Kind.COLLIDER, upgradeReady(game, true))));
+        upgradesTab.setText(idle.ui.common.Lang.tr("Améliorations" + Readiness.dot(Readiness.Kind.COLLIDER, upgradeReady(game, false))));
         pane.refresh();
     }
 

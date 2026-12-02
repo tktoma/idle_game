@@ -62,12 +62,12 @@ jobs:
       run:
         working-directory: idle
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - name: Jouer jusqu'a l'univers ou diagnostic, depuis une partie neuve
         run: >-
           sh ./gradlew :bots:bot --no-daemon
@@ -75,7 +75,7 @@ jobs:
           --args="${{ matrix.first }} ${{ matrix.last }} ${{ inputs.horizon_hours || '168' }} 60 sorties/audit-depuis-zero ${{ inputs.strict || 'false' }} ${{ inputs.univers || '1' }}"
       - name: Conserver le bilan, les sauvegardes et les diagnostics meme si des bots echouent
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: audit-depuis-zero-${{ matrix.first }}-${{ matrix.last }}
           path: idle/bots/sorties/audit-depuis-zero

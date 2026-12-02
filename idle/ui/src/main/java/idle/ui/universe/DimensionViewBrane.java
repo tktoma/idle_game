@@ -392,7 +392,7 @@ public abstract class DimensionViewBrane extends DimensionViewLoop {
             if (struck && passes > 0) {
                 g.setFont(Font.font(null, FontWeight.BOLD, 11));
                 g.setFill(BRANE_STRUCK);
-                g.fillText(passes + (passes > 1 ? " passages" : " passage"), at[0], at[1] + r + 14);
+                g.fillText(idle.ui.common.Lang.tr(passes + (passes > 1 ? " passages" : " passage")), at[0], at[1] + r + 14);
             }
         }
         // La force de la tirée, près de la souris.
@@ -401,7 +401,7 @@ public abstract class DimensionViewBrane extends DimensionViewLoop {
             g.setGlobalAlpha(1);
             g.setFill(Color.WHITE);
             g.setFont(Font.font(13));
-            g.fillText("Force " + Math.round(branePull() * 100) + " %", to[0], to[1] - 16);
+            g.fillText(idle.ui.common.Lang.tr("Force " + Math.round(branePull() * 100) + " %"), to[0], to[1] - 16);
         }
         // Les gains des passages montent du point, sur un fond sombre ; plus gros et colorés après des rebonds.
         for (BraneMark mark : braneMarks) {
@@ -415,7 +415,7 @@ public abstract class DimensionViewBrane extends DimensionViewLoop {
             g.setGlobalAlpha(Math.max(0, 1 - t));
             g.setFill(tint);
             g.setFont(mark.bounces > 0 ? Font.font(null, FontWeight.BOLD, size) : Font.font(size));
-            g.fillText(mark.text, mark.x, y);
+            g.fillText(idle.ui.common.Lang.tr(mark.text), mark.x, y);
         }
         g.setGlobalAlpha(1);
     }
@@ -615,7 +615,7 @@ public abstract class DimensionViewBrane extends DimensionViewLoop {
                 g.fillRoundRect(at[0] - width / 2, at[1] - 34, width, 22, 8, 8);
                 g.setGlobalAlpha(1);
                 g.setFill(tint);
-                g.fillText(text, at[0], at[1] - 18);
+                g.fillText(idle.ui.common.Lang.tr(text), at[0], at[1] - 18);
             }
         }
         // La cadence, au-dessus de la surface.
@@ -623,7 +623,7 @@ public abstract class DimensionViewBrane extends DimensionViewLoop {
         g.setGlobalAlpha(1);
         g.setFill(skinned ? SKY_INK : rate > 0 ? Color.WHITE : Color.web("#8a93b0"));
         g.setFont(Font.font(14));
-        g.fillText(cadenceText(rate), cx, cy - half - 12);
+        g.fillText(idle.ui.common.Lang.tr(cadenceText(rate)), cx, cy - half - 12);
         // Les clics : une onde qui s'élargit, et le gain qui monte ; sous le skin, une bulle qui monte et éclate.
         for (ClickerMark mark : clickerMarks) {
             double t = mark.age / CLICKER_MARK_SECONDS, r = 6 + 34 * t;
@@ -641,7 +641,7 @@ public abstract class DimensionViewBrane extends DimensionViewLoop {
             g.setGlobalAlpha(Math.max(0, 1 - t));
             g.setFill(tint);
             g.setFont(Font.font(mark.stack > 0 ? 15 : 13));
-            g.fillText(mark.text, mark.x, mark.y - 14 - 30 * t);
+            g.fillText(idle.ui.common.Lang.tr(mark.text), mark.x, mark.y - 14 - 30 * t);
         }
         g.setGlobalAlpha(1);
     }

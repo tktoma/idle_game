@@ -50,7 +50,7 @@ final class DimensionTestBar extends FlowPane {
     void refresh() {
         int number = dimension.getAsInt();
         if (number != shown) build(number);
-        if (live != null) live.setText(bots.dimensionLive(number) ? "Bot en direct : en marche" : "Bot en direct : coupé");
+        if (live != null) live.setText(idle.ui.common.Lang.tr(bots.dimensionLive(number) ? "Bot en direct : en marche" : "Bot en direct : coupé"));
     }
 
     private void build(int number) {
@@ -58,7 +58,7 @@ final class DimensionTestBar extends FlowPane {
         getChildren().clear();
         live = null;
         if (number < 1 || number > Game.MAX_DIMENSIONS) return;
-        title.setText("TEST · " + TestActions.DIMENSIONS[number - 1] + " :");
+        title.setText(idle.ui.common.Lang.tr("TEST · " + TestActions.DIMENSIONS[number - 1] + " :"));
         getChildren().add(title);
         double threshold = TestActions.dimensionThreshold(number);
         tool("+10 % du seuil", () -> actions.addDimensionShards(number, threshold / 10));

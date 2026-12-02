@@ -1,5 +1,6 @@
 package idle.ui.pages;
 
+import idle.ui.common.Lang;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -194,7 +195,7 @@ public final class SettingsPage extends SettingsPageBlocks {
         });
         texts.forEach((label, text) -> {
             String now = text.get();
-            if (!now.equals(label.getText())) label.setText(now);
+            if (!Lang.tr(now).equals(label.getText())) label.setText(Lang.tr(now));
         });
     }
 
@@ -363,7 +364,7 @@ public final class SettingsPage extends SettingsPageBlocks {
         sectionTabs.forEach((section, tab) -> tab.setStyle(SubTabs.style(SubTabs.NARROW_STYLE, section == selected, SETTINGS_COLOR)));
         notationButtons.forEach((notation, button) -> {
             boolean open = settings.isOpen(notation);
-            button.setText(open ? notation.label() : "🔒 " + notation.label());
+            button.setText(Lang.tr(open ? notation.label() : "🔒 " + notation.label()));
             button.setStyle(notation == settings.notation() ? ON_STYLE : open ? OFF_STYLE : LOCKED_STYLE);
             tip(button, open && notation.unlock() != null ? "Débloquée en : " + notation.unlock().condition() : open ? "" : notation.unlock().hint());
         });
@@ -373,29 +374,29 @@ public final class SettingsPage extends SettingsPageBlocks {
             for (int i = 0; i < SAMPLES.length; i++) {
                 example.append(i == 0 ? "" : "   ·   ").append(Format.big(SAMPLES[i]));
             }
-            notationExample.setText(example.toString());
+            notationExample.setText(Lang.tr(example.toString()));
         }
 
         themeButtons.forEach((theme, button) -> {
             boolean open = settings.isOpen(theme);
-            button.setText(open ? theme.label() : "🔒 " + theme.label());
+            button.setText(Lang.tr(open ? theme.label() : "🔒 " + theme.label()));
             button.setStyle(theme == settings.theme() ? ON_STYLE : open ? OFF_STYLE : LOCKED_STYLE);
             tip(button, open && theme.unlock() != null ? "Débloqué en : " + theme.unlock().condition() : open ? "" : theme.unlock().hint());
         });
         int themesOpen = 0, notationsOpen = 0;
         for (Settings.Theme theme : Settings.Theme.values()) if (theme.unlock() != null && settings.isOpen(theme)) themesOpen++;
         for (Settings.Notation notation : Settings.Notation.values()) if (notation.unlock() != null && settings.isOpen(notation)) notationsOpen++;
-        themeNote.setText(!themeHint.isEmpty() ? themeHint : "Thèmes à débloquer : " + themesOpen + " / " + LOCKED_THEMES);
-        notationNote.setText(!notationHint.isEmpty() ? notationHint : "Notations à débloquer : " + notationsOpen + " / " + LOCKED_NOTATIONS);
+        themeNote.setText(Lang.tr(!themeHint.isEmpty() ? themeHint : "Thèmes à débloquer : " + themesOpen + " / " + LOCKED_THEMES));
+        notationNote.setText(Lang.tr(!notationHint.isEmpty() ? notationHint : "Notations à débloquer : " + notationsOpen + " / " + LOCKED_NOTATIONS));
         soundKindButtons.forEach((kind, button) -> {
             boolean on = settings.soundKind(kind);
-            button.setText((on ? "✓ " : "✗ ") + kind.label());
+            button.setText(Lang.tr((on ? "✓ " : "✗ ") + kind.label()));
             button.setStyle(on && settings.sound() ? ON_STYLE : OFF_STYLE);
             button.setDisable(!settings.sound());
         });
         effectButtons.forEach((effect, button) -> {
             boolean on = settings.effectChosen(effect);
-            button.setText((on ? "✓ " : "✗ ") + effect.label());
+            button.setText(Lang.tr((on ? "✓ " : "✗ ") + effect.label()));
             button.setStyle(on && settings.effects() ? ON_STYLE : OFF_STYLE);
             button.setDisable(!settings.effects());
             tip(button, effect.description());
@@ -403,6 +404,7 @@ public final class SettingsPage extends SettingsPageBlocks {
         saveDelayButtons.forEach((delay, button) -> button.setStyle(delay == settings.saveDelay() ? ON_STYLE : OFF_STYLE));
         toggle(offlineButton, settings.offline(), "Temps hors ligne : rejoué au retour", "Temps hors ligne : ignoré");
         scaleButtons.forEach((scale, button) -> button.setStyle(scale == settings.scale() ? ON_STYLE : OFF_STYLE));
+        languageButtons.forEach((language, button) -> button.setStyle(language == settings.language() ? ON_STYLE : OFF_STYLE));
         Settings.WindowSize current = sizeNow.get();
         sizeButtons.forEach((size, button) -> {
             boolean fits = sizeFits.test(size);
@@ -421,23 +423,23 @@ public final class SettingsPage extends SettingsPageBlocks {
                 settings.showGoal()));
         dotButtons.forEach((kind, button) -> category(button, kind.label(), kind.detail(), settings.dot(kind), true));
         toggle(skyEventsButton, settings.skyEvents(), "Événements du ciel : montrés", "Événements du ciel : masqués");
-        recordsLabel.setText(saves.records());
+        recordsLabel.setText(Lang.tr(saves.records()));
         toggle(effectsButton, settings.effects(), "Effets visuels : affichés", "Effets visuels : coupés");
         tabsTopButton.setStyle(settings.tabsLeft() ? OFF_STYLE : ON_STYLE);
         tabsLeftButton.setStyle(settings.tabsLeft() ? ON_STYLE : OFF_STYLE);
         tabOrderButton.setStyle(OFF_STYLE);
         tabOrderButton.setDisable(settings.tabOrder().isEmpty());
         toggle(soundButton, settings.sound(), "Sons : activés", "Sons : coupés");
-        volumeLabel.setText("Volume : " + settings.volume() + " %");
+        volumeLabel.setText(Lang.tr("Volume : " + settings.volume() + " %"));
         quieterButton.setDisable(!settings.sound() || settings.volume() <= 0);
         louderButton.setDisable(!settings.sound() || settings.volume() >= 100);
         toggle(musicButton, settings.music(), "Musique : activée", "Musique : coupée");
         toggle(automationSoundsButton, settings.automationSounds(), "Sons des automatismes : activés", "Sons des automatismes : coupés");
-        musicVolumeLabel.setText("Musique : " + settings.musicVolume() + " %");
+        musicVolumeLabel.setText(Lang.tr("Musique : " + settings.musicVolume() + " %"));
         musicQuieterButton.setDisable(!settings.music() || settings.musicVolume() <= 0);
         musicLouderButton.setDisable(!settings.music() || settings.musicVolume() >= 100);
         for (Map.Entry<Settings.FrameRate, Button> entry : frameRateButtons.entrySet()) {
-            entry.getValue().setText(entry.getKey().label() + " images/s");
+            entry.getValue().setText(Lang.tr(entry.getKey().label() + " images/s"));
             entry.getValue().setStyle(entry.getKey() == settings.frameRate() ? ON_STYLE : OFF_STYLE);
         }
         toggle(energyButton, settings.saveEnergy(), "Économie d'énergie : oui", "Économie d'énergie : non");
@@ -468,7 +470,7 @@ public final class SettingsPage extends SettingsPageBlocks {
         String key = Detail.keyName(settings.detailKey());
         boolean detailWaiting = capturing && capturingAction == null && capturingRing < 0;
         toggle(detailKeyButton, detailWaiting, "Appuyez sur une touche… (Échap annule)", "Touche : " + key + " (changer)");
-        detailModeButton.setText(settings.detailToggle() ? "Un appui bascule" : "À tenir enfoncée");
+        detailModeButton.setText(Lang.tr(settings.detailToggle() ? "Un appui bascule" : "À tenir enfoncée"));
         detailModeButton.setStyle(OFF_STYLE);
         show(detailKeyNote, capturingAction == null && capturingRing < 0 ? captureProblem : "");
         // Version 0.318 : rien de ce que le joueur n'a jamais vu.
@@ -479,19 +481,19 @@ public final class SettingsPage extends SettingsPageBlocks {
             explanation.setManaged(Detail.shown());
         }
         toggle(pauseButton, settings.paused(), "En pause : cliquer pour reprendre", "Mettre en pause");
-        resetButton.setText(resetArmed > 0 ? "Cliquer encore pour tout effacer (" + (int) Math.ceil(resetArmed) + " s)"
-                : "Recommencer de zéro");
+        resetButton.setText(Lang.tr(resetArmed > 0 ? "Cliquer encore pour tout effacer (" + (int) Math.ceil(resetArmed) + " s)"
+                : "Recommencer de zéro"));
         resetButton.setStyle(resetArmed > 0 ? DANGER_ARMED_STYLE : DANGER_STYLE);
-        saveStatus.setText(saves.status());
-        importButton.setText(importArmed > 0
+        saveStatus.setText(Lang.tr(saves.status()));
+        importButton.setText(Lang.tr(importArmed > 0
                 ? "Cliquer encore : la partie en cours sera remplacée (" + (int) Math.ceil(importArmed) + " s)"
-                : "Importer (coller)");
+                : "Importer (coller)"));
         importButton.setStyle(importArmed > 0 ? DANGER_ARMED_STYLE : DANGER_STYLE);
         show(saveNote, saveMessage);
         show(bugNote, bugMessage);
         for (int slot = 0; slot < checkpointLabels.size(); slot++) {
             boolean used = saves.checkpointUsed(slot);
-            checkpointLabels.get(slot).setText((slot == 0 ? "Mise de côté · " : slot + ". ") + saves.checkpointLine(slot));
+            checkpointLabels.get(slot).setText(Lang.tr((slot == 0 ? "Mise de côté · " : slot + ". ") + saves.checkpointLine(slot)));
             armedLook(checkpointSave.get(slot), "save:" + slot, "Enregistrer ici", used ? "Remplacer ce point ?" : "Enregistrer ?", true);
             armedLook(checkpointLoad.get(slot), "load:" + slot, "Reprendre", "Remplacer la partie en cours ?", used);
             armedLook(checkpointDelete.get(slot), "delete:" + slot, "Effacer", "Effacer ce point ?", used);
@@ -505,7 +507,7 @@ public final class SettingsPage extends SettingsPageBlocks {
     /** Un bouton de point de reprise : son texte, armé ou non, et s'il sert à quelque chose. */
     void armedLook(Button button, String key, String idle, String armed, boolean usable) {
         boolean on = key.equals(checkpointArmed) && checkpointArmedFor > 0;
-        button.setText(on ? armed + " (" + (int) Math.ceil(checkpointArmedFor) + " s)" : idle);
+        button.setText(Lang.tr(on ? armed + " (" + (int) Math.ceil(checkpointArmedFor) + " s)" : idle));
         button.setStyle(on ? DANGER_ARMED_STYLE : OFF_STYLE);
         button.setDisable(!usable);
     }

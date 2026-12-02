@@ -198,9 +198,9 @@ public abstract class AutomationPageBase extends VBox {
         ordinary.setAlignment(Pos.TOP_CENTER);
         ordinary.setPadding(new Insets(24));
 
-        ordinaryHint.setText("Chaque automatisme s'achète une fois, en atomes, puis s'active ou se coupe d'un clic. "
+        ordinaryHint.setText(idle.ui.common.Lang.tr("Chaque automatisme s'achète une fois, en atomes, puis s'active ou se coupe d'un clic. "
                 + "Il agit à intervalles réguliers : accélérez sa cadence en atomes jusqu'à son maximum ; "
-                + "au-delà, seuls les éléments du tableau périodique réduisent encore le délai.");
+                + "au-delà, seuls les éléments du tableau périodique réduisent encore le délai."));
         wrapped(ordinaryHint, HINT_STYLE);
         pauseButton.setFocusTraversable(false);
         pauseButton.setOnAction(event -> {
@@ -302,10 +302,10 @@ public abstract class AutomationPageBase extends VBox {
         // Les automatismes de matière noire : une carte chacun, qui sert d'interrupteur.
         darkTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-padding: 16 0 0 0; -fx-text-fill: "
                 + GameApp.DARK_MATTER_COLOR + ";");
-        darkHint.setText("Ils font ce que les automatismes ordinaires laissent au joueur, et ne coûtent rien. "
+        darkHint.setText(idle.ui.common.Lang.tr("Ils font ce que les automatismes ordinaires laissent au joueur, et ne coûtent rien. "
                 + "Aucun ne fait le travail d'un automatisme ordinaire : le premier les offre, les "
                 + "autres achètent ou font exploser. Attention : l'explosion automatique n'attend pas que vous ayez "
-                + "dépensé vos particules et vos atomes dans l'arbre.");
+                + "dépensé vos particules et vos atomes dans l'arbre."));
         wrapped(darkHint, HINT_STYLE);
         ordinary.getChildren().add(darkTitle);
         ordinary.getChildren().add(darkHint);
@@ -383,6 +383,7 @@ public abstract class AutomationPageBase extends VBox {
         capsRow.setMaxWidth(780);
         for (Molecule.State matter : Molecule.State.values()) {
             ComboBox<String> choice = new ComboBox<>();
+            choice.setConverter(idle.ui.common.LangScene.converter());
             choice.getItems().setAll(CAP_CHOICES);
             choice.setVisibleRowCount(CAP_CHOICES.size());
             choice.setFocusTraversable(false);

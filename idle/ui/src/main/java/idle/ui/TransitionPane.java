@@ -76,15 +76,15 @@ final class TransitionPane extends Overlay {
     void open(boolean launching, Runnable action) {
         UniverseTransition transition = game.universeTransition(launching);
         onGo = action == null ? () -> { } : action;
-        title.setText(launching ? "Lancer l'univers suivant" : "Former l'univers");
-        intro.setText(launching
+        title.setText(idle.ui.common.Lang.tr(launching ? "Lancer l'univers suivant" : "Former l'univers"));
+        intro.setText(idle.ui.common.Lang.tr(launching
                 ? "Une partie neuve commence, celle de l'univers suivant. Voici ce qui repart de zéro et ce qui reste."
-                : "Former l'univers termine la partie : tout ce qui y a mené repart de zéro. Voici ce qui reste.");
+                : "Former l'univers termine la partie : tout ce qui y a mené repart de zéro. Voici ce qui reste."));
         fill(lostColumn, transition.lost());
         fill(keptColumn, transition.kept());
-        gainedLabel.setText((transition.gained().isEmpty() ? "" : "Et vous gagnez : " + String.join(" ", transition.gained()))
-                + "\nEntrée : confirmer · Échap : plus tard.");
-        go.setText(launching ? "Lancer l'univers" : "Former l'univers");
+        gainedLabel.setText(idle.ui.common.Lang.tr((transition.gained().isEmpty() ? "" : "Et vous gagnez : " + String.join(" ", transition.gained()))
+                + "\nEntrée : confirmer · Échap : plus tard."));
+        go.setText(idle.ui.common.Lang.tr(launching ? "Lancer l'univers" : "Former l'univers"));
         reveal();
     }
 

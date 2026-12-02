@@ -465,15 +465,15 @@ public final class DarkMatterTreePane extends Pane {
         dressFrame();
         BigNum earned = game.darkMatterEarned();
         String rootText = "Matière noire : " + Format.count(earned) + (earned.gt(BigNum.ONE) ? " gagnées" : " gagnée");
-        if (!rootText.equals(root.getTooltip().getText())) root.getTooltip().setText(rootText);
+        if (!idle.ui.common.Lang.tr(rootText).equals(root.getTooltip().getText())) root.getTooltip().setText(idle.ui.common.Lang.tr(rootText));
         for (DarkUpgrade.Branch branch : branches) {
             BigNum owned = game.darkBalance(branch);
-            headers.get(branch).setText(switch (branch) {
+            headers.get(branch).setText(idle.ui.common.Lang.tr(switch (branch) {
                 case PARTICLES -> "Particules\n" + Format.count(owned) + " à dépenser";
                 case ATOMS -> "Atomes\n" + Format.count(owned) + " à dépenser";
                 case SIZE -> "Taille\n" + Format.length(owned) + " à dépenser";
                 case DARK_MATTER -> "Matière noire\n" + Format.count(owned) + " à dépenser";
-            });
+            }));
         }
         for (Cell cell : cells) {
             DarkUpgrade upgrade = cell.upgrade;
@@ -524,10 +524,10 @@ public final class DarkMatterTreePane extends Pane {
         }
         for (LinkCell link : links) refreshLink(link);
         showLit();
-        linksTitle.setText("Liaisons et accords : ils s'ouvrent avec les voies des bifurcations. Une liaison demande l'une "
-                + "de ses deux voies, un accord ses trois voies du même style.");
+        linksTitle.setText(idle.ui.common.Lang.tr("Liaisons et accords : ils s'ouvrent avec les voies des bifurcations. Une liaison demande l'une "
+                + "de ses deux voies, un accord ses trois voies du même style."));
         for (Map.Entry<Integer, Label> title : levelTitles.entrySet()) {
-            title.getValue().setText(title.getKey() == 1 ? "Premier rang de bifurcations" : "Second rang de bifurcations");
+            title.getValue().setText(idle.ui.common.Lang.tr(title.getKey() == 1 ? "Premier rang de bifurcations" : "Second rang de bifurcations"));
         }
         refreshBang();
     }
@@ -679,8 +679,8 @@ public final class DarkMatterTreePane extends Pane {
                     // Le calme du Big Bang : ce qu'il a déjà effacé du seuil, et ce qu'il reste à attendre.
                     + (game.bigBangCalmRelief() > 0 ? ", calme " + Math.round(100 * game.bigBangCalmRelief()) + " % : "
                             + (game.bigBangCalmRelief() >= 1 ? "plus rien à attendre"
-                            // Le compteur du calme lui-même, que les achats des automatismes rompent aussi.
-                            : "encore " + Format.wait(Game.BIG_BANG_CALM_SECONDS - game.state().bangCalm()) + " sans aucun achat d'amélioration") : "");
+                            // Le compteur du calme lui-même, que seuls les achats du joueur rompent (0.320).
+                            : "encore " + Format.wait(game.bigBangCalmSeconds() - game.state().bangCalm()) + " sans acheter d'amélioration") : "");
             case ATOMS -> Format.count(game.bigBangAtoms()) + " atomes (" + Format.count(game.state().atoms()) + ")";
             case DARK_MATTER -> Format.count(game.bigBangDarkMatter()) + " matières noires en réserve ("
                     + Format.darkMatter(game.state().darkMatter()) + ")";

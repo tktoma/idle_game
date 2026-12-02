@@ -685,7 +685,9 @@ public abstract class GameUniverse extends GameSecondUniverse {
         Trial trial = activeTrial();
         if (trial != null) lost.add("L'épreuve en cours, « " + trial.label() + " » : elle s'arrête sans être réussie.");
         List<String> kept = new ArrayList<>();
-        kept.add("Les succès (" + achievementCount() + "), les records des étapes, le temps de jeu et les statistiques.");
+        // Version 0.335 : chaque univers a ses records ; ceux de celui-ci restent les siens.
+        kept.add("Les succès (" + achievementCount() + "), les records des étapes de cet univers (le suivant aura les siens), "
+                + "le temps de jeu et les statistiques.");
         // La partie secondaire n'existe qu'une fois un univers formé : à la toute première formation, elle est à venir.
         boolean secondary = state.universeFormed();
         if (secondary) {

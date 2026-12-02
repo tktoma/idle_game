@@ -32,6 +32,10 @@ import javafx.scene.layout.VBox;
  * avec la partie. Les nombres cités viennent des règles ({@link Game}) quand elles les exposent ; les autres (en
  * lettres : « dix minutes », « trois secondes », « cinquième Big Bang »…) sont recopiés et à relire si la règle change.
  *
+ * <p>Version 0.324 : un champ cherche dans l'aide (sans tenir compte des majuscules ni des accents) et ne garde que
+ * les paragraphes qui répondent, réduits à leurs phrases trouvées ; un petit glossaire ({@link Glossary}) suit, lui
+ * aussi limité à ce que la partie a montré.
+ *
  * <p>Elle s'ouvre et se ferme par son raccourci ({@link Shortcuts.Action#HELP}), par le bouton « Aide » sous les
  * onglets, et se ferme aussi par Échap ou son bouton.
  */
@@ -53,6 +57,12 @@ final class HelpPane extends Overlay {
     private final Settings settings;
     private final VBox content = new VBox(6);
     private final Button close = new Button("Fermer");
+    /** Version 0.324 : la recherche, et ce qu'elle a trouvé. */
+    private final TextField search = new TextField();
+    private final Label found = new Label();
+    /** Les paragraphes écrits à l'ouverture, filtrés à chaque lettre tapée. */
+    private List<Section> written = List.of();
+    private List<Glossary.Entry> terms = List.of();
     private boolean open = false;
 
     HelpPane(Game game, Settings settings) {
@@ -65,9 +75,22 @@ final class HelpPane extends Overlay {
         close.setFocusTraversable(false);
         close.setOnAction(event -> close());
         content.setAlignment(Pos.TOP_LEFT);
+        search.setPromptText("Rechercher dans l'aide et le glossaire");
+        search.setStyle("-fx-font-size: 13px;");
+        search.setMaxWidth(420);
+        search.textProperty().addListener((property, before, now) -> render());
+        // Le clavier est dans le champ : Échap l'efface d'abord, puis ferme l'aide.
+        search.setOnKeyPressed(event -> {
+            if (event.getCode() != KeyCode.ESCAPE) return;
+            if (search.getText().isEmpty()) close();
+            else search.clear();
+            event.consume();
+        });
+        found.setStyle(Labels.NOTE_STYLE);
+        found.setManaged(false);
         ScrollPane scroll = new ScrollPane(content);
         Labels.transparent(scroll);
-        VBox card = new VBox(10, title, scroll, close);
+        VBox card = new VBox(10, title, search, found, scroll, close);
         card.setAlignment(Pos.TOP_CENTER);
         card.setStyle(cardStyle("#3a4a5e", false, "20 26"));
         card.setMaxWidth(640);
@@ -86,21 +109,65 @@ final class HelpPane extends Overlay {
     /** Ouvre l'aide, écrite pour la partie telle qu'elle est en ce moment. */
     void open() {
         open = true;
+        written = sections(game, settings);
+        terms = Glossary.shown(game);
+        render();
+    }
+
+    /**
+     * Version 0.324 : écrit les paragraphes qui répondent à la recherche (tous sans recherche), réduits à leurs
+     * phrases trouvées, puis les mots du glossaire qui répondent.
+     */
+    private void render() {
+        if (!open) return;
         content.getChildren().clear();
-        for (Section section : sections(game, settings)) {
-            Label title = new Label(section.title());
-            title.setStyle(TITLE_STYLE);
-            Label text = new Label(section.text());
-            text.setStyle(TEXT_STYLE);
-            text.setWrapText(true);
-            content.getChildren().add(title);
-            content.getChildren().add(text);
+        List<String> words = HelpSearch.words(search.getText());
+        int paragraphs = 0;
+        for (Section section : written) {
+            if (!HelpSearch.matches(section.title() + " " + section.text(), words)) continue;
+            paragraphs++;
+            add(section.title(), HelpSearch.excerpt(section.text(), words));
         }
+        List<String> lines = new ArrayList<>();
+        for (Glossary.Entry entry : terms) {
+            String line = entry.term() + " : " + entry.definition();
+            if (HelpSearch.matches(line, words)) lines.add(line);
+        }
+        if (!lines.isEmpty()) add("Glossaire", String.join("\n", lines));
+        String summary = words.isEmpty() ? "" : paragraphs + lines.size() == 0 ? "Rien ne répond à « " + search.getText().strip() + " »."
+                : paragraphs + (paragraphs > 1 ? " paragraphes" : " paragraphe") + ", " + lines.size()
+                        + (lines.size() > 1 ? " mots du glossaire" : " mot du glossaire");
+        found.setText(idle.ui.common.Lang.tr(summary));
+        found.setManaged(!summary.isEmpty());
+        found.setVisible(!summary.isEmpty());
         reveal();
+    }
+
+    /** Un titre et son texte, l'un sous l'autre. */
+    private void add(String heading, String body) {
+        Label title = new Label(heading);
+        title.setStyle(TITLE_STYLE);
+        Label text = new Label(body);
+        text.setStyle(TEXT_STYLE);
+        text.setWrapText(true);
+        content.getChildren().add(title);
+        content.getChildren().add(text);
+    }
+
+    /** La recherche, pour les vérifications. */
+    TextField search() { return search; }
+
+    /** Le texte de l'aide tel qu'affiché, titres compris, pour les vérifications. */
+    String shownText() {
+        StringBuilder text = new StringBuilder();
+        for (javafx.scene.Node node : content.getChildren()) if (node instanceof Label label) text.append(label.getText()).append('\n');
+        return text.toString();
     }
 
     void close() {
         open = false;
+        // La recherche repart vide à la prochaine ouverture.
+        search.clear();
         setVisible(false);
     }
 
@@ -116,6 +183,10 @@ final class HelpPane extends Overlay {
                 + "base à 10 par seconde, puis 100, 10⁴, 10⁸… (la vitesse élevée au carré) jusqu'à 10⁴⁰⁹⁶, la vitesse de la fin "
                 + "du premier univers. Le noyau passe du presque blanc au noir et garde un rond par palier franchi ; le trait "
                 + "s'épaissit, l'allure repart de zéro, et le son de chaque particule récupérée descend d'une note."
+                // Version 0.323 : la quantité « palier ».
+                + " La rangée Quantité achète un niveau, dix, tout ce qui est à portée, ou « palier » : d'un coup, tous "
+                + "les niveaux jusqu'au prochain palier de vitesse (tous les 25), au groupe complet de générateurs suivant, "
+                + "ou à la dizaine pour les autres améliorations, rien tant que tout n'est pas payable."
                 // Le fond des particules et la fusion des générateurs : des skins, par les particules créées et les fusions.
                 + (game.isSkinsUnlocked() ? " Le fond de poussières derrière les générateurs a ses skins, choisis dans l'onglet Skins, un "
                         + "par palier de particules créées (neige à un million, puis pluie, pollen, lucioles, bulles, poussière d'or, cendres, "
@@ -610,6 +681,25 @@ final class HelpPane extends Overlay {
                 + (game.isSkinsUnlocked() ? " Les sondes ont leurs skins, dans l'onglet Skins, par voyages revenus : Avion de papier à 10, "
                         + "Montgolfière à 25, Bouteille à la mer à 50, Pigeon à 100 ; chacun a sa trajectoire (pointillés de carte au trésor, "
                         + "traînée de condensation, fil d'Ariane, plumes) et le dos de la carte du butin le suit." : "")));
+        // Version 0.326 : la course, une fois le jeu fini.
+        if (game.isGameFinished()) sections.add(new Section("Course", "Le jeu fini, l'onglet Course lance une partie neuve, "
+                + "chrono en main, à côté de votre partie : celle-ci est écrite et mise de côté, intacte. Chaque étape datée "
+                + "(première fusion, première explosion, premier Big Bang… jusqu'à l'univers formé) se compare en direct à son "
+                + "record d'avant la course dans le même univers (chaque univers a ses records) : écart négatif en avance, "
+                + "positif en retard. Pendant la course, l'import et les "
+                + "points de reprise attendent, et « Recommencer de zéro » ne fait repartir que la course. En la quittant, "
+                + "vous choisissez de compter ou non le temps passé hors de la partie principale comme une absence, en entier "
+                + "ou en partie ; les records battus restent. Une course quittée entre dans l'historique de l'onglet, avec sa "
+                + "partie à chaque acte passé et à la fin : un clic montre ses temps, et ses boutons la continuent (chrono "
+                + "compris, contre ses temps à battre d'alors), la reprennent à un acte d'un univers qu'elle a passé ou la "
+                + "suppriment. Chaque univers a trois actes : l'acte 1 à son début, l'acte 2 à sa première explosion, l'acte 3 à "
+                + "son premier Big Bang. Au départ d'une course, vous choisissez de commencer de zéro ou depuis votre meilleur "
+                + "temps à un acte d'un univers : la plus rapide arrivée à chacun garde la partie de cet instant, chrono compris. "
+                + "L'historique garde " + Race.MAX_RUNS + " courses : plein, une course nouvelle prévient et demande laquelle "
+                + "elle remplacera, effacée quand vous quitterez la nouvelle ; « Annuler » renonce au départ. Pendant la course, "
+                + "l'univers où elle en est s'affiche sous le chrono. « Voir les temps par univers » montre les records de "
+                + "chaque étape dans l'univers choisi au menu ; les départs depuis un acte et les reprises d'une course se "
+                + "choisissent aussi univers par univers, au menu."));
         sections.add(new Section("Sauvegarde et absence", "La partie s'écrit toute seule toutes les "
                 + settings.saveDelay().label() + " (le rythme se choisit dans les réglages) et à la fermeture. Au retour, "
                 + (settings.offline() ? "" : "si le temps hors ligne est rejoué (il est coupé en ce moment), ")

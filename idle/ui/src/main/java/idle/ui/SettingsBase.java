@@ -66,7 +66,12 @@ public abstract class SettingsBase {
         ONE("×1", 1),
         TEN("×10", 10),
         /** Tout ce que le joueur peut payer. */
-        MAX("max", Integer.MAX_VALUE);
+        MAX("max", Integer.MAX_VALUE),
+        /**
+         * Version 0.323 : tous les niveaux jusqu'au prochain palier de l'amélioration, d'un coup ou pas du tout
+         * ({@link idle.core.Game#levelsToNextStep}).
+         */
+        NEXT("palier", 0);
 
         final String label;
         final int count;
@@ -78,8 +83,40 @@ public abstract class SettingsBase {
 
         public String label() { return label; }
 
+        /** Ce que fait cette quantité, pour la bulle de son bouton (version 0.323). */
+        public String tip() {
+            return switch (this) {
+                case ONE -> "Un niveau par clic.";
+                case TEN -> "Dix niveaux par clic, ou ce qui est à portée.";
+                case MAX -> "Tout ce qui est à portée.";
+                case NEXT -> "Jusqu'au prochain palier, d'un coup ou pas du tout : la vitesse tous les 25 niveaux, les "
+                        + "générateurs au groupe suivant, les autres améliorations à la dizaine.";
+            };
+        }
+
         /** Nombre de niveaux demandés à chaque clic ; l'achat s'arrête à ce que le joueur peut payer. */
         public int count() { return count; }
+
+        /**
+         * Les niveaux qu'un clic sur cette amélioration achèterait, un au moins, pour le prix de sa carte : ceux à
+         * portée pour ×1, ×10 et max ; tout le chemin jusqu'au palier pour « palier », même s'il n'est pas encore payable.
+         */
+        public int levels(idle.core.Game game, String upgradeId) {
+            if (this == NEXT) return Math.max(1, game.levelsToNextStep(upgradeId));
+            return Math.max(1, game.affordableLevels(upgradeId, count));
+        }
+
+        /** Si un clic achèterait quelque chose : un niveau à portée, ou tout le chemin jusqu'au palier pour « palier ». */
+        public boolean affordable(idle.core.Game game, String upgradeId) {
+            if (this != NEXT) return game.canBuy(upgradeId);
+            int steps = game.levelsToNextStep(upgradeId);
+            return steps > 0 && game.affordableLevels(upgradeId, steps) >= steps;
+        }
+
+        /** Achète selon cette quantité ; renvoie le nombre de niveaux achetés. */
+        public int buy(idle.core.Game game, String upgradeId) {
+            return this == NEXT ? game.buyToNextStep(upgradeId) : game.buy(upgradeId, count);
+        }
     }
 
     /**
@@ -325,6 +362,8 @@ public abstract class SettingsBase {
     static final String THEME = "theme";
 
     static final String SCALE = "scale";
+    /** La langue du jeu (version 0.328). */
+    static final String LANGUAGE = "language";
 
     static final String NOTIFICATIONS = "notifications";
 
@@ -438,6 +477,7 @@ public abstract class SettingsBase {
     Theme theme = Theme.DARK;
 
     Scale scale = Scale.NORMAL;
+    idle.ui.common.Lang.Language language = idle.ui.common.Lang.Language.FR;
 
     boolean notifications = true;
 
@@ -537,6 +577,7 @@ public abstract class SettingsBase {
             settings.buyAmount = stored(store, BUY_AMOUNT, BuyAmount.ONE);
             settings.theme = stored(store, THEME, Theme.DARK);
             settings.scale = stored(store, SCALE, Scale.NORMAL);
+            settings.language = stored(store, LANGUAGE, idle.ui.common.Lang.Language.FR);
             settings.frameRate = stored(store, FRAME_RATE, FrameRate.HIGH);
             try {
                 settings.sound = store.getBoolean(SOUND, true);

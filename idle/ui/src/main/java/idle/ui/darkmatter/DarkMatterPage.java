@@ -142,11 +142,11 @@ public final class DarkMatterPage extends VBox {
         pointPane.getChildren().add(speedLabel);
 
         // L'arbre, qui défile s'il dépasse la fenêtre.
-        mockNotice.setText("Ces améliorations sont définitives : ni la fusion ni l'explosion ne les "
+        mockNotice.setText(idle.ui.common.Lang.tr("Ces améliorations sont définitives : ni la fusion ni l'explosion ne les "
                 + "reprennent. Chaque branche se paie avec ce qu'indique son en-tête ; la taille, elle, se débloque "
                 + "en l'atteignant, sans rien dépenser. Pour les particules, une seconde de production compte comme "
                 + "des particules en main. Les liaisons, entre deux branches, se paient en matière noire. La "
-                + "matière noire dépensée reste comptée comme gagnée : la croissance n'y perd rien.");
+                + "matière noire dépensée reste comptée comme gagnée : la croissance n'y perd rien."));
         Labels.note(mockNotice);
         treePane.setAlignment(Pos.TOP_CENTER);
         treePane.setPadding(new Insets(10, 0, 10, 0));
@@ -205,8 +205,8 @@ public final class DarkMatterPage extends VBox {
         boolean can = game.canArmForkReset();
         reopen.setVisible(can || armed);
         reopen.setManaged(can || armed);
-        reopen.setText(armed ? "Les bifurcations se rouvriront à la prochaine explosion (annuler)"
-                : "Rouvrir les bifurcations à la prochaine explosion");
+        reopen.setText(idle.ui.common.Lang.tr(armed ? "Les bifurcations se rouvriront à la prochaine explosion (annuler)"
+                : "Rouvrir les bifurcations à la prochaine explosion"));
         reopen.setStyle("-fx-font-size: 12px; -fx-padding: 4 12; -fx-cursor: hand; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + (armed ? " -fx-text-fill: #1a0f2e; -fx-background-color: " + GameApp.DARK_MATTER_COLOR + ";"
                         : " -fx-text-fill: " + GameApp.DARK_MATTER_COLOR + "; -fx-background-color: #141a26; -fx-border-color: "
@@ -330,8 +330,8 @@ public final class DarkMatterPage extends VBox {
         mockNotice.setVisible(Detail.shown());
         mockNotice.setManaged(Detail.shown());
         Readiness ready = Readiness.of(game);
-        treeTab.setText("Arbre" + Readiness.dot(Readiness.Kind.TREE, ready.tree()));
-        challengesTab.setText("Défis (" + game.completedChallenges() + "/" + game.challenges().size() + ")" + Readiness.dot(Readiness.Kind.CHALLENGES, ready.challenges()));
+        treeTab.setText(idle.ui.common.Lang.tr("Arbre" + Readiness.dot(Readiness.Kind.TREE, ready.tree())));
+        challengesTab.setText(idle.ui.common.Lang.tr("Défis (" + game.completedChallenges() + "/" + game.challenges().size() + ")" + Readiness.dot(Readiness.Kind.CHALLENGES, ready.challenges())));
         if (selected == 1) {
             tree.refresh();
             refreshPlan();
@@ -342,12 +342,12 @@ public final class DarkMatterPage extends VBox {
         BigNum size = game.state().darkMatterSize();
         // Version 0.307 : les cases de taille se paient en taille ; les repères suivent la plus grande taille atteinte.
         BigNum reach = game.state().darkMatterReach();
-        sizeLabel.setText("Taille : " + Format.length(size)
-                + (reach.gt(size) ? "   (plus grande atteinte : " + Format.length(reach) + ")" : ""));
+        sizeLabel.setText(idle.ui.common.Lang.tr("Taille : " + Format.length(size)
+                + (reach.gt(size) ? "   (plus grande atteinte : " + Format.length(reach) + ")" : "")));
         Landmark reached = SizeScale.reached(reach);
         Landmark next = SizeScale.next(reach);
-        landmarkLabel.setText((reached == null || !Detail.shown() ? "" : "Dépassé : " + describe(reached) + "   |   ")
-                + (next == null ? "Plus grand que tous les repères" : "Prochain repère : " + describe(next)));
+        landmarkLabel.setText(idle.ui.common.Lang.tr((reached == null || !Detail.shown() ? "" : "Dépassé : " + describe(reached) + "   |   ")
+                + (next == null ? "Plus grand que tous les repères" : "Prochain repère : " + describe(next))));
 
         // La vitesse, et d'où elle vient : l'élan (matière noire, avancement, arbre) divisé par la résistance.
         BigNum growth = game.darkMatterGrowthPerSecond();
@@ -366,7 +366,7 @@ public final class DarkMatterPage extends VBox {
                 : locked ? " Verrouillée, elle grossit seule à " + share + " de cette vitesse, depuis n'importe quel "
                         + "onglet, et le verrou tient d'une partie à l'autre. Un clic sur le point la libère ; tenir le clic donne le reste."
                 : " Verrouillé, l'appui vaut " + share + " de la vitesse, depuis n'importe quel onglet.";
-        speedLabel.setText(how + speed + " par seconde" + Detail.only(" d'appui." + more + "\n"
+        speedLabel.setText(idle.ui.common.Lang.tr(how + speed + " par seconde" + Detail.only(" d'appui." + more + "\n"
                 + "Élan : " + ElementText.percent(Game.DARK_MATTER_GROWTH_PER_UNIT) + " × √" + Format.count(earned)
                 + " (matière noire gagnée) × avancement de la partie " + ElementText.number(game.darkMatterProgressFactor())
                 + (game.darkExpansionMultiplier().gt(BigNum.ONE)
@@ -378,9 +378,9 @@ public final class DarkMatterPage extends VBox {
                 + "se paie en taille : la matière noire rétrécit, mais les paliers atteints restent."
                 + (game.darkAutoExpansionShare() > 0
                         ? " Elle grossit aussi seule, à " + ElementText.percent(game.darkAutoExpansionShare())
-                                + " de cette vitesse." : "")));
+                                + " de cette vitesse." : ""))));
 
-        milestoneLabel.setText(milestones(size));
+        milestoneLabel.setText(idle.ui.common.Lang.tr(milestones(size)));
     }
 
     /**

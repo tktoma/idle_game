@@ -396,7 +396,7 @@ public final class UniverseView extends Canvas {
             g.setFill(WARM);
             g.setTextAlign(TextAlignment.CENTER);
             g.setFont(Font.font(Math.max(22, Math.min(w, h) * 0.08)));
-            g.fillText(bornAt > 1 ? "Un nouvel univers est né" : "L'univers est né", cx, cy + Math.min(w, h) * 0.03);
+            g.fillText(idle.ui.common.Lang.tr(bornAt > 1 ? "Un nouvel univers est né" : "L'univers est né"), cx, cy + Math.min(w, h) * 0.03);
             g.setTextAlign(TextAlignment.LEFT);
         }
     }

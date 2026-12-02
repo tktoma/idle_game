@@ -97,7 +97,9 @@ final class UiTestStage implements UiTestPlan.Driver {
     @Override
     public boolean subTab(String label) {
         for (Button button : subTabButtons()) {
+            // Le texte affiché suit la langue (0.331) : le nom français se cherche aussi traduit.
             if (button.getText() != null && (button.getText().startsWith(label)
+                    || button.getText().startsWith(idle.ui.common.Lang.tr(label))
                     || button.getUserData() instanceof String name && name.startsWith(label))) {
                 button.fire();
                 return true;

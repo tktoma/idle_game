@@ -521,6 +521,9 @@ public abstract class GameStateCollider extends GameStateColliderBase {
         return true;
     }
 
+    /** Version 0.335 : le nom d'un record, « u2.FIRST_FUSION » : cette étape, dans cet univers. */
+    public static String recordKey(int universe, String step) { return "u" + universe + "." + step; }
+
     /** Note un record ; un temps négatif ou qui n'est pas un nombre est refusé. */
     public void setRecord(String step, double seconds) {
         if (step == null || step.isBlank() || Double.isNaN(seconds) || seconds < 0) return;

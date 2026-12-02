@@ -28,6 +28,10 @@ public final class Format {
     private static final String[] WORDS = {"mille", "million", "milliard", "billion", "billiard", "trillion", "trilliard",
             "quadrillion", "quadrilliard", "quintillion", "quintilliard", "sextillion", "sextilliard", "septillion", "septilliard",
             "octillion", "octilliard", "nonillion", "nonilliard", "décillion", "décilliard"};
+    /** Version 0.330 : les mêmes en anglais, à l'échelle courte (1e9 = billion), sans pluriel. */
+    private static final String[] ENGLISH_WORDS = {"thousand", "million", "billion", "trillion", "quadrillion", "quintillion",
+            "sextillion", "septillion", "octillion", "nonillion", "decillion", "undecillion", "duodecillion", "tredecillion",
+            "quattuordecillion", "quindecillion", "sexdecillion", "septendecillion", "octodecillion", "novemdecillion", "vigintillion"};
     private static final String SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
     /**
@@ -73,6 +77,7 @@ public final class Format {
             case WORDS -> {
                 if (letter >= WORDS.length) return value.format();
                 // « mille » ne prend pas de s ; les autres, à partir de deux.
+                if (Lang.english()) return digits + " " + ENGLISH_WORDS[letter];
                 return digits + " " + WORDS[letter] + (letter > 0 && Double.parseDouble(digits) >= 2 ? "s" : "");
             }
             case ALPHABET -> { return digits + " " + alphabet(letter); }

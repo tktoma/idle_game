@@ -240,7 +240,7 @@ public final class DimensionView extends DimensionViewGrid {
             g.setGlobalAlpha(Math.max(0, 1 - t));
             g.setFill(mark.tint);
             g.setFont(Font.font(null, FontWeight.BOLD, 16));
-            g.fillText(mark.text, at[0], at[1] - 18 - 40 * t);
+            g.fillText(idle.ui.common.Lang.tr(mark.text), at[0], at[1] - 18 - 40 * t);
         }
         if (game.isMixing(5)) mixRing(g, left, top, side);
         if (game.isMixing(3)) mixGauge(g, left, top, side);
@@ -295,7 +295,7 @@ public final class DimensionView extends DimensionViewGrid {
                 g.setFill(Color.WHITE);
                 g.setFont(Font.font(null, FontWeight.BOLD, 12));
                 g.setTextAlign(TextAlignment.CENTER);
-                g.fillText("×2", at[0], at[1] + 4);
+                g.fillText(idle.ui.common.Lang.tr("×2"), at[0], at[1] + 4);
             }
         }
         g.setStroke(c);
@@ -446,7 +446,7 @@ public final class DimensionView extends DimensionViewGrid {
             g.setFill(DimensionPalette.color(4));
             g.setFont(Font.font(13));
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText(mixChargeText(), at[0], at[1] + r + 16);
+            g.fillText(idle.ui.common.Lang.tr(mixChargeText()), at[0], at[1] + r + 16);
         }
     }
 
@@ -517,11 +517,11 @@ public final class DimensionView extends DimensionViewGrid {
         g.setTextAlign(TextAlignment.CENTER);
         g.setFont(Font.font(null, FontWeight.BOLD, 13));
         g.setFill(DimensionPalette.color(5));
-        g.fillText(rhythmWord(game.mixRhythmNow()), x, y + r + 20);
+        g.fillText(idle.ui.common.Lang.tr(rhythmWord(game.mixRhythmNow())), x, y + r + 20);
         if (game.mixLastRhythm() != Game.MixRhythm.NONE) {
             g.setFont(Font.font(11));
             g.setFill(Color.web("#c8d4ea"));
-            g.fillText("Dernier : " + rhythmWord(game.mixLastRhythm()), x, y + r + 36);
+            g.fillText(idle.ui.common.Lang.tr("Dernier : " + rhythmWord(game.mixLastRhythm())), x, y + r + 36);
         }
     }
 
@@ -555,8 +555,8 @@ public final class DimensionView extends DimensionViewGrid {
         g.setFill(Color.web("#c8d4ea"));
         g.setFont(Font.font(11));
         g.setTextAlign(TextAlignment.CENTER);
-        g.fillText("surface", x + width / 2, top - 6);
-        g.fillText("fond", x + width / 2, top + side + 14);
+        g.fillText(idle.ui.common.Lang.tr("surface"), x + width / 2, top - 6);
+        g.fillText(idle.ui.common.Lang.tr("fond"), x + width / 2, top + side + 14);
     }
 
     // 10. Le mélange, fermé : les motifs des neuf autres tournent en se resserrant en un point, et la lumière en sort.

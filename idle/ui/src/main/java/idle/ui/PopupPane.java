@@ -116,7 +116,7 @@ final class PopupPane extends Overlay {
     private void show(List<Entry> batch) {
         shown = List.copyOf(batch);
         String color = batch.get(0).color();
-        group.setText(batch.get(0).group());
+        group.setText(idle.ui.common.Lang.tr(batch.get(0).group()));
         items.getChildren().clear();
         for (Entry entry : batch) {
             Label heading = new Label(entry.heading());
@@ -213,8 +213,9 @@ final class PopupPane extends Overlay {
                         () -> game.isTrialUnlocked(Trial.NO_OVERHEAT)),
                 gated(act2, "second:leak", two, "La fuite", "Un onzième défi, au milieu des autres : les particules fuient de plus "
                         + "en plus vite tant qu'aucune amélioration n'est achetée, et le tableau ne peut pas exploser avant " + (int) (Game.LEAK_MIN_SECONDS / 60) + " minutes. "
-                        + "Réussi, il donne le calme du Big Bang : tant qu'aucune amélioration n'est achetée, même par les "
-                        + "automatismes, les particules qu'il demande baissent, jusqu'à une seule au bout d'une heure.", violet,
+                        + "Réussi, il donne le calme du Big Bang : tant que vous n'achetez aucune amélioration (les automatismes et "
+                        + "les explosions ne comptent pas), les particules qu'il demande baissent, jusqu'à une seule au bout de "
+                        + (int) (game.bigBangCalmSeconds() / 60) + " minutes.", violet,
                         game::isLeakChallengeShown),
                 gated(act2, "second:darkTiers", two, "Paliers de matière noire", "La matière noire gagnée dans ce deuxième univers "
                         + "débloque des skins : à 100, 1 000, 10 000 et 100 000.", violet, () -> game.darkSkinTiers() > 0),

@@ -139,11 +139,11 @@ public final class SeedUpgradesPane extends VBox {
 
     /** Remplit une carte : ses deux lignes et son état. */
     private static void fill(Button button, String what, String cost, CardState state) {
-        button.setText(what + "\n" + cost);
+        button.setText(idle.ui.common.Lang.tr(what + "\n" + cost));
         button.getProperties().put(CardState.class, state);
         VBox lines = (VBox) button.getGraphic();
-        ((Text) lines.getChildren().get(0)).setText(what);
-        ((Text) lines.getChildren().get(1)).setText(cost);
+        ((Text) lines.getChildren().get(0)).setText(idle.ui.common.Lang.tr(what));
+        ((Text) lines.getChildren().get(1)).setText(idle.ui.common.Lang.tr(cost));
         button.setDisable(state != CardState.BUY);
         paint(button);
     }
@@ -308,7 +308,7 @@ public final class SeedUpgradesPane extends VBox {
             Button tab = tabs.get(d - 1);
             boolean open = isBranchOpen(d), chosen = d == branch;
             // Une pastille sur l'onglet d'une branche où quelque chose s'achète.
-            tab.setText(branchName(d) + (open && hasPurchase(d) ? " ●" : ""));
+            tab.setText(idle.ui.common.Lang.tr(branchName(d) + (open && hasPurchase(d) ? " ●" : "")));
             tab.setStyle("-fx-font-size: 12px; -fx-padding: 4 8; -fx-background-radius: 5; -fx-border-radius: 5;"
                     + (chosen ? " -fx-background-color: " + COLOR + "; -fx-text-fill: #10151f; -fx-font-weight: bold;"
                     : open ? " -fx-background-color: #2e2c20; -fx-text-fill: " + COLOR + "; -fx-border-color: #6b6248;"
@@ -318,8 +318,8 @@ public final class SeedUpgradesPane extends VBox {
         // par seconde) les retirait puis les remettait : un clic dont l'appui et le relâché tombaient de part et d'autre
         // était perdu, et beaucoup de cartes semblaient ne pas s'acheter.
         List<Button> shown = new ArrayList<>();
-        resource.setText(capitalize(Game.dimensionResourceName(branch)) + " " + dimensionName(branch) + " : "
-                + (game.dimensionsUnlocked() >= branch ? Format.darkMatter(game.dimensionResource(branch)) : "pas encore ouverte"));
+        resource.setText(idle.ui.common.Lang.tr(capitalize(Game.dimensionResourceName(branch)) + " " + dimensionName(branch) + " : "
+                + (game.dimensionsUnlocked() >= branch ? Format.darkMatter(game.dimensionResource(branch)) : "pas encore ouverte")));
         for (SeedUpgrade upgrade : SeedUpgrade.values()) {
             if (upgrade.dimension() != branch) continue;
             Button button = buttons.get(upgrade);
@@ -361,13 +361,13 @@ public final class SeedUpgradesPane extends VBox {
             chronoSpeed.setValue(game.chronoSpeed());
             syncing = false;
         }
-        chronoLine.setText("Gardé : " + Format.duration(game.chronoStored()) + " sur " + Format.duration(game.chronoCapacity())
-                + " (+" + Format.darkMatter(game.chronoFillRate()) + " s par seconde, même en absence)");
+        chronoLine.setText(idle.ui.common.Lang.tr("Gardé : " + Format.duration(game.chronoStored()) + " sur " + Format.duration(game.chronoCapacity())
+                + " (+" + Format.darkMatter(game.chronoFillRate()) + " s par seconde, même en absence)"));
         double speed = game.chronoSpeed();
-        chronoSpeedLine.setText(speed <= 1 + 1e-9 ? "Accélération ×1 : le chrono se remplit sans rien accélérer."
+        chronoSpeedLine.setText(idle.ui.common.Lang.tr(speed <= 1 + 1e-9 ? "Accélération ×1 : le chrono se remplit sans rien accélérer."
                 : "Accélération ×" + Format.darkMatter(speed) + " : tout le jeu va " + Format.darkMatter(speed) + " fois plus vite, "
                 + percent(game.chronoLoss(speed)) + " du temps pris se perd"
-                + (game.isChronoRunning() ? "." : ". Le chrono est vide : il attend de se remplir."));
+                + (game.isChronoRunning() ? "." : ". Le chrono est vide : il attend de se remplir.")));
     }
 
     /** Pour les vérifications. */

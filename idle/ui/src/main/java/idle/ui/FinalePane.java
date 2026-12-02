@@ -88,7 +88,7 @@ public final class FinalePane extends Overlay {
     /** Prépare (ou non) « Recommencer de zéro » à tout effacer au prochain clic. */
     private void arm(boolean on) {
         restartArmed = on;
-        restart.setText(on ? RESTART_ARMED : RESTART);
+        restart.setText(idle.ui.common.Lang.tr(on ? RESTART_ARMED : RESTART));
         restart.setStyle(on ? RESTART_ARMED_STYLE : RESTART_STYLE);
     }
 
@@ -98,16 +98,16 @@ public final class FinalePane extends Overlay {
     void fill() {
         GameStats stats = game.stats();
         int universes = Math.max(1, game.universes());
-        summary.setText("Les dix paliers du défi final sont atteints : de la ligne au mélange, toutes les dimensions "
+        summary.setText(idle.ui.common.Lang.tr("Les dix paliers du défi final sont atteints : de la ligne au mélange, toutes les dimensions "
                 + "brillent ensemble. Temps de jeu : " + Format.duration(game.state().timePlayed()) + ", " + universes
-                + (universes > 1 ? " univers formés." : " univers formé."));
+                + (universes > 1 ? " univers formés." : " univers formé.")));
         double shards = 0;
         for (int d = 1; d <= Game.MAX_DIMENSIONS; d++) shards += game.dimensionEarned(d);
-        numbers.setText(Format.count(stats.particlesCreated()) + " particules créées, " + Format.whole(stats.fusions())
+        numbers.setText(idle.ui.common.Lang.tr(Format.count(stats.particlesCreated()) + " particules créées, " + Format.whole(stats.fusions())
                 + " fusions, " + Format.whole(stats.timedExplosions()) + " explosions, "
                 + Format.whole(game.state().seedWaterings()) + " arrosages de la graine, "
                 + Format.count(BigNum.of(shards)) + " éclats gagnés dans les dimensions, "
-                + Format.whole(game.dimensionAutomationsOwned()) + " automatismes des dimensions.");
+                + Format.whole(game.dimensionAutomationsOwned()) + " automatismes des dimensions."));
     }
 
     /** Le titre, le résumé, les chiffres, le remerciement et le bouton : pour les vérifications. */

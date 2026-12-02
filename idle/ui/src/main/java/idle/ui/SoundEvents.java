@@ -147,4 +147,16 @@ final class SoundEvents {
         mirrorFails = fails;
         mirrorSuccesses = successes;
     }
+
+    /** Ce qu'un geste couvre de son propre son : le point gagné qui le suit ne sonne pas en plus. */
+    static final long GESTURE_COVERS_NANOS = 200_000_000L;
+
+    /**
+     * Version 0.331 : vrai si un geste dans cette dimension vient de sonner ({@code lastGesture} : le moment du dernier
+     * geste de chaque dimension, 1 à 10, en nanosecondes).
+     */
+    static boolean justGestured(long[] lastGesture, int dimension, long now) {
+        return dimension >= 1 && dimension < lastGesture.length && lastGesture[dimension] != 0
+                && now - lastGesture[dimension] < GESTURE_COVERS_NANOS;
+    }
 }

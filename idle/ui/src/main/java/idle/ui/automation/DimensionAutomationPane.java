@@ -194,7 +194,7 @@ public final class DimensionAutomationPane extends VBox {
     /** Recopie la partie : la coupure, ce que le joueur a pour payer, puis les cartes, si leur état a changé. */
     public void refresh() {
         boolean paused = game.isAutomationPaused();
-        pauseButton.setText(paused ? "Relancer tous les automatismes" : "Couper tous les automatismes");
+        pauseButton.setText(idle.ui.common.Lang.tr(paused ? "Relancer tous les automatismes" : "Couper tous les automatismes"));
         pauseButton.setStyle("-fx-font-size: 13px; -fx-padding: 6 16; -fx-cursor: hand; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + (paused ? " -fx-text-fill: #1a0a08; -fx-background-color: #ff8a75; -fx-border-color: #ffffff;"
                 : " -fx-text-fill: #9be7a8; -fx-background-color: #16202e; -fx-border-color: #3a4a5e;"));
@@ -207,7 +207,7 @@ public final class DimensionAutomationPane extends VBox {
             if (!shown) continue;
             DimensionAutomation first = firstOf(number);
             double balance = game.dimensionAutomationBalance(first);
-            balances[number].setText("Payés en " + Game.dimensionAutomationCurrency(first) + " : vous en avez " + Format.darkMatter(balance));
+            balances[number].setText(idle.ui.common.Lang.tr("Payés en " + Game.dimensionAutomationCurrency(first) + " : vous en avez " + Format.darkMatter(balance)));
         }
         StringBuilder key = new StringBuilder().append(open).append(paused).append(Detail.shown()).append(Card.signsShown());
         for (DimensionAutomation automation : DimensionAutomation.values()) {
@@ -288,7 +288,7 @@ public final class DimensionAutomationPane extends VBox {
         Button cut = playSwitches[dimension];
         cut.setVisible(shown);
         cut.setManaged(shown);
-        cut.setText(on ? "Couper" : "Relancer");
+        cut.setText(idle.ui.common.Lang.tr(on ? "Couper" : "Relancer"));
         cut.setStyle("-fx-font-size: 12px; -fx-padding: 4 12; -fx-cursor: hand; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + (on ? " -fx-text-fill: #ffb4a8; -fx-background-color: #2a1614; -fx-border-color: #b8584a;"
                 : " -fx-text-fill: #9be7a8; -fx-background-color: #16202e; -fx-border-color: #3a4a5e;"));

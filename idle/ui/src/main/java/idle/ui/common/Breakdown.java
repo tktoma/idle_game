@@ -95,7 +95,7 @@ public final class Breakdown {
         long now = System.nanoTime();
         if (writtenAt != 0 && now - writtenAt < EVERY_NANOS) return;
         writtenAt = now;
-        tooltip.setText(text.get());
+        tooltip.setText(idle.ui.common.Lang.tr(text.get()));
     }
 
     /** Le texte de la bulle en ce moment : pour les vérifications. */

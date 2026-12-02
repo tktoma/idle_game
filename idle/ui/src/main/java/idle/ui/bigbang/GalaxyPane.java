@@ -136,14 +136,14 @@ public final class GalaxyPane extends VBox {
         hold.setVisible(canHold);
         hold.setManaged(canHold);
         if (canHold) {
-            hold.setText((holding ? "Rassemblement accéléré… " : "Tenir pour accélérer le rassemblement de ")
-                    + game.settlingCosmos().phrase() + " (encore " + minutes(game.cosmosSettleRemaining(game.settlingCosmos())) + ")");
+            hold.setText(idle.ui.common.Lang.tr((holding ? "Rassemblement accéléré… " : "Tenir pour accélérer le rassemblement de ")
+                    + game.settlingCosmos().phrase() + " (encore " + minutes(game.cosmosSettleRemaining(game.settlingCosmos())) + ")"));
         }
         boolean formed = game.hasGalaxy();
         look.setVisible(formed);
         look.setManaged(formed);
-        look.setText("Voir " + (game.cosmosFormed() >= 3 ? "l'univers" : game.cosmosFormed() == 2 ? "l'amas de galaxies" : "la galaxie")
-                + " dans l'expansion de la matière");
+        look.setText(idle.ui.common.Lang.tr("Voir " + (game.cosmosFormed() >= 3 ? "l'univers" : game.cosmosFormed() == 2 ? "l'amas de galaxies" : "la galaxie")
+                + " dans l'expansion de la matière"));
         Cosmos next = game.nextCosmos();
         // Version 0.316 : plus de paragraphe en tête de page ; le texte passe au survol du sous-onglet Cosmos.
         introText = (next == null

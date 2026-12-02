@@ -73,15 +73,15 @@ final class EndPane extends Overlay {
         GameStats stats = game.stats();
         double end = stats.reachedAt(GameStats.Step.UNIVERSE);
         if (Double.isNaN(end)) end = game.state().timePlayed();
-        summary.setText("Tout ce que vous avez créé tient maintenant dans un univers. Temps de jeu : " + Format.duration(end)
-                + record(GameStats.Step.UNIVERSE, end) + ".");
-        acts.setText(String.join("\n", actLines(stats, end)));
+        summary.setText(idle.ui.common.Lang.tr("Tout ce que vous avez créé tient maintenant dans un univers. Temps de jeu : " + Format.duration(end)
+                + record(GameStats.Step.UNIVERSE, end) + "."));
+        acts.setText(idle.ui.common.Lang.tr(String.join("\n", actLines(stats, end))));
         // Le bilan d'avant la remise à zéro de l'univers.
         long[] tally = stats.universeTally();
-        numbers.setText(Format.whole(stats.fusions()) + " fusions, " + Format.whole(stats.timedExplosions()) + " explosions, "
+        numbers.setText(idle.ui.common.Lang.tr(Format.whole(stats.fusions()) + " fusions, " + Format.whole(stats.timedExplosions()) + " explosions, "
                 + Format.whole(tally[0]) + " Big Bangs, " + Format.whole(tally[1]) + " molécules, "
                 + Format.whole(tally[2]) + " collisions, " + Format.whole(tally[3]) + " comètes saisies.\n"
-                + "Tout ce qui y a mené repart de zéro. La suite se joue dans l'onglet Univers, avec votre première graine d'univers.");
+                + "Tout ce qui y a mené repart de zéro. La suite se joue dans l'onglet Univers, avec votre première graine d'univers."));
     }
 
     /** Une ligne par acte : sa durée, de la fin du précédent à la sienne. */
@@ -104,7 +104,8 @@ final class EndPane extends Overlay {
 
     /** Ce que vaut ce temps face au record de l'étape : nouveau record, ou l'écart au meilleur. */
     private String record(GameStats.Step step, double time) {
-        double best = game.recordOf(step);
+        // Version 0.335 : le record de l'univers qui vient d'être formé.
+        double best = game.recordOf(Math.max(1, game.universes()), step);
         if (Double.isNaN(best)) return "";
         if (time <= best + 1e-6) return " (record)";
         return " (record : " + Format.duration(best) + ")";

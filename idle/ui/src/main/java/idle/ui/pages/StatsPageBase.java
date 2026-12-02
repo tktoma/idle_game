@@ -170,6 +170,8 @@ public abstract class StatsPageBase extends VBox {
 
     /** Une sous-page : son onglet, son contenu, et ce qui la débloque. */
     static final class SubPage {
+        /** Son nom, en français : l'onglet l'affiche dans la langue choisie, la logique s'en tient à lui. */
+        final String name;
         final Button tab;
         final VBox content = new VBox(4);
         final ScrollPane scroll = new ScrollPane(content);
@@ -190,6 +192,7 @@ public abstract class StatsPageBase extends VBox {
         final List<Runnable> updaters = new ArrayList<>();
 
         SubPage(String name, String color, BooleanSupplier unlocked, String howToUnlock) {
+            this.name = name;
             this.tab = new Button(name);
             this.color = color;
             this.unlocked = unlocked;

@@ -245,9 +245,9 @@ public final class BindingView extends Canvas {
             g.fillOval(x - 7, y - 7, 14, 14);
             g.setFill(owned > 0 ? TEXT : DIM);
             g.setFont(NAME);
-            g.fillText(hadron.label(), x, y + 22);
+            g.fillText(idle.ui.common.Lang.tr(hadron.label()), x, y + 22);
             g.setFont(SMALL);
-            g.fillText(Format.whole(owned), x, y + 34);
+            g.fillText(idle.ui.common.Lang.tr(Format.whole(owned)), x, y + 34);
         }
     }
 
@@ -292,7 +292,7 @@ public final class BindingView extends Canvas {
                 Color color = COLORS.get(binding.quarks[i]);
                 quarkDot(g, qx[i], qy[i], 6.5, color, binding.anti[i], fade);
                 g.setFill(tint(TEXT, fade));
-                g.fillText(binding.quarks[i].symbol(), qx[i], qy[i] - 11);
+                g.fillText(idle.ui.common.Lang.tr(binding.quarks[i].symbol()), qx[i], qy[i] - 11);
             }
         }
         // Le hadron formé paraît pendant que ses quarks s'effacent, dit son nom, puis file vers sa place dans la rangée.
@@ -308,7 +308,7 @@ public final class BindingView extends Canvas {
             g.setFill(tint(TEXT, appear * (1 - travel)));
             g.setFont(SMALL);
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText(binding.count > 1 ? binding.hadron.label() + " ×" + Format.whole(binding.count) : binding.hadron.label(), x, y - 16);
+            g.fillText(idle.ui.common.Lang.tr(binding.count > 1 ? binding.hadron.label() + " ×" + Format.whole(binding.count) : binding.hadron.label()), x, y - 16);
         }
     }
 

@@ -69,3 +69,41 @@ tasks.named<JavaExec>("run") {
     }
     if ("runTestUi" in launched) args("--test-ui")
 }
+// Version 0.337 : le jeu final, à donner aux joueurs. « jeuFinal » construit un dossier avec un exécutable et son
+// propre Java (aucun Java à installer), puis le met dans un zip : app/build/distributions/Idle-<version>-<système>.zip.
+// Il part de la distribution (installDist), qui n'emporte pas les bots ; le lanceur passe -Didle.release=true, et le
+// jeu ignore alors --test (panneau de triche, bots) et --test-ui, et ne lit pas le fichier d'équilibrage.
+// L'exécutable est celui du système où la tâche tourne : sous Windows, Idle\Idle.exe ; sous Linux, Idle/bin/Idle ;
+// sous macOS, Idle.app.
+val jeuFinalImage = tasks.register<Exec>("jeuFinalImage") {
+    group = "distribution"
+    description = "Construit le dossier du jeu final (exécutable et Java compris), sans bots ni outils de test."
+    dependsOn("installDist")
+    val lib = layout.buildDirectory.dir("install/app/lib").get().asFile
+    val out = layout.buildDirectory.dir("jeu-final").get().asFile
+    val mainJar = "app-${project.version}.jar"
+    val windows = System.getProperty("os.name").lowercase().contains("windows")
+    val jpackage = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+        .map { it.metadata.installationPath.file("bin/" + if (windows) "jpackage.exe" else "jpackage").asFile.path }
+    inputs.dir(lib)
+    outputs.dir(out)
+    doFirst {
+        out.deleteRecursively()
+        executable = jpackage.get()
+        args("--type", "app-image", "--name", "Idle", "--input", lib.path, "--main-jar", mainJar,
+            "--main-class", "idle.app.Main", "--java-options", "-Didle.release=true", "--dest", out.path,
+            "--jlink-options", "--strip-debug --no-header-files --no-man-pages --strip-native-commands")
+    }
+}
+
+tasks.register<Zip>("jeuFinal") {
+    group = "distribution"
+    description = "Le jeu final dans un zip : app/build/distributions/Idle-<version>-<système>.zip."
+    dependsOn(jeuFinalImage)
+    val system = System.getProperty("os.name").lowercase().let {
+        when { it.contains("windows") -> "windows"; it.contains("mac") -> "macos"; else -> "linux" }
+    }
+    archiveFileName = "Idle-${project.version}-$system.zip"
+    destinationDirectory = layout.buildDirectory.dir("distributions")
+    from(layout.buildDirectory.dir("jeu-final"))
+}

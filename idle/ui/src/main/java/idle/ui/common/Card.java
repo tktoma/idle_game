@@ -382,7 +382,7 @@ public final class Card extends VBox {
     /** Montre l'épingle pleine (épinglée) ou creuse. */
     public void showPin(boolean pinned) {
         this.pinned = pinned;
-        pin.setText(pinned ? "★" : "☆");
+        pin.setText(idle.ui.common.Lang.tr(pinned ? "★" : "☆"));
         pin.setStyle("-fx-font-size: 13px; -fx-cursor: hand; -fx-padding: 0 2; -fx-text-fill: " + (pinned ? "#ffd27f" : "#8fa3b8") + ";");
     }
 
@@ -440,7 +440,7 @@ public final class Card extends VBox {
                     + " -fx-border-color: " + accent + ";");
             Tooltip.install(this, tooltip);
         }
-        if (!text.equals(tooltip.getText())) tooltip.setText(text);
+        if (!idle.ui.common.Lang.tr(text).equals(tooltip.getText())) tooltip.setText(idle.ui.common.Lang.tr(text));
     }
 
     /** Le texte du survol, ou une chaîne vide : pour les vérifications. */
@@ -512,7 +512,7 @@ public final class Card extends VBox {
     private static boolean empty(String text) { return text == null || text.isEmpty(); }
 
     private static void set(Label label, String text) {
-        label.setText(empty(text) ? "" : text);
+        label.setText(idle.ui.common.Lang.tr(empty(text) ? "" : text));
         visible(label, !empty(text));
     }
 

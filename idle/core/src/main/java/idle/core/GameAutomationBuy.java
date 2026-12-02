@@ -424,7 +424,7 @@ public abstract class GameAutomationBuy extends GamePlans {
             bought++;
         }
         if (bought == 0) return false;
-        state.setBangCalm(0);
+        // Version 0.320 : l'achat d'un automatisme ne rompt plus le calme du Big Bang.
         state.setParticles(particles);
         state.setLevel(upgrade.id(), level + bought);
         return true;

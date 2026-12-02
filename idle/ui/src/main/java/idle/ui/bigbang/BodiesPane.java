@@ -214,7 +214,7 @@ public final class BodiesPane extends VBox {
             int[] counts = tiers.getOrDefault(tier, new int[2]);
             formedAll += counts[1];
             Label title = tierTitles.get(tier);
-            title.setText(tier.label() + (counts[1] == 0 ? "" : " : " + counts[1] + (counts[1] > 1 ? " formés" : " formé")));
+            title.setText(idle.ui.common.Lang.tr(tier.label() + (counts[1] == 0 ? "" : " : " + counts[1] + (counts[1] > 1 ? " formés" : " formé"))));
             title.setVisible(counts[0] > 0);
             title.setManaged(counts[0] > 0);
         }
@@ -272,14 +272,14 @@ public final class BodiesPane extends VBox {
         if (!open) return;
         List<Body> planned = game.plannedBodies();
         if (planned.isEmpty()) {
-            planTitle.setText("Planifier plusieurs astres : l'étoile ☆ d'un astre l'ajoute au plan, " + Game.MAX_PLANNED_BODIES + " au plus.");
+            planTitle.setText(idle.ui.common.Lang.tr("Planifier plusieurs astres : l'étoile ☆ d'un astre l'ajoute au plan, " + Game.MAX_PLANNED_BODIES + " au plus."));
             planMissing.setText("");
             planDone.setText("");
             return;
         }
         List<String> names = new java.util.ArrayList<>();
         for (Body body : planned) names.add(body.name());
-        planTitle.setText("Plan : " + String.join(", ", names) + " (" + planned.size() + "/" + Game.MAX_PLANNED_BODIES + ")");
+        planTitle.setText(idle.ui.common.Lang.tr("Plan : " + String.join(", ", names) + " (" + planned.size() + "/" + Game.MAX_PLANNED_BODIES + ")"));
         StringBuilder missing = new StringBuilder(), done = new StringBuilder();
         int doneCount = 0;
         for (Game.PlanNeed need : game.plannedNeeds()) {
@@ -293,8 +293,8 @@ public final class BodiesPane extends VBox {
                 missing.append("○ ").append(text);
             }
         }
-        planMissing.setText(missing.length() == 0 ? "Tout est réuni : il n'y a plus qu'à former." : "À réunir :\n" + missing);
-        planDone.setText(doneCount == 0 ? "" : "Déjà réuni (" + doneCount + ") :\n" + done);
+        planMissing.setText(idle.ui.common.Lang.tr(missing.length() == 0 ? "Tout est réuni : il n'y a plus qu'à former." : "À réunir :\n" + missing));
+        planDone.setText(idle.ui.common.Lang.tr(doneCount == 0 ? "" : "Déjà réuni (" + doneCount + ") :\n" + done));
     }
 
     /** Une exigence du plan, en une ligne ; « en même temps » quand plusieurs astres du plan la demandent. */
@@ -388,8 +388,8 @@ public final class BodiesPane extends VBox {
         maturationBox.setManaged(shown);
         if (!shown) return;
         int charges = (int) Math.floor(game.state().pulseCharges() + 1e-9);
-        maturationTitle.setText("Maturation : " + maturing.size() + "/" + game.maturationPlaces() + " places"
-                + (maturing.isEmpty() ? " · un astre formé mûrit avant de compter pour les plus gros et pour la galaxie" : ""));
+        maturationTitle.setText(idle.ui.common.Lang.tr("Maturation : " + maturing.size() + "/" + game.maturationPlaces() + " places"
+                + (maturing.isEmpty() ? " · un astre formé mûrit avant de compter pour les plus gros et pour la galaxie" : "")));
         for (int i = 0; i < maturingLabels.size(); i++) {
             HBox row = (HBox) maturationBox.getChildren().get(i + 1);
             boolean used = i < maturing.size();
@@ -399,10 +399,10 @@ public final class BodiesPane extends VBox {
             String id = maturing.get(i);
             Body body = game.body(id);
             double left = game.maturationLeft(id), total = game.maturationSeconds(body);
-            maturingLabels.get(i).setText(body.name() + " : encore " + ProbesPane.minutes(left) + "  " + ProbesPane.bar(1 - left / total));
+            maturingLabels.get(i).setText(idle.ui.common.Lang.tr(body.name() + " : encore " + ProbesPane.minutes(left) + "  " + ProbesPane.bar(1 - left / total)));
             javafx.scene.control.Button hasten = hastenButtons.get(i);
             hasten.setVisible(game.isPulseUnlocked());
-            hasten.setText("Accélérer : 1 impulsion = " + idle.ui.common.ElementText.number(Game.MATURATION_HASTE_SECONDS) + " s (" + charges + ")");
+            hasten.setText(idle.ui.common.Lang.tr("Accélérer : 1 impulsion = " + idle.ui.common.ElementText.number(Game.MATURATION_HASTE_SECONDS) + " s (" + charges + ")"));
             hasten.setDisable(charges < 1);
         }
     }

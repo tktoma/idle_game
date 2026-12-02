@@ -17,7 +17,7 @@ import javafx.scene.paint.Color;
  */
 public final class TabIcon extends Canvas {
     /** Ce que montre l'icône : un dessin par onglet. */
-    public enum Kind { PARTICLES, AUTOMATION, DARK_MATTER, COLLIDER, BIG_BANG, UNIVERSE, VOID, HADRONS, PROFILE, ACHIEVEMENTS, STATS, SETTINGS, SKINS }
+    public enum Kind { PARTICLES, AUTOMATION, DARK_MATTER, COLLIDER, BIG_BANG, UNIVERSE, VOID, HADRONS, PROFILE, ACHIEVEMENTS, STATS, SETTINGS, SKINS, RACE }
 
     private final Kind kind;
     private final Color color;
@@ -250,6 +250,16 @@ public final class TabIcon extends Canvas {
                     g.setGlobalAlpha((bright ? 1 : 0.7) * glow);
                     g.fillOval(s * (0.22 + 0.17 * k), s * (0.3 + (k == 1 ? -0.04 : 0.02)), s * 0.15, s * 0.15);
                 }
+            }
+            case RACE -> {
+                // Version 0.326 : un chronomètre, son bouton en haut et son aiguille qui tourne.
+                g.setLineWidth(1.4);
+                g.strokeOval(s * 0.18, s * 0.24, s * 0.64, s * 0.64);
+                g.fillRect(s * 0.44, s * 0.08, s * 0.12, s * 0.1);
+                double a = time * 1.2;
+                double cx = s * 0.5, cy = s * 0.56;
+                g.strokeLine(cx, cy, cx + s * 0.24 * Math.sin(a), cy - s * 0.24 * Math.cos(a));
+                g.fillOval(cx - 1.6, cy - 1.6, 3.2, 3.2);
             }
         }
         g.setGlobalAlpha(1);

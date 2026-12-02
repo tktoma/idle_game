@@ -211,7 +211,7 @@ public final class ChallengesPane extends VBox {
         Challenge active = game.activeChallenge();
         // Version 0.315 : le compte seul ; la règle des défis passe au survol.
         String count = game.completedChallenges() + " / " + game.challenges().size() + " réussis";
-        if (!count.equals(intro.getText())) intro.setText(count);
+        if (!idle.ui.common.Lang.tr(count).equals(intro.getText())) intro.setText(idle.ui.common.Lang.tr(count));
         String rule = "Une partie rejouée de zéro avec une contrainte ; l'explosion la réussit."
                 + Detail.only(" Un défi se joue sans les mémoires de la matière noire : rien n'est gardé de la partie "
                         + "précédente, rien n'est offert au départ, et le tableau y retrouve sa masse du début. Ce que "
@@ -350,9 +350,9 @@ public final class ChallengesPane extends VBox {
             case STRONGER_ABSENCE -> "les voies d'absence comptent double, et ce qu'elles rendent du temps d'absence aussi";
             case STRONGER_LINKS -> "les liaisons et les accords comptent double";
             case EXTRA_DARK_MATTER -> "une matière noire de plus à chaque explosion";
-            case BIG_BANG_CALM -> "le calme du Big Bang : tant qu'aucune amélioration n'est achetée, ni par vous ni par les "
-                    + "automatismes, les particules qu'il demande baissent peu à peu, jusqu'à une seule au bout d'une heure ; "
-                    + "pour en profiter, coupez les automatismes";
+            case BIG_BANG_CALM -> "le calme du Big Bang : tant que vous n'achetez aucune amélioration, les particules qu'il "
+                    + "demande baissent peu à peu, jusqu'à une seule au bout de " + (int) (Game.LATER_BIG_BANG_CALM_SECONDS / 60)
+                    + " à " + (int) (Game.BIG_BANG_CALM_SECONDS / 60) + " minutes selon l'univers ; les achats des automatismes et les explosions ne l'interrompent pas";
         };
     }
 }

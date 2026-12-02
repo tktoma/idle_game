@@ -225,6 +225,14 @@ public final class Settings extends SettingsBase {
 
     public Scale scale() { return scale; }
 
+    /** La langue du jeu (version 0.328) : le français, ou l'anglais (traduit en entier depuis la version 0.330). */
+    public idle.ui.common.Lang.Language language() { return language; }
+
+    public void setLanguage(idle.ui.common.Lang.Language language) {
+        this.language = language;
+        save(LANGUAGE, language.name());
+    }
+
     public void setScale(Scale scale) {
         this.scale = scale;
         save(SCALE, scale.name());

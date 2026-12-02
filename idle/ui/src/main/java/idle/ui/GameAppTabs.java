@@ -252,6 +252,8 @@ public abstract class GameAppTabs extends GameAppWindow {
     /** Applique la taille de l'interface, le thème et la disposition des onglets choisis dans les réglages. */
     void applyAppearance() {
         if (scaled == null) return;      // la fenêtre n'est pas encore construite
+        // Version 0.328 : la langue change tout de suite, sans attendre le prochain rafraîchissement.
+        idle.ui.common.Lang.set(settings.language());
         scaled.setScale(settings.scale().factor());
         applyMinWindow();
         themeFilter.apply(settings.theme());
@@ -332,7 +334,7 @@ public abstract class GameAppTabs extends GameAppWindow {
         subTabHolder.setVisible(!own);
         subTabHolder.setManaged(!own);
         tabTitle.setVisible(!any);
-        tabTitle.setText(tabName(selectedTab));
+        tabTitle.setText(idle.ui.common.Lang.tr(tabName(selectedTab)));
         tabTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: " + tabColor(selectedTab) + ";");
     }
 
@@ -408,6 +410,7 @@ public abstract class GameAppTabs extends GameAppWindow {
             case STATS -> STATS_COLOR;
             case SETTINGS -> SETTINGS_COLOR;
             case SKINS -> idle.ui.pages.SkinsPage.COLOR;
+            case RACE -> RacePage.COLOR;
         };
     }
 
@@ -515,6 +518,7 @@ public abstract class GameAppTabs extends GameAppWindow {
         statsPage.setVisible(tab == Tab.STATS);
         settingsScroll.setVisible(tab == Tab.SETTINGS);
         skinsScroll.setVisible(tab == Tab.SKINS);
+        raceScroll.setVisible(tab == Tab.RACE);
         showSubTabs();
         styleTabs();
     }
@@ -530,11 +534,11 @@ public abstract class GameAppTabs extends GameAppWindow {
         if (shown != null) shown.setBright(true);
         // Sept ou huit onglets ne tiennent pas en toutes lettres dans une fenêtre étroite : en haut, ils
         // perdent alors leur icône et se serrent. À gauche, ils ont toujours la place.
-        statsTab.setText(narrow ? "Stats" : "Statistiques");
+        statsTab.setText(idle.ui.common.Lang.tr(narrow ? "Stats" : "Statistiques"));
         // Les pastilles ne montrent que l'icône, quelle que soit la largeur : le nom passe en infobulle.
         boolean dots = tabSkin == idle.core.universe.Skin.TABS_DOTS;
         boolean icons = tabsLeftApplied || !narrow || dots;
-        javafx.scene.Node[] graphics = {particlesIcon, atomsTabIcon, automationIcon, darkMatterIcon, colliderIcon, bigBangIcon, universeIcon, voidIcon, hadronsIcon, profileIcon, achievementsIcon, statsIcon, settingsIcon, skinsIcon};
+        javafx.scene.Node[] graphics = {particlesIcon, atomsTabIcon, automationIcon, darkMatterIcon, colliderIcon, bigBangIcon, universeIcon, voidIcon, hadronsIcon, profileIcon, achievementsIcon, statsIcon, settingsIcon, skinsIcon, raceIcon};
         for (int i = 0; i < tabButtons.length; i++) {
             tabButtons[i].setGraphic(icons ? graphics[i] : null);
             tabButtons[i].setContentDisplay(dots ? javafx.scene.control.ContentDisplay.GRAPHIC_ONLY : javafx.scene.control.ContentDisplay.LEFT);
@@ -578,7 +582,7 @@ public abstract class GameAppTabs extends GameAppWindow {
         return switch (tab) {
             case PARTICLES, ATOMS, DARK_MATTER, BIG_BANG, UNIVERSE, VOID, HADRONS -> TabRole.ACT;
             case AUTOMATION, COLLIDER -> TabRole.SIDE;
-            case PROFILE, ACHIEVEMENTS, STATS, SETTINGS, SKINS -> TabRole.META;
+            case PROFILE, ACHIEVEMENTS, STATS, SETTINGS, SKINS, RACE -> TabRole.META;
         };
     }
 
@@ -598,6 +602,7 @@ public abstract class GameAppTabs extends GameAppWindow {
             case STATS -> statsIcon;
             case SETTINGS -> settingsIcon;
             case SKINS -> skinsIcon;
+            case RACE -> raceIcon;
         };
     }
 

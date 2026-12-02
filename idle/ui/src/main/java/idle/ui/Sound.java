@@ -335,6 +335,8 @@ final class Sound extends SoundSamples {
     ExecutorService player;
     /** Où partent les échantillons : la sortie audio, ou un relevé pour les essais. */
     Consumer<Pcm> sink = this::output;
+    /** La sortie unique des bruitages (version 0.331). */
+    private final SoundMixer mixer = new SoundMixer();
 
     /** Le son d'une annonce, ou {@code null} si elle n'en a pas. */
     static Cue cueOf(String text) {
@@ -650,6 +652,11 @@ final class Sound extends SoundSamples {
     static final long RETRY_MILLIS = 30;
 
     private void output(Pcm pcm) {
+        // Version 0.331 : d'abord la sortie unique où les sons se mêlent ; une ligne par son seulement si elle est refusée.
+        if (mixer.add(pcm.bytes(), pcm.stereo())) {
+            failures = 0;
+            return;
+        }
         for (int attempt = 0; attempt < 2; attempt++) {
             if (attempt > 0) {
                 try {

@@ -87,7 +87,7 @@ final class PurchasesPane extends VBox {
         if (writtenAt != 0 && now - writtenAt < EVERY_NANOS) return;
         writtenAt = now;
         shown.clear();
-        next.setText(nextStep(pace));
+        next.setText(idle.ui.common.Lang.tr(nextStep(pace)));
         shown.add(next.getText());
 
         best.getChildren().clear();

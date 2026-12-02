@@ -502,7 +502,7 @@ public abstract class SpaceViewBase extends Canvas {
         g.setFill(TEXT);
         g.setFont(Font.font(11));
         g.setTextAlign(TextAlignment.LEFT);
-        g.fillText(title, 10, 19);
+        g.fillText(idle.ui.common.Lang.tr(title), 10, 19);
     }
 
     /** Vrai si la vue montre la galaxie, ou la montrera dès qu'elle sera formée. */

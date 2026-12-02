@@ -134,11 +134,11 @@ public final class DimensionWindow extends DimensionWindowTexts {
         // Le miroir rejoue son motif à l'entrée, s'il attend encore sa reproduction : on l'entend avant de le refaire.
         if (dimension == Dimension.MIRROR) game.showMirrorPattern();
         view.setFreeCamera(freeCamera.getAsBoolean());
-        title.setText("Dimension " + dimension.number() + " : " + dimension.label());
+        title.setText(idle.ui.common.Lang.tr("Dimension " + dimension.number() + " : " + dimension.label()));
         held.clear();
         loopKeysHeld.clear();
         game.setPlaneInput(0, 0);
-        line.setText(switch (dimension) {
+        line.setText(idle.ui.common.Lang.tr(switch (dimension) {
             case LINE -> dimension.line() + " Chaque trait que touche la boule donne des segments.";
             case PLANE -> dimension.line() + " Chaque éclat ramassé donne des facettes, propres à cette dimension.";
             case VOLUME -> dimension.line() + " Plongez dans le cube : chaque boule cueillie de son centre donne des sphères.";
@@ -163,7 +163,7 @@ public final class DimensionWindow extends DimensionWindowTexts {
             default -> dimension.line() + (dimension == Dimension.DURATION && game.isDurationOpen()
                     ? " Tenez le bouton du milieu : plus les spirales vont loin vers le centre, plus elles donnent d'instants."
                     : " Il n'y a rien à y faire pour l'instant.");
-        });
+        }));
         setVisible(true);
         refresh();
     }

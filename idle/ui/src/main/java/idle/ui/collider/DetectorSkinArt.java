@@ -404,7 +404,7 @@ final class DetectorSkinArt {
                 g.fillOval(x - w * 0.3, y - h * 0.35, w * 0.22, h * 0.3);
                 g.setFill(Webs.C_060B14);
                 g.setFont(Font.font(size * 0.55));
-                g.fillText(symbol, x, y + size * 0.2);
+                g.fillText(idle.ui.common.Lang.tr(symbol), x, y + size * 0.2);
             }
             case QUARK_FLIGHT_BUTTERFLIES -> {
                 double flap = 0.35 + 0.65 * Math.abs(Math.sin(time * 9));
@@ -421,7 +421,7 @@ final class DetectorSkinArt {
                 g.fillOval(x - 1.5, y - h, 3, h * 1.8);
                 g.setFill(Color.WHITE);
                 g.setFont(Font.font("System", FontWeight.BOLD, size * 0.4));
-                g.fillText(symbol, x, y + size * 0.15);
+                g.fillText(idle.ui.common.Lang.tr(symbol), x, y + size * 0.15);
             }
             default -> {
                 double s = size * 1.1;
@@ -434,17 +434,17 @@ final class DetectorSkinArt {
                 g.strokeRoundRect(x - s / 2, y - s / 2, s, s, 2, 2);
                 g.setFill(TILE_INK);
                 g.setFont(TILE_LETTER);
-                g.fillText(symbol.toUpperCase(Locale.ROOT), x - 1, y + 4);
+                g.fillText(idle.ui.common.Lang.tr(symbol.toUpperCase(Locale.ROOT)), x - 1, y + 4);
                 g.setFont(TILE_VALUE);
                 g.setTextAlign(TextAlignment.RIGHT);
-                g.fillText(String.valueOf(scrabbleValue(symbol)), x + s / 2 - 1.5, y + s / 2 - 1.5);
+                g.fillText(idle.ui.common.Lang.tr(String.valueOf(scrabbleValue(symbol))), x + s / 2 - 1.5, y + s / 2 - 1.5);
                 g.setTextAlign(TextAlignment.CENTER);
             }
         }
         if (count != null) {
             g.setFill(color);
             g.setFont(Font.font(12));
-            g.fillText(count, x + size * 0.9, y - size * 0.4);
+            g.fillText(idle.ui.common.Lang.tr(count), x + size * 0.9, y - size * 0.4);
         }
         g.setTextAlign(TextAlignment.LEFT);
     }

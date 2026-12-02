@@ -184,8 +184,8 @@ final class TestPanel extends HBox {
             for (Tool tool : tools) if (tool.section() == section && tool.matches(wanted)) shown.add(tool);
             if (searching && shown.isEmpty()) continue;
             boolean open = searching || isUnfolded(section);
-            heads.get(section).setText((open ? "▾ " : "▸ ") + section.title + (section == tabSection ? "  (onglet affiché)" : "")
-                    + "  · " + shown.size());
+            heads.get(section).setText(idle.ui.common.Lang.tr((open ? "▾ " : "▸ ") + section.title + (section == tabSection ? "  (onglet affiché)" : "")
+                    + "  · " + shown.size()));
             FlowPane line = lines.get(section);
             line.getChildren().clear();
             if (open) for (Tool tool : shown) line.getChildren().add(button(tool));
@@ -245,10 +245,10 @@ final class TestPanel extends HBox {
     /** Le facteur du temps choisi : 1 = vitesse normale, 0 = figé. */
     double timeFactor() { return SPEEDS[speed]; }
 
-    void note(String text) { note.setText(text); }
+    void note(String text) { note.setText(idle.ui.common.Lang.tr(text)); }
 
     private void refreshBots() {
-        liveBot.setText(bots.live() ? "En direct : en marche" : "En direct : coupé");
+        liveBot.setText(idle.ui.common.Lang.tr(bots.live() ? "En direct : en marche" : "En direct : coupé"));
         liveBot.setStyle(bots.live() ? ON_STYLE : TOOL_STYLE);
         if (!BotBridge.available()) note("Les bots ne sont pas là : lancez le jeu avec le module « bots » (runTest l'ajoute).");
     }
@@ -256,11 +256,11 @@ final class TestPanel extends HBox {
     /** Le résumé de la partie, sous la recherche. */
     void refresh() {
         GameState state = game.state();
-        status.setText("jeu " + Format.duration(state.timePlayed()) + "  |  partie " + Format.duration(game.stats().runTime())
+        status.setText(idle.ui.common.Lang.tr("jeu " + Format.duration(state.timePlayed()) + "  |  partie " + Format.duration(game.stats().runTime())
                 + "  |  " + state.explosions() + (state.explosions() > 1 ? " explosions" : " explosion")
                 + (game.bigBangs() > 0 ? "  |  " + game.bigBangs() + " Big Bang" + (game.bigBangs() > 1 ? "s" : "") : "")
                 + (game.universes() > 0 ? "  |  " + game.universes() + " univers, " + game.dimensionsUnlocked() + " dimension(s)" : "")
-                + (bots.isFastForwarding() ? "  |  avance rapide en cours" : ""));
+                + (bots.isFastForwarding() ? "  |  avance rapide en cours" : "")));
     }
 
     /** Les bots et l'avance rapide, partagés avec la bande des dimensions. */

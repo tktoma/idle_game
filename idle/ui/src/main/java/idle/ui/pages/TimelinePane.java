@@ -134,7 +134,7 @@ final class TimelinePane extends VBox {
             first = false;
             shown.add(title + " : " + phases(r));
         }
-        current.setText(currentText(stats, played));
+        current.setText(idle.ui.common.Lang.tr(currentText(stats, played)));
         current.setVisible(!current.getText().isEmpty());
         current.setManaged(current.isVisible());
         if (current.isVisible()) shown.add(current.getText());
@@ -153,9 +153,9 @@ final class TimelinePane extends VBox {
             dimensions.getChildren().add(line("Aucune dimension ouverte : la première s'ouvre avec le premier univers formé.", StatsPageBase.NAME_STYLE));
         }
 
-        seed.setText(seedText(stats));
+        seed.setText(idle.ui.common.Lang.tr(seedText(stats)));
         shown.add(seed.getText());
-        finale.setText(finaleText(stats, played));
+        finale.setText(idle.ui.common.Lang.tr(finaleText(stats, played)));
         shown.add(finale.getText());
     }
 
@@ -182,11 +182,11 @@ final class TimelinePane extends VBox {
             piece.setMinSize(width, 12);
             piece.setMaxSize(width, 12);
             piece.setStyle("-fx-background-color: " + PHASE_COLORS.get(i) + ";");
-            Tooltip.install(piece, new Tooltip(GameStats.UniverseRecord.PHASES.get(i) + " : " + span(p[i])));
+            Tooltip.install(piece, new Tooltip(idle.ui.common.Lang.tr(GameStats.UniverseRecord.PHASES.get(i) + " : " + span(p[i]))));
             bar.getChildren().add(piece);
         }
         Label name = line(title, StatsPageBase.VALUE_STYLE);
-        Tooltip.install(name, new Tooltip(phases(r)));
+        Tooltip.install(name, new Tooltip(idle.ui.common.Lang.tr(phases(r))));
         return new VBox(2, name, bar);
     }
 

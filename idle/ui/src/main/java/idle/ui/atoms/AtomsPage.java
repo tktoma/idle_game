@@ -134,7 +134,7 @@ public final class AtomsPage extends VBox {
         for (Upgrade upgrade : game.upgrades(Resource.ATOMS)) {
             Card card = new Card(GameApp.ATOMS_COLOR);
             card.setOnAction(() -> {
-                game.buy(upgrade.id(), amount());
+                settings.buyAmount().buy(game, upgrade.id());
                 refresh();
             });
             upgradeCards.put(upgrade, card);
@@ -151,9 +151,6 @@ public final class AtomsPage extends VBox {
     }
 
     /** Affiche une sous-page : 0 = atome, 1 = améliorations, 2 = tableau périodique. */
-    /** Niveaux demandés à chaque clic : la quantité choisie (par un, par dix ou « max » ; d'office depuis la 0.307). */
-    private int amount() { return settings.buyAmount().count(); }
-
     /** Passe à la sous-page suivante ou précédente, en boucle ; le tableau périodique seulement s'il est ouvert. */
     public void step(int direction) {
         int count = game.isPeriodicTableUnlocked() ? 3 : 2;
@@ -220,23 +217,23 @@ public final class AtomsPage extends VBox {
         if (selected == 1) {
             amountRow.paint(settings.buyAmount(), GameApp.ATOMS_COLOR);
             String hint = Detail.only("La quantité choisie vaut aussi pour les améliorations payées en particules.");
-            amountHint.setText(hint);
+            amountHint.setText(idle.ui.common.Lang.tr(hint));
             amountHint.setVisible(!hint.isEmpty());
             amountHint.setManaged(!hint.isEmpty());
             upgradeCards.forEach(this::show);
         }
         if (selected != 0) return;
-        orbsLabel.setText(orbs + " / " + AtomModelView.MAX_ORBS + (orbs > 1 ? " orbes" : " orbe")
+        orbsLabel.setText(idle.ui.common.Lang.tr(orbs + " / " + AtomModelView.MAX_ORBS + (orbs > 1 ? " orbes" : " orbe")
                 + (atomView.copies() > 0 ? ", et " + atomView.copies() + (atomView.copies() > 1 ? " copies" : " copie")
                         + " de l'atome autour" + (atomView.copies() == AtomModelView.MAX_COPIES ? " (pas plus)" : "") : "")
                 + "   |   " + Format.count(created) + (created.gt(BigNum.ONE) ? " atomes créés" : " atome créé")
-                + " depuis le début");
-        hintLabel.setText(game.isAtomCapReached() ? (tableUnlocked && !game.isPeriodicTableComplete()
+                + " depuis le début"));
+        hintLabel.setText(idle.ui.common.Lang.tr(game.isAtomCapReached() ? (tableUnlocked && !game.isPeriodicTableComplete()
                         ? "Maximum atteint : dépensez des atomes ou synthétisez un élément."
                         : "Maximum atteint : dépensez des atomes pour fusionner de nouveau.")
                 : tableUnlocked ? Detail.only("Fusionnez les générateurs pour créer un atome de plus.")
                 : "Automatisation et tableau périodique à " + Format.count(Game.UNLOCK_TOTAL_ATOMS)
-                        + " atomes créés (vous : " + Format.count(created) + ")");
+                        + " atomes créés (vous : " + Format.count(created) + ")"));
     }
 
     /** Remplit la carte d'une amélioration : niveau, valeur actuelle, effet, prix, fusions restantes. */
@@ -252,9 +249,9 @@ public final class AtomsPage extends VBox {
             return;
         }
         // Ce que le clic achèterait : la quantité choisie, ramenée à ce qui est à portée, un niveau au moins.
-        int count = Math.max(1, game.affordableLevels(id, amount()));
+        int count = settings.buyAmount().levels(game, id);
         BigNum cost = game.costOf(id, count);
-        card.show(game.canBuy(id) ? Card.State.READY : level > 0 ? Card.State.STARTED : Card.State.WAITING,
+        card.show(settings.buyAmount().affordable(game, id) ? Card.State.READY : level > 0 ? Card.State.STARTED : Card.State.WAITING,
                 corner, mark, upgrade.name(), brief(upgrade), describe(upgrade),
                 (count > 1 ? "×" + count + " pour " : "") + Format.count(cost) + (cost.gt(BigNum.ONE) ? " atomes" : " atome"),
                 remaining(cost));

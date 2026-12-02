@@ -416,7 +416,7 @@ class TroisiemeActeTest {
             Game game = newGame();
             assertEquals(GameStats.Step.FIRST_FUSION, game.nextStep());
             assertTrue(Double.isNaN(game.recordGap()));                // pas encore de record
-            game.state().setRecord(GameStats.Step.FIRST_FUSION.name(), 2000);
+            game.state().setRecord(Game.recordKey(1, GameStats.Step.FIRST_FUSION), 2000);
             game.state().setTimePlayed(1500);
             assertEquals(-500, game.recordGap(), 1e-9);                // en avance
             game.state().setTimePlayed(2600);

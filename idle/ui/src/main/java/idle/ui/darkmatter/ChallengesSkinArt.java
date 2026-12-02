@@ -106,7 +106,7 @@ final class ChallengesSkinArt {
         g.setFill(INK);
         g.setTextAlign(TextAlignment.CENTER);
         g.setFont(Font.font("Serif", FontWeight.BOLD, 9));
-        g.fillText(ROMAN[Math.min(index, ROMAN.length - 1)], w / 2, 10);
+        g.fillText(idle.ui.common.Lang.tr(ROMAN[Math.min(index, ROMAN.length - 1)]), w / 2, 10);
         motif(g, w / 2, h / 2, Math.min(w, h - 24) * 0.32, challenge, INK);
         g.setFont(Font.getDefault());
     }
@@ -129,7 +129,7 @@ final class ChallengesSkinArt {
         g.setFill(BROWN);
         g.setTextAlign(TextAlignment.CENTER);
         g.setFont(Font.font("Serif", FontWeight.BOLD, 9));
-        g.fillText("RECHERCHÉ", w / 2, 12, w - 8);
+        g.fillText(idle.ui.common.Lang.tr("RECHERCHÉ"), w / 2, 12, w - 8);
         // Le portrait : un buste dans un cadre, et le motif du défi en guise de visage.
         g.setStroke(BROWN);
         g.strokeRect(w / 2 - 14, 16, 28, h - 22);
@@ -146,7 +146,7 @@ final class ChallengesSkinArt {
             g.strokeRect(-24, -7, 48, 14);
             g.setFill(STAMP);
             g.setFont(Font.font("Serif", FontWeight.BOLD, 9));
-            g.fillText("CAPTURÉ", 0, 3.5);
+            g.fillText(idle.ui.common.Lang.tr("CAPTURÉ"), 0, 3.5);
             g.restore();
         }
         g.setFont(Font.getDefault());

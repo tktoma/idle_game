@@ -460,14 +460,14 @@ public final class DarkMatterView extends Canvas {
         double diagonal = radius * Math.sqrt(0.5);
         if (top > 12) {
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText(text, cx, top);
+            g.fillText(idle.ui.common.Lang.tr(text), cx, top);
         } else if (cy - diagonal - 5 > 12) {
             g.setTextAlign(TextAlignment.LEFT);
-            g.fillText(text, cx + diagonal + 5, cy - diagonal - 5);
+            g.fillText(idle.ui.common.Lang.tr(text), cx + diagonal + 5, cy - diagonal - 5);
         } else if (cx + radius + 6 + LABEL_ROOM < getWidth()) {
             // Fenêtre large et basse : seul le côté du cercle est visible, le texte se met à sa droite.
             g.setTextAlign(TextAlignment.LEFT);
-            g.fillText(text, cx + radius + 6, cy + 4);
+            g.fillText(idle.ui.common.Lang.tr(text), cx + radius + 6, cy + 4);
         }
     }
 
@@ -495,7 +495,7 @@ public final class DarkMatterView extends Canvas {
         g.strokeLine(x + length, y - 5, x + length, y + 5);
         g.setFill(TEXT);
         g.setTextAlign(TextAlignment.LEFT);
-        g.fillText(Format.length(BigNum.pow10(logLength)), x, y - 9);
+        g.fillText(idle.ui.common.Lang.tr(Format.length(BigNum.pow10(logLength))), x, y - 9);
     }
 
     /** Les couleurs écrites en clair dans le dessin, lues une fois (version 0.295 : avant, relues à chaque image). */

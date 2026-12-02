@@ -74,10 +74,10 @@ public final class ColliderPane extends VBox {
         setAlignment(Pos.TOP_CENTER);
         setPadding(new Insets(10, 0, 10, 0));
 
-        intro.setText("Les faisceaux croisés donnent l'énergie ; chacun des huit générateurs produit le précédent. "
+        intro.setText(idle.ui.common.Lang.tr("Les faisceaux croisés donnent l'énergie ; chacun des huit générateurs produit le précédent. "
                 + "À chaque croisement des faisceaux, une chance de collision : elle donne un quark. Un clic au moment du "
                 + "croisement capte trois secondes de production et assure une collision au butin doublé. L'énergie et les "
-                + "quarks paient la chaîne, qui renforce le reste du jeu ; l'énergie produite ouvre les deux trous noirs.");
+                + "quarks paient la chaîne, qui renforce le reste du jeu ; l'énergie produite ouvre les deux trous noirs."));
         note(intro, "#8fa3b8");
 
         flavorsTitle.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #cfe8ff;");
@@ -242,19 +242,19 @@ public final class ColliderPane extends VBox {
             if (!shown) continue;
             double amount = game.state().colliderGenerators(generator);
             int bought = game.state().colliderGeneratorsBought(generator);
-            generatorNames.get(generator).setText((generator.ordinal() + 1) + ". " + generator.label() + " : "
-                    + energy(amount) + (bought > 0 && Math.floor(amount) > bought ? " (" + whole(bought) + " achetés)" : ""));
+            generatorNames.get(generator).setText(idle.ui.common.Lang.tr((generator.ordinal() + 1) + ". " + generator.label() + " : "
+                    + energy(amount) + (bought > 0 && Math.floor(amount) > bought ? " (" + whole(bought) + " achetés)" : "")));
             ColliderGenerator previous = generator.previous();
-            generatorOutputs.get(generator).setText(previous == null ? "+" + energy(game.colliderEnergyPerSecond()) + " énergie/s"
-                    : "+" + rate(game.colliderGeneratorOutput(generator)) + " " + shortLabel(previous) + "/s");
+            generatorOutputs.get(generator).setText(idle.ui.common.Lang.tr(previous == null ? "+" + energy(game.colliderEnergyPerSecond()) + " énergie/s"
+                    : "+" + rate(game.colliderGeneratorOutput(generator)) + " " + shortLabel(previous) + "/s"));
             Button buy = generatorBuys.get(generator);
-            buy.setText(open ? "Acheter : " + energy(game.colliderGeneratorCost(generator)) : "Après le précédent");
+            buy.setText(idle.ui.common.Lang.tr(open ? "Acheter : " + energy(game.colliderGeneratorCost(generator)) : "Après le précédent"));
             buy.setDisable(!game.canBuyColliderGenerator(generator));
             generatorMaxes.get(generator).setDisable(!game.canBuyColliderGenerator(generator));
             ColliderUpgrade automation = ColliderUpgrade.automationOf(generator);
-            generatorAutos.get(generator).setText(game.colliderUpgradeLevel(automation) == 0 ? ""
+            generatorAutos.get(generator).setText(idle.ui.common.Lang.tr(game.colliderUpgradeLevel(automation) == 0 ? ""
                     : game.isColliderAutomationRunning(automation) ? "auto"
-                    : game.state().isColliderPaused(automation) ? "auto (pause)" : "auto (tout est coupé)");
+                    : game.state().isColliderPaused(automation) ? "auto (pause)" : "auto (tout est coupé)"));
         }
     }
 
@@ -267,9 +267,9 @@ public final class ColliderPane extends VBox {
     /** Les saveurs : leur part des collisions si elles sont ouvertes, sinon ce qui les ouvre. */
     private void refreshFlavors() {
         boolean collisions = game.isCollisionsUnlocked();
-        flavorsTitle.setText(collisions ? "Ce que peut donner une collision"
+        flavorsTitle.setText(idle.ui.common.Lang.tr(collisions ? "Ce que peut donner une collision"
                 : Detail.shown() ? "Pas encore de collisions : elles s'ouvrent dans « Améliorations », avec le huitième générateur"
-                : "Pas encore de collisions");
+                : "Pas encore de collisions"));
         flavors.setVisible(collisions);
         flavors.setManaged(collisions);
         boolean nextShown = false;
@@ -284,12 +284,12 @@ public final class ColliderPane extends VBox {
             String color = quarkColor(quark);
             if (open) {
                 double share = game.quarkShare(quark) * 100;
-                label.setText(quark.symbol() + "  " + quark.label() + " : " + (share >= 1 ? Math.round(share) : String.valueOf(Math.round(share * 10) / 10.0)) + " %");
+                label.setText(idle.ui.common.Lang.tr(quark.symbol() + "  " + quark.label() + " : " + (share >= 1 ? Math.round(share) : String.valueOf(Math.round(share * 10) / 10.0)) + " %"));
                 label.setStyle("-fx-font-size: 12px; -fx-padding: 3 10; -fx-background-radius: 10; -fx-border-radius: 10;"
                         + " -fx-text-fill: " + color + "; -fx-border-color: " + color + "; -fx-background-color: #101c2b;");
             } else {
                 CollisionTier tier = CollisionTier.of(quark);
-                label.setText(quark.symbol() + "  " + quark.label() + (Detail.shown() ? " : il faut " + opening(tier) : " : fermé"));
+                label.setText(idle.ui.common.Lang.tr(quark.symbol() + "  " + quark.label() + (Detail.shown() ? " : il faut " + opening(tier) : " : fermé")));
                 label.setStyle("-fx-font-size: 12px; -fx-padding: 3 10; -fx-background-radius: 10; -fx-border-radius: 10;"
                         + " -fx-text-fill: #6f8296; -fx-border-color: #2c3a4c; -fx-border-style: dashed; -fx-background-color: transparent;");
             }
@@ -322,34 +322,34 @@ public final class ColliderPane extends VBox {
         if (section == ENERGY) {
             refreshGenerators();
             refreshFlavors();
-            quarksLabel.setText(quarksText());
+            quarksLabel.setText(idle.ui.common.Lang.tr(quarksText()));
             topButton.setVisible(game.hasTop());
             topButton.setManaged(game.hasTop());
             if (game.hasTop()) {
-                topButton.setText(Detail.shown()
+                topButton.setText(idle.ui.common.Lang.tr(Detail.shown()
                         ? "Quark top ! Le lancer dans les générateurs : particules ×" + (int) Game.OVERHEAT_FACTOR
                                 + " pendant " + Format.wait(game.overheatSeconds()) + " (il se désintègre dans " + Format.wait(game.topLeft()) + ")"
-                        : "Quark top ! Particules ×" + (int) Game.OVERHEAT_FACTOR + " (encore " + Format.wait(game.topLeft()) + ")");
+                        : "Quark top ! Particules ×" + (int) Game.OVERHEAT_FACTOR + " (encore " + Format.wait(game.topLeft()) + ")"));
             }
             boolean overheat = game.overheatLeft() > 0;
             overheatLabel.setVisible(overheat);
             overheatLabel.setManaged(overheat);
-            if (overheat) overheatLabel.setText("Surchauffe : particules ×" + (int) Game.OVERHEAT_FACTOR + ", encore " + Format.wait(game.overheatLeft()));
+            if (overheat) overheatLabel.setText(idle.ui.common.Lang.tr("Surchauffe : particules ×" + (int) Game.OVERHEAT_FACTOR + ", encore " + Format.wait(game.overheatLeft())));
             boolean hint = !game.isColliderUpgradesUnlocked();
             upgradesHint.setVisible(hint);
             upgradesHint.setManaged(hint);
-            upgradesHint.setText(Detail.shown() ? "Avec le huitième générateur, le collisionneur de Planck, s'ouvrent les améliorations du collisionneur."
-                    : "Améliorations : au huitième générateur");
+            upgradesHint.setText(idle.ui.common.Lang.tr(Detail.shown() ? "Avec le huitième générateur, le collisionneur de Planck, s'ouvrent les améliorations du collisionneur."
+                    : "Améliorations : au huitième générateur"));
         }
         if (section == CHAIN) {
-            quarksOnChain.setText(quarksText());
+            quarksOnChain.setText(idle.ui.common.Lang.tr(quarksText()));
             refreshUpgrades();
             boolean chain = upgradeTitles.get(ColliderUpgrade.Section.CHAIN).isManaged();
             chainNote.setVisible(!chain);
             chainNote.setManaged(!chain);
-            chainNote.setText(Detail.shown() ? "La chaîne énergie → particules → atomes → matière noire → espace → molécules s'ouvre ici avec "
+            chainNote.setText(idle.ui.common.Lang.tr(Detail.shown() ? "La chaîne énergie → particules → atomes → matière noire → espace → molécules s'ouvre ici avec "
                     + "l'amélioration « Collisions », dans « Améliorations » (huitième générateur). Elle se paie en énergie et en quarks."
-                    : "La chaîne s'ouvre avec l'amélioration « Collisions »");
+                    : "La chaîne s'ouvre avec l'amélioration « Collisions »"));
         }
         if (section == UPGRADES) refreshUpgrades();
     }
@@ -399,8 +399,8 @@ public final class ColliderPane extends VBox {
         }
         upgradesLeft.setVisible(hidden > 0);
         upgradesLeft.setManaged(hidden > 0);
-        upgradesLeft.setText((hidden == 1 ? "Encore une amélioration cachée" : "Encore " + hidden + " améliorations cachées")
-                + (Detail.shown() ? " : chacune en ouvre d'autres." : ""));
+        upgradesLeft.setText(idle.ui.common.Lang.tr((hidden == 1 ? "Encore une amélioration cachée" : "Encore " + hidden + " améliorations cachées")
+                + (Detail.shown() ? " : chacune en ouvre d'autres." : "")));
     }
 
     /** Fait tourner les faisceaux : appelé à chaque image tant que la page est affichée. */

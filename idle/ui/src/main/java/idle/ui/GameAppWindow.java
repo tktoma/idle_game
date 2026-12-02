@@ -304,6 +304,180 @@ public abstract class GameAppWindow extends GameAppBase {
     }
 
     /**
+     * Version 0.326 : lance une course. La partie principale est écrite, puis mise de côté dans son fichier ; la course
+     * a le sien, et un petit fichier dit contre quels temps elle se court. Une partie neuve commence.
+     */
+    /** Ce que disent l'import et les points de reprise pendant une course (version 0.326). */
+    static final String RACE_REFUSAL = "Pendant une course, l'import et les points de reprise attendent : quittez la course "
+            + "(onglet Course) pour retrouver votre partie.";
+
+    void startRace(Race.Act from, long replaces) {
+        if (racePlan != null || !store.enabled()) return;
+        // Version 0.329 : une course depuis un acte part de la sauvegarde de son meilleur temps, relue avant tout.
+        String snapshot = from == null ? null : readRaceSave(store.raceActFile(from), from);
+        if (from != null && snapshot == null) return;
+        beginRace(snapshot, Race.start(game, System.currentTimeMillis(), from).replacing(replaces), from == null
+                ? "La course commence : votre partie est mise de côté, intacte."
+                : "La course commence à " + from.label() + ", au chrono de son meilleur temps : votre partie est mise de côté, intacte.");
+    }
+
+    /** Version 0.333 : continue une course de l'historique, de là où elle a été quittée, contre ses temps à battre d'alors. */
+    void continueRace(Race.Run run) {
+        if (racePlan != null || !store.enabled()) return;
+        String snapshot = readRaceSave(store.raceRunFolder(run.startedAt()).resolve(Race.END_SAVE), null);
+        if (snapshot == null) return;
+        // Version 0.335 : ses temps à battre de chaque univers, gardés dans son dossier ; une course de la 0.333 n'a que
+        // ceux de son tableau, comptés pour l'univers d'où elle est partie.
+        java.nio.file.Path folder = store.raceRunFolder(run.startedAt());
+        Race.Plan kept = Race.load(folder.resolve(Race.RUN_PLAN));
+        java.util.Map<String, Double> targets = kept != null ? kept.targets()
+                : Race.targets(run, run.from() == null ? 1 : run.from().universe());
+        Race.Plan plan = new Race.Plan(targets, System.currentTimeMillis(), run.from(), run.startedAt());
+        beginRace(snapshot, plan, "La course reprend où vous l'aviez quittée, chrono compris : votre partie est mise de côté, intacte.");
+    }
+
+    /** Version 0.333 : une course nouvelle, depuis la partie qu'une course de l'historique a gardée à cet acte. */
+    void resumeRace(Race.Run run, Race.Act act, long replaces) {
+        if (racePlan != null || !store.enabled()) return;
+        String snapshot = readRaceSave(Race.actSave(store.raceRunFolder(run.startedAt()), act), act);
+        if (snapshot == null) return;
+        beginRace(snapshot, Race.start(game, System.currentTimeMillis(), act).replacing(replaces), "La course commence à " + act.label()
+                + ", au chrono de cette course-là : votre partie est mise de côté, intacte.");
+    }
+
+    /** Version 0.333 : efface une course de l'historique, et ses parties gardées. Pas pendant une course. */
+    void deleteRace(Race.Run run) {
+        if (racePlan != null || !store.enabled()) return;
+        if (Race.forgetRun(store.raceLogFile(), store.raceRunsFolder(), run.startedAt())) toasts.show("Course effacée.", RacePage.COLOR);
+        else toasts.show("La course n'a pas pu être effacée.", RacePage.COLOR);
+    }
+
+    /** Relit une partie gardée par la course et vérifie qu'elle se charge ; {@code null}, avec un message, sinon. */
+    private String readRaceSave(java.nio.file.Path file, Race.Act act) {
+        try {
+            String snapshot = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
+            SaveCodec.readInto(new Game(1L).state(), snapshot);
+            return snapshot;
+        } catch (java.io.IOException | SaveCodec.Unreadable | RuntimeException unreadable) {
+            toasts.show(act == null ? "La course n'a pas commencé : sa sauvegarde ne se relit pas."
+                    : "La course n'a pas commencé : la sauvegarde de " + act.label() + " ne se relit pas.", RacePage.COLOR);
+            return null;
+        }
+    }
+
+    /**
+     * Le départ commun : la partie principale est écrite et mise de côté, la course a son fichier, puis la partie
+     * gardée ({@code snapshot}) est chargée, ou une partie neuve commence ({@code null}). L'acte d'où part une course
+     * nouvelle entre dans son dossier, d'où elle pourra être reprise.
+     */
+    private void beginRace(String snapshot, Race.Plan plan, String message) {
+        if (!store.save(game)) {
+            toasts.show("La course n'a pas commencé : la partie n'a pas pu s'écrire (" + store.problem() + ").", RacePage.COLOR);
+            return;
+        }
+        if (!Race.save(store.racePlanFile(), plan)) {
+            toasts.show("La course n'a pas commencé : son fichier n'a pas pu s'écrire.", RacePage.COLOR);
+            return;
+        }
+        racePlan = plan;
+        mainStore = store;
+        store = store.race();
+        store.erase();
+        if (snapshot == null) {
+            resetGame();
+        } else {
+            try {
+                SaveCodec.readInto(game.state(), snapshot);
+                game.restored();
+            } catch (SaveCodec.Unreadable unreadable) {
+                game.reset();
+                game.restored();
+            }
+            afterLoad();
+            save();
+        }
+        toasts.show(message, RacePage.COLOR);
+        noteRaceActsDone();
+        boolean continued = plan.id() != plan.startedAt();
+        if (!continued) {
+            Race.save(mainStore.raceRunFolder(plan.id()).resolve(Race.RUN_PLAN), plan);
+            keepRaceAct(plan.from() == null ? Race.Act.ZERO : plan.from(), game.state().timePlayed(), false);
+        }
+    }
+
+    /**
+     * Version 0.329 : un acte que la course vient d'atteindre. Sa partie entre dans le dossier de la course ; s'il l'est
+     * plus vite que jamais, elle est aussi gardée comme meilleur temps. Depuis la 0.333, chaque univers a ses actes, et
+     * l'acte 1 d'un univers s'ouvre à son début, après la formation du précédent.
+     */
+    void checkRaceActs() {
+        if (mainStore == null) return;
+        int universe = game.universes() + 1;
+        if (universe != raceUniverse) {
+            boolean next = universe > raceUniverse;
+            noteRaceActsDone();
+            if (next) keepRaceAct(new Race.Act(universe, 1), game.state().timePlayed(), true);
+        }
+        // « Recommencer de zéro » pendant la course : les actes repartent, et se gardent de nouveau.
+        raceActsDone.removeIf(step -> !game.state().stats().reachedThisUniverse(step));
+        for (idle.core.state.GameStats.Step step : Race.ACTS) {
+            if (raceActsDone.contains(step) || !game.state().stats().reachedThisUniverse(step)) continue;
+            raceActsDone.add(step);
+            keepRaceAct(Race.Act.of(universe, step), game.state().stats().reachedThisUniverseAt(step), true);
+        }
+    }
+
+    /** Garde la partie de cet instant pour cet acte, au chrono {@code seconds} : dans la course, et comme meilleur temps s'il l'est. */
+    private void keepRaceAct(Race.Act act, double seconds, boolean best) {
+        double at = Double.isNaN(seconds) ? 0 : Math.max(0, seconds);
+        String text = SaveCodec.write(game.state(), System.currentTimeMillis(), new SaveCodec.Meta("", Version.CURRENT));
+        Race.keepRunAct(mainStore.raceRunFolder(racePlan.id()), act, at, text);
+        if (best && !act.equals(Race.Act.ZERO) && Race.keepAct(mainStore.raceActsFile(), mainStore.raceActSave(act), act, at, text)) {
+            toasts.show("Meilleur temps à " + act.label() + " : " + Format.duration(at)
+                    + ". La partie de cet instant est gardée : une course pourra partir de là.", RacePage.COLOR);
+        }
+    }
+
+    /**
+     * Version 0.326 : quitte la course. Ses records battus passent dans la partie principale, qui est reprise de son
+     * fichier ; {@code absence} secondes y sont rejouées comme une absence (rien si le temps hors ligne est coupé).
+     */
+    void quitRace(double absence) {
+        if (racePlan == null || mainStore == null) return;
+        java.util.Map<String, Double> raceRecords = new java.util.HashMap<>(game.state().records());
+        // Version 0.329 : la course quittée entre dans l'historique, avec ses temps.
+        Race.Run run = Race.run(game, racePlan, System.currentTimeMillis());
+        store.save(game);
+        // Version 0.333 : la partie de la fin est gardée dans le dossier de la course, d'où elle pourra continuer.
+        Race.keepEnd(mainStore.raceRunFolder(racePlan.id()),
+                SaveCodec.write(game.state(), System.currentTimeMillis(), new SaveCodec.Meta("", Version.CURRENT)));
+        SaveStore race = store;
+        store = mainStore;
+        SaveStore.Loaded loaded = store.load(game);
+        if (!loaded.found()) {
+            // La partie principale ne se relit pas : la course reste, rien n'est perdu.
+            store = race;
+            toasts.show("La partie principale n'a pas pu être relue" + (loaded.notice().isEmpty() ? "" : " : " + loaded.notice())
+                    + " La course continue.", RacePage.COLOR);
+            return;
+        }
+        Race.beaten(raceRecords, game.state().records()).forEach(game.state()::setRecord);
+        if (!Race.remember(store.raceLogFile(), store.raceRunsFolder(), run, racePlan.replaces())) toasts.show("La course n'a pas pu entrer dans l'historique.", RacePage.COLOR);
+        race.erase();
+        Race.forget(store.racePlanFile());
+        racePlan = null;
+        mainStore = null;
+        afterLoad();
+        save();
+        if (absence > 0 && settings.offline()) {
+            idle.core.Absence away = new idle.core.Absence(game, absence);
+            if (!away.isDone() && !universePhase()) absencePane.open(away);
+        }
+        toasts.show("Retour à la partie principale.", RacePage.COLOR);
+        refresh();
+    }
+
+    /**
      * Les anciens onglets oublient ce qu'ils montraient : la partie vient de repartir de zéro, par
      * « Recommencer » ou par la formation de l'univers.
      */
@@ -329,9 +503,9 @@ public abstract class GameAppWindow extends GameAppBase {
         regimeButton.setVisible(regime);
         regimeButton.setManaged(regime);
         double left = game.state().regimeLeft(), rest = game.state().regimeRest();
-        regimeButton.setText(left > 0 ? "Régime rapide : +" + Math.round(Game.REGIME_GAIN * 100) + " % encore " + Format.wait(left)
+        regimeButton.setText(idle.ui.common.Lang.tr(left > 0 ? "Régime rapide : +" + Math.round(Game.REGIME_GAIN * 100) + " % encore " + Format.wait(left)
                 : rest > 0 ? "Régime : repos " + Format.wait(rest) : "Régime rapide : +" + Math.round(Game.REGIME_GAIN * 100) + " % pendant "
-                        + Math.round(Game.REGIME_SECONDS) + " s");
+                        + Math.round(Game.REGIME_SECONDS) + " s"));
         regimeButton.setDisable(left <= 0 && !game.canStartRegime());     // en cours : éclairé, pas grisé
         regimeButton.setStyle("-fx-font-size: 12px; -fx-padding: 4 12; -fx-cursor: hand; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + (left > 0 ? " -fx-text-fill: #0b0e14; -fx-background-color: " + PARTICLES_COLOR + ";"
@@ -341,7 +515,7 @@ public abstract class GameAppWindow extends GameAppBase {
         if (perfect) parts.add(game.perfectCycleMultiplier() > 1
                 ? "Cycle parfait : particules +" + Math.round(Game.PERFECT_GAIN * 100) + " % encore " + Format.wait(game.state().perfectLeft())
                 : "Cycle parfait : " + game.state().perfectStreak() + " / " + Game.PERFECT_FUSIONS + " fusions sans le plafond d'atomes");
-        secondLabel.setText(String.join("   |   ", parts));
+        secondLabel.setText(idle.ui.common.Lang.tr(String.join("   |   ", parts)));
     }
 
     /**
@@ -564,7 +738,7 @@ public abstract class GameAppWindow extends GameAppBase {
             }
             default -> {
                 Upgrade upgrade = upgradeActions.get(action);
-                if (upgrade != null) game.buy(upgrade.id(), settings.buyAmount().count());
+                if (upgrade != null) settings.buyAmount().buy(game, upgrade.id());
             }
         }
     }
@@ -607,6 +781,7 @@ public abstract class GameAppWindow extends GameAppBase {
 
         @Override
         public String pasteImport() {
+            if (racePlan != null) return RACE_REFUSAL;
             String text;
             try {
                 text = Clipboard.getSystemClipboard().getString();
@@ -625,6 +800,7 @@ public abstract class GameAppWindow extends GameAppBase {
 
         @Override
         public String previewImport() {
+            if (racePlan != null) return RACE_REFUSAL;
             String text;
             try {
                 text = Clipboard.getSystemClipboard().getString();
@@ -657,12 +833,14 @@ public abstract class GameAppWindow extends GameAppBase {
 
         @Override
         public String saveCheckpoint(int slot, String name) {
+            if (racePlan != null) return RACE_REFUSAL;
             if (!store.enabled()) return "Jeu lancé sans sauvegarde : aucun point ne s'écrit.";
             return store.saveCheckpoint(game, slot, name) ? "Point " + slot + " enregistré." : "Le point n'a pas pu s'écrire : " + store.checkpointProblem();
         }
 
         @Override
         public String loadCheckpoint(int slot) {
+            if (racePlan != null) return RACE_REFUSAL;
             try {
                 int dropped = store.loadCheckpoint(game, slot);
                 afterLoad();
@@ -686,12 +864,15 @@ public abstract class GameAppWindow extends GameAppBase {
             for (GameStats.Step step : GameStats.Step.values()) {
                 if (!Double.isNaN(game.recordOf(step))) known++;
             }
-            if (known == 0) return "Aucun record pour l'instant : le premier s'inscrit à la première fusion.";
+            if (known == 0) return "Aucun record dans l'univers " + game.universeNumber() + " pour l'instant : le premier s'inscrit à la première fusion.";
             GameStats.Step next = game.nextStep();
-            return known + (known > 1 ? " étapes ont un record" : " étape a un record")
+            return known + (known > 1 ? " étapes ont un record" : " étape a un record") + " dans l'univers " + game.universeNumber()
                     + (next == null || Double.isNaN(game.recordOf(next)) ? "."
                     : ". Prochaine : " + next.label() + ", " + Format.duration(game.recordOf(next)) + ".");
         }
+
+        @Override
+        public boolean racing() { return racePlan != null; }
 
         @Override
         public void clearRecords() {

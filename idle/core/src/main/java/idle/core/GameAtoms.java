@@ -564,24 +564,43 @@ public abstract class GameAtoms extends GameAutomationBuy {
      */
     public double runTimePlayed() { return state.timePlayed() - state.stats().universeStart(); }
 
-    /** Retient le temps de la partie comme record de cette étape s'il bat le précédent, ou s'il n'y en avait pas. */
+    /**
+     * Retient le temps de la partie comme record de cette étape s'il bat le précédent, ou s'il n'y en avait pas. Depuis
+     * la version 0.335, chaque univers a ses records : celui-ci compte pour l'univers en cours.
+     */
     void noteRecord(GameStats.Step step) {
         double time = runTimePlayed();
         if (Double.isNaN(time)) return;
-        Double best = state.records().get(step.name());
+        String key = recordKey(universeNumber(), step);
+        Double best = state.records().get(key);
         if (best == null || time < best) {
             // Un premier record n'est pas une nouvelle : il n'y avait rien à battre.
             if (best != null) newRecords.add(step);
-            state.setRecord(step.name(), time);
+            state.setRecord(key, time);
         }
     }
 
+    /** Version 0.335 : le numéro de l'univers en cours, à partir de 1 (celui qu'on construit avant la première formation). */
+    public int universeNumber() { return universes() + 1; }
+
     /**
-     * Le record d'une étape : le temps de partie le plus court auquel elle a été atteinte, toutes
-     * parties confondues, en secondes. {@code NaN} si elle ne l'a jamais été. La remise à zéro du
+     * Version 0.335 : le nom d'un record dans la sauvegarde, « u2.FIRST_FUSION » : l'étape, dans cet univers. Les
+     * sauvegardes d'avant n'avaient que l'étape ; elles la relisent dans l'univers où elles en sont
+     * ({@link idle.core.state.GameState}).
+     */
+    public static String recordKey(int universe, GameStats.Step step) { return idle.core.state.GameState.recordKey(universe, step.name()); }
+
+    /**
+     * Le record d'une étape dans l'univers en cours : le temps de partie le plus court auquel elle a été atteinte,
+     * toutes parties confondues, en secondes. {@code NaN} si elle ne l'a jamais été. La remise à zéro du
      * jeu garde les records : ce sont eux qu'on cherche à battre à la partie suivante.
      */
-    public double recordOf(GameStats.Step step) { return state.records().getOrDefault(step.name(), Double.NaN); }
+    public double recordOf(GameStats.Step step) { return recordOf(universeNumber(), step); }
+
+    /** Version 0.335 : le record d'une étape dans cet univers ({@code NaN} : aucun). */
+    public double recordOf(int universe, GameStats.Step step) {
+        return state.records().getOrDefault(recordKey(universe, step), Double.NaN);
+    }
 
     /** La prochaine étape datée que cette partie n'a pas encore atteinte, ou {@code null} quand elles le sont toutes. */
     public GameStats.Step nextStep() {

@@ -83,6 +83,7 @@ public final class PlanBar extends VBox {
             button.setStyle(BUTTON_STYLE + " -fx-text-fill: " + color + "; -fx-border-color: " + color + "88;");
         }
         slots.setFocusTraversable(false);
+        slots.setConverter(LangScene.converter());
         slots.setVisibleRowCount(GameState.PLAN_SLOTS);
         slots.setStyle("-fx-font-size: 12px;");
         slots.setOnAction(event -> {
@@ -159,13 +160,13 @@ public final class PlanBar extends VBox {
     }
 
     private void say(String text) {
-        note.setText(text);
+        note.setText(idle.ui.common.Lang.tr(text));
         refresh();
     }
 
     /** Recopie l'état du plan. */
     public void refresh() {
-        status.setText(plan.active() ? "Plan suivi : " + plan.progress() : "Aucun plan suivi.");
+        status.setText(idle.ui.common.Lang.tr(plan.active() ? "Plan suivi : " + plan.progress() : "Aucun plan suivi."));
         List<String> texts = new ArrayList<>();
         for (int i = 0; i < GameState.PLAN_SLOTS; i++) texts.add(slotText(i));
         if (!texts.equals(slots.getItems())) {

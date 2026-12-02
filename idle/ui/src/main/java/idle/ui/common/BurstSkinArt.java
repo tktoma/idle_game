@@ -283,7 +283,7 @@ final class BurstSkinArt {
         g.setFill(Webs.C_FFF6FB);
         g.setFont(Font.font("Arial", FontWeight.BOLD, radius * 0.45));
         g.setTextAlign(TextAlignment.CENTER);
-        g.fillText("BIG BANG", cx, cy + radius * 0.16);
+        g.fillText(idle.ui.common.Lang.tr("BIG BANG"), cx, cy + radius * 0.16);
         g.setTextAlign(TextAlignment.LEFT);
     }
 

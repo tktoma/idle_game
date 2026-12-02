@@ -217,13 +217,13 @@ public final class SeedView extends SeedViewDraw {
         measure.setFont(name);
         double width = measure.getLayoutBounds().getWidth();
         // Ce qu'elle fait, entre le nom et le prix : sur deux lignes quand elle est longue.
-        List<String> effect = effectLines(bubble.effect());
+        List<String> effect = effectLines(idle.ui.common.Lang.tr(bubble.effect()));
         measure.setFont(price);
         for (String line : effect) {
-            measure.setText(line);
+            measure.setText(idle.ui.common.Lang.tr(line));
             width = Math.max(width, measure.getLayoutBounds().getWidth());
         }
-        measure.setText(bubble.price());
+        measure.setText(idle.ui.common.Lang.tr(bubble.price()));
         width = Math.min(getWidth() - 8, Math.max(width, measure.getLayoutBounds().getWidth()) + 20);
         double height = 42 + 17 * effect.size();
         double x = Math.max(4, Math.min(getWidth() - width - 4, bubbleX[hovered] - width / 2));
@@ -239,16 +239,16 @@ public final class SeedView extends SeedViewDraw {
         g.setTextBaseline(VPos.TOP);
         g.setFont(name);
         g.setFill(Color.web("#e8fbff"));
-        g.fillText(bubble.name(), x + 10, y + 6);
+        g.fillText(idle.ui.common.Lang.tr(bubble.name()), x + 10, y + 6);
         g.setFont(price);
         g.setFill(Color.web("#c9dcff"));
-        for (int i = 0; i < effect.size(); i++) g.fillText(effect.get(i), x + 10, y + 23 + 17 * i);
+        for (int i = 0; i < effect.size(); i++) g.fillText(idle.ui.common.Lang.tr(effect.get(i)), x + 10, y + 23 + 17 * i);
         g.setFill(switch (bubble.state()) {
             case BUY, BOUGHT -> Color.web("#a8f0b0");
             case SHORT -> Color.web("#ffb48a");
             case CLOSED -> Color.web("#9aa3bd");
         });
-        g.fillText(bubble.price(), x + 10, y + 23 + 17 * effect.size());
+        g.fillText(idle.ui.common.Lang.tr(bubble.price()), x + 10, y + 23 + 17 * effect.size());
         g.restore();
     }
 

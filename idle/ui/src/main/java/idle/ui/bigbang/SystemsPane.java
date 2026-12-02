@@ -51,11 +51,11 @@ public final class SystemsPane extends VBox {
         this.changed = changed;
         setAlignment(Pos.TOP_CENTER);
         setPadding(new Insets(10, 0, 10, 0));
-        intro.setText("L'harmonie compte un point par planète bien placée (les telluriques — roche, lave, océan — près de "
+        intro.setText(idle.ui.common.Lang.tr("L'harmonie compte un point par planète bien placée (les telluriques — roche, lave, océan — près de "
                 + "l'étoile, les glacées et les gazeuses au loin), un par lune (une par planète au plus), un pour une étoile "
                 + "géante, et deux pour une planète océan dans la zone habitable d'un Soleil ou d'une naine rouge (orbites 2 et 3). "
                 + "Chaque point d'un système complet ajoute " + ElementText.percent(Game.SYSTEM_GAIN) + " à toutes les grandeurs. "
-                + "Tout se range et se défait librement : rien ne se perd.");
+                + "Tout se range et se défait librement : rien ne se perd."));
         Labels.note(intro, 760);
         Labels.centered(summary, "-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: " + COLOR + ";");
         summary.setMaxWidth(760);
@@ -99,7 +99,7 @@ public final class SystemsPane extends VBox {
     /** Une étape : faite (verte), en cours (dorée), ou à venir (grise). */
     private void step(int index, String text, boolean done, boolean current) {
         Label step = steps[index];
-        step.setText((done ? "✓ " : (index + 1) + ". ") + text);
+        step.setText(idle.ui.common.Lang.tr((done ? "✓ " : (index + 1) + ". ") + text));
         String color = done ? "#9be7a8" : current ? COLOR : "#6f8296";
         step.setStyle(STEP_STYLE + " -fx-text-fill: " + color + "; -fx-border-color: " + color + (done || current ? "" : "66")
                 + "; -fx-background-color: " + (current ? "#1c1a12" : "#0f151e") + ";");
@@ -112,9 +112,9 @@ public final class SystemsPane extends VBox {
         int complete = game.solarSystemsComplete();
         int harmony = 0;
         for (SolarSystem system : game.state().solarSystems()) if (game.isSystemComplete(system)) harmony += game.systemHarmony(system);
-        summary.setText("Systèmes complets : " + complete + " sur " + Game.SYSTEMS_FOR_GALAXY
+        summary.setText(idle.ui.common.Lang.tr("Systèmes complets : " + complete + " sur " + Game.SYSTEMS_FOR_GALAXY
                 + (complete >= Game.SYSTEMS_FOR_GALAXY ? ", la galaxie a ce qu'il lui faut" : " pour la galaxie")
-                + (harmony > 0 ? "\nHarmonie " + harmony + " : +" + ElementText.percent(harmony * Game.SYSTEM_GAIN) + " à toutes les grandeurs" : ""));
+                + (harmony > 0 ? "\nHarmonie " + harmony + " : +" + ElementText.percent(harmony * Game.SYSTEM_GAIN) + " à toutes les grandeurs" : "")));
         boolean founded = !game.state().solarSystems().isEmpty();
         boolean completed = complete > 0;
         boolean arranged = completed;
@@ -144,8 +144,8 @@ public final class SystemsPane extends VBox {
             stars.getChildren().add(button("Fonder autour de : " + game.body(star).name() + starNote(star), () -> game.foundSystem(star)));
         }
         boolean any = !freeStars.isEmpty();
-        foundTitle.setText(any ? "Étoiles mûres et libres :" : game.state().solarSystems().isEmpty()
-                ? "Il faut une étoile formée et mûre pour fonder un système : formez-en une dans « Astres »." : "Plus d'étoile libre : toutes ont leur système.");
+        foundTitle.setText(idle.ui.common.Lang.tr(any ? "Étoiles mûres et libres :" : game.state().solarSystems().isEmpty()
+                ? "Il faut une étoile formée et mûre pour fonder un système : formez-en une dans « Astres »." : "Plus d'étoile libre : toutes ont leur système."));
         stars.setVisible(any);
         stars.setManaged(any);
 
@@ -278,7 +278,7 @@ public final class SystemsPane extends VBox {
         return box;
     }
 
-    private static void tip(Button button, String text) { button.setTooltip(new Tooltip(text)); }
+    private static void tip(Button button, String text) { button.setTooltip(new Tooltip(idle.ui.common.Lang.tr(text))); }
 
     private Button button(String text, Runnable action) {
         Button button = new Button(text);

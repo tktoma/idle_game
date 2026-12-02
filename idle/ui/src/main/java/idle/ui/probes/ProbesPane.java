@@ -87,10 +87,10 @@ public final class ProbesPane extends VBox {
         setAlignment(Pos.TOP_CENTER);
         setPadding(new Insets(10, 0, 10, 0));
 
-        intro.setText("Une sonde part " + (int) (ProbeTrip.SHORT.seconds() / 60) + " minutes à " + (int) (ProbeTrip.NIGHT.seconds() / 3600) + " heures. Plus le voyage est long, plus son butin est riche par heure, "
+        intro.setText(idle.ui.common.Lang.tr("Une sonde part " + (int) (ProbeTrip.SHORT.seconds() / 60) + " minutes à " + (int) (ProbeTrip.NIGHT.seconds() / 3600) + " heures. Plus le voyage est long, plus son butin est riche par heure, "
                 + "et rien ne se perd si vous revenez tard : la sonde attend à destination. Un clic sur elle ouvre son "
                 + "butin, carte par carte, ou tout d'un coup ; elle rentre alors au hangar. Les sondes et leurs améliorations traversent le Big Bang. "
-                + "Pendant votre absence, une sonde arrivée vide son butin et repart pour le même voyage : rien à faire au retour.");
+                + "Pendant votre absence, une sonde arrivée vide son butin et repart pour le même voyage : rien à faire au retour."));
         note(intro, "#a8987f");
 
         lootBox.setAlignment(Pos.CENTER);
@@ -233,8 +233,8 @@ public final class ProbesPane extends VBox {
         boostLabel.setVisible(boost);
         boostLabel.setManaged(boost);
         if (boost) {
-            boostLabel.setText("Sursaut d'expansion : espace par seconde ×" + ElementText.number(Game.PROBE_BOOST_FACTOR)
-                    + ", encore " + Format.wait(game.state().probeBoostLeft()));
+            boostLabel.setText(idle.ui.common.Lang.tr("Sursaut d'expansion : espace par seconde ×" + ElementText.number(Game.PROBE_BOOST_FACTOR)
+                    + ", encore " + Format.wait(game.state().probeBoostLeft())));
         }
 
         List<Probe> probes = game.state().probes();
@@ -246,12 +246,12 @@ public final class ProbesPane extends VBox {
             label.setManaged(shown);
             if (!shown) continue;
             if (i >= probes.size()) {
-                label.setText("Sonde " + (i + 1) + " : au hangar, prête à partir");
+                label.setText(idle.ui.common.Lang.tr("Sonde " + (i + 1) + " : au hangar, prête à partir"));
             } else {
                 Probe probe = probes.get(i);
                 String where = probe.trip().isUrgent() ? "onde d'urgence chimique" : probe.destination().label();
-                label.setText(probe.landed() ? "Sonde " + (i + 1) + " : " + (probe.trip().isUrgent() ? "onde d'urgence revenue" : "arrivée à " + where)
-                        + ", son butin attend" : "Sonde " + (i + 1) + " : " + where + ", arrivée dans " + Format.wait(probe.left()));
+                label.setText(idle.ui.common.Lang.tr(probe.landed() ? "Sonde " + (i + 1) + " : " + (probe.trip().isUrgent() ? "onde d'urgence revenue" : "arrivée à " + where)
+                        + ", son butin attend" : "Sonde " + (i + 1) + " : " + where + ", arrivée dans " + Format.wait(probe.left())));
             }
         }
 
@@ -263,7 +263,7 @@ public final class ProbesPane extends VBox {
             button.setManaged(open);
             button.setStyle(chipStyle(where == destination));
         }
-        destinationNote.setText(destinationText(destination));
+        destinationNote.setText(idle.ui.common.Lang.tr(destinationText(destination)));
         boolean free = probes.size() < slots;
         boolean wave = game.isUrgentWaveUnlocked();
         urgent.setVisible(wave);
@@ -273,22 +273,22 @@ public final class ProbesPane extends VBox {
         if (wave) {
             int element = game.urgentElement();
             String symbol = element > 0 ? PeriodicTable.ELEMENTS.get(element - 1).symbol() : "";
-            urgent.setText(ProbeTrip.URGENT.label() + " : " + minutes(game.probeDuration(ProbeTrip.URGENT)) + ", "
-                    + (element > 0 ? "un lot de " + symbol : "rien à chercher"));
+            urgent.setText(idle.ui.common.Lang.tr(ProbeTrip.URGENT.label() + " : " + minutes(game.probeDuration(ProbeTrip.URGENT)) + ", "
+                    + (element > 0 ? "un lot de " + symbol : "rien à chercher")));
             urgent.setDisable(!game.canLaunchUrgentWave());
-            urgentNote.setText(element > 0 ? "L'onde ramène un petit lot de l'élément déjà découvert que l'astre visé demande le plus : "
+            urgentNote.setText(idle.ui.common.Lang.tr(element > 0 ? "L'onde ramène un petit lot de l'élément déjà découvert que l'astre visé demande le plus : "
                     + symbol + " en ce moment (celui du retour compte). Jamais un élément inconnu."
-                    : "L'onde ramène l'élément déjà découvert que l'astre visé demande le plus : il n'y en a pas en ce moment.");
+                    : "L'onde ramène l'élément déjà découvert que l'astre visé demande le plus : il n'y en a pas en ce moment."));
         }
         for (ProbeTrip trip : ProbeTrip.ordinary()) {
             Button button = tripButtons.get(trip);
-            button.setText(trip.label() + " : " + minutes(game.probeDuration(trip)) + ", "
-                    + game.probeRewardCount(trip) + " récompenses");
+            button.setText(idle.ui.common.Lang.tr(trip.label() + " : " + minutes(game.probeDuration(trip)) + ", "
+                    + game.probeRewardCount(trip) + " récompenses"));
             button.setDisable(!free);
         }
-        launchTitle.setText(free ? "Envoyer une sonde" : "Toutes les sondes sont en vol");
+        launchTitle.setText(idle.ui.common.Lang.tr(free ? "Envoyer une sonde" : "Toutes les sondes sont en vol"));
 
-        samplesLabel.setText("Échantillons : " + Format.whole(game.state().probeSamples()));
+        samplesLabel.setText(idle.ui.common.Lang.tr("Échantillons : " + Format.whole(game.state().probeSamples())));
         for (ProbeUpgrade upgrade : ProbeUpgrade.values()) {
             Card card = upgradeCards.get(upgrade);
             int level = game.state().probeUpgradeLevel(upgrade);

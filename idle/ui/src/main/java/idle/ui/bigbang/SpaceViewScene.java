@@ -415,8 +415,8 @@ public abstract class SpaceViewScene extends SpaceViewPacking {
         g.setFont(Font.font(11));
         g.setTextAlign(TextAlignment.LEFT);
         double grown = magnification();
-        g.fillText(following ? "Tout l'espace" : "Grossi " + (grown >= 10 ? String.valueOf(Math.round(grown))
-                : ElementText.number(Math.round(grown * 10) / 10.0)) + " fois", 10, h - 10);
+        g.fillText(idle.ui.common.Lang.tr(following ? "Tout l'espace" : "Grossi " + (grown >= 10 ? String.valueOf(Math.round(grown))
+                : ElementText.number(Math.round(grown * 10) / 10.0)) + " fois"), 10, h - 10);
     }
 
     /** Rayon d'un corps à l'écran, en pixels, à partir duquel il est redessiné net dans le gaz : plus petit, il n'est qu'un grain du nuage. */
@@ -505,7 +505,7 @@ public abstract class SpaceViewScene extends SpaceViewPacking {
             g.fillRoundRect(x - wide / 2, y - 0.8 * font, wide, 1.6 * font, 1.6 * font, 1.6 * font);
             g.setFill(pale ? VOID : BLOCK_EDGE);
             g.setFont(Font.font(font));
-            g.fillText(block.name(), x, y + 0.35 * font);
+            g.fillText(idle.ui.common.Lang.tr(block.name()), x, y + 0.35 * font);
         }
         g.setTextAlign(TextAlignment.LEFT);
     }
@@ -573,11 +573,11 @@ public abstract class SpaceViewScene extends SpaceViewPacking {
             g.setGlobalAlpha(1);
             g.setFill(BLOCK_EDGE);
             g.setFont(Font.font(font));
-            g.fillText(name, x, y + 0.35 * font);
+            g.fillText(idle.ui.common.Lang.tr(name), x, y + 0.35 * font);
             if (!made.isEmpty()) {
                 g.setFill(TEXT);
                 g.setFont(Font.font(small));
-                g.fillText(made, x, y + 0.95 * font + 1.15 * small);
+                g.fillText(idle.ui.common.Lang.tr(made), x, y + 0.95 * font + 1.15 * small);
             }
         }
         g.setTextAlign(TextAlignment.LEFT);
@@ -633,13 +633,13 @@ public abstract class SpaceViewScene extends SpaceViewPacking {
             g.fillOval(12, y - 6, 7, 7);
             g.setGlobalAlpha(1);
             g.setFill(TEXT);
-            g.fillText(swirled ? "Galaxie : " + sky.length + " astres" : "Astres : " + sky.length, 24, y);
+            g.fillText(idle.ui.common.Lang.tr(swirled ? "Galaxie : " + sky.length + " astres" : "Astres : " + sky.length), 24, y);
             y += 16;
         }
         if (formed > 0) {
             grain(g, BLOCK_EDGE, 14, y - 4, 5, 0.6, grainX, grainY);
             g.setFill(TEXT);
-            g.fillText("Assemblages : " + formed, 24, y);
+            g.fillText(idle.ui.common.Lang.tr("Assemblages : " + formed), 24, y);
             y += 16;
         }
         for (int place = 0; place < PLACES.length; place++) {
@@ -648,12 +648,12 @@ public abstract class SpaceViewScene extends SpaceViewPacking {
             g.setFill(placeColor(PLACES[place]));
             stateShape(g, PLACES[place], 14, y - 4);
             g.setFill(TEXT);
-            g.fillText(BigBangPage.placeTitle(PLACES[place]) + " : " + Format.count(BigNum.of(gathered[place])), 24, y);
+            g.fillText(idle.ui.common.Lang.tr(BigBangPage.placeTitle(PLACES[place]) + " : " + Format.count(BigNum.of(gathered[place]))), 24, y);
             y += 16;
         }
         if (perDot > 1) {
             g.setFill(TEXT);
-            g.fillText("1 point = " + perDot + " molécules", 10, y);
+            g.fillText(idle.ui.common.Lang.tr("1 point = " + perDot + " molécules"), 10, y);
         }
     }
 

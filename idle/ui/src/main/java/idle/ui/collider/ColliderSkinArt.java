@@ -77,7 +77,7 @@ final class ColliderSkinArt {
                     double x = (i * 0.754877666 % 1) * w;
                     double y = ((i * 0.569840291 + time * 0.05 * (1 + i % 3)) % 1) * h;
                     g.setGlobalAlpha(0.15 + 0.3 * (0.5 + 0.5 * Math.sin(time * 2 + i)));
-                    g.fillText(Math.sin(i * 7.3 + Math.floor(time)) > 0 ? "1" : "0", x, y);
+                    g.fillText(idle.ui.common.Lang.tr(Math.sin(i * 7.3 + Math.floor(time)) > 0 ? "1" : "0"), x, y);
                 }
             }
             default -> {
@@ -227,7 +227,7 @@ final class ColliderSkinArt {
         for (int k = 0; k < lanes; k++) {
             double d = -outer + k * laneWidth + laneWidth / 2;
             g.setGlobalAlpha(0.8);
-            g.fillText(String.valueOf(k + 1), sx + snx * d - 2, sy + sny * d + 2);
+            g.fillText(idle.ui.common.Lang.tr(String.valueOf(k + 1)), sx + snx * d - 2, sy + sny * d + 2);
         }
     }
 

@@ -279,21 +279,50 @@ class DeuxiemeUniversTest {
         assertTrue(game.explode());
         assertTrue(game.isChallengeCompleted(leak));
         assertEquals(11, game.completedChallenges());
-        game.state().setBangCalm(1800);
-        assertEquals(0.5, game.bigBangCalmRelief(), 1e-12, "une demi-heure : la moitié des ordres de grandeur");
-        assertEquals(game.bigBangs() == 0 ? Game.BIG_BANG_PARTICLES.log10() / 2 : Game.BIG_BANG_PARTICLES_LATER.log10() / 2,
-                game.bigBangParticles().log10(), 1e-6);
-        game.state().setBangCalm(Game.BIG_BANG_CALM_SECONDS);
-        assertEquals(1, game.bigBangParticles().toDouble(), 0, "une heure : une seule particule");
-        // Les achats des automatismes rompent aussi le calme, et la barre haute l'ignore.
+        // Version 0.320 : vingt minutes au lieu d'une heure ; 0.321 : 28 minutes à l'univers 2, 25 ensuite.
+        assertEquals(game.universes() <= 1 ? 28 * 60 : 25 * 60, game.bigBangCalmSeconds(), 0);
+        game.state().setBangCalm(game.bigBangCalmSeconds() / 2);
+        assertEquals(0.5, game.bigBangCalmRelief(), 1e-12, "la moitié du calme : la moitié des ordres de grandeur");
+        double full = game.bigBangs() != 0 ? Game.BIG_BANG_PARTICLES_LATER.log10()
+                : game.universes() == 1 ? 90000 : game.universes() == 2 ? 75000 : Game.BIG_BANG_PARTICLES.log10();
+        assertEquals(full / 2, game.bigBangParticles().log10(), 1e-6);
+        game.state().setBangCalm(game.bigBangCalmSeconds());
+        assertEquals(1, game.bigBangParticles().toDouble(), 0, "au bout du calme : une seule particule");
+        // Version 0.320 : les achats des automatismes et les explosions ne rompent plus le calme ; un achat du joueur, si.
+        game.state().setBangCalm(100);
         game.state().setParticles(BigNum.of(1, 100));
         game.state().setAutomationEnabled("auto_speed", true);
         game.state().addAutomation("auto_speed");
         game.tick(20);
-        assertTrue(game.state().bangCalm() < 20, "un achat d'automatisme rompt le calme (" + game.state().bangCalm() + ")");
-        game.state().setBangCalm(Game.BIG_BANG_CALM_SECONDS);
+        assertTrue(game.state().bangCalm() >= 119.9, "un achat d'automatisme ne rompt pas le calme (" + game.state().bangCalm() + ")");
+        if (game.canExplode()) {
+            double calmBefore = game.state().bangCalm();
+            assertTrue(game.explode());
+            assertEquals(calmBefore, game.state().bangCalm(), 1e-9, "l'explosion le garde");
+        }
+        game.state().setParticles(BigNum.of(1, 100));
+        assertTrue(game.buy("generator") || game.buy("speed"), "un achat du joueur");
+        assertEquals(0, game.state().bangCalm(), 0, "un achat du joueur rompt le calme");
+        game.state().setBangCalm(game.bigBangCalmSeconds());
         game.state().setActiveBangChallenge(BangChallenge.RAISED.name());
         assertEquals(0, game.bigBangCalmRelief(), 0, "pas de calme pendant la barre haute");
+    }
+
+    @Test
+    void lePremierBigBangDesUnivers2Et3DemandePlus() {
+        // Version 0.321 : une heure d'attente à l'univers 2, une demi-heure au 3, pour que le calme y vaille la peine.
+        Game game = new Game(1L);
+        game.start();
+        assertEquals(Game.FIRST_UNIVERSE_BIG_BANG_PARTICLES.log10(), game.bigBangParticles().log10(), 1e-9);
+        game.testFormUniverse();
+        assertEquals(1, game.universes());
+        assertEquals(90000, game.bigBangParticles().log10(), 1e-9);
+        assertEquals(28 * 60, game.bigBangCalmSeconds(), 0);
+        game.state().setExtraUniverses(1);
+        assertEquals(75000, game.bigBangParticles().log10(), 1e-9);
+        assertEquals(25 * 60, game.bigBangCalmSeconds(), 0);
+        game.state().setExtraUniverses(2);
+        assertEquals(Game.BIG_BANG_PARTICLES.log10(), game.bigBangParticles().log10(), 1e-9, "les suivants gardent 10⁴⁵⁰⁰⁰");
     }
 
     @Test

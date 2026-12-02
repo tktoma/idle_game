@@ -205,16 +205,16 @@ public final class SkinsPage extends VBox {
                 counted + (counted > 1 ? " skins comptés" : " skin compté") + " × " + ElementText.percent(Skin.BONUS)
                         + ", sur toutes les ressources d'en dessous de l'univers",
                 "Bonus cumulé : ×" + ElementText.number(game.skinBoost()) + " (+" + ElementText.percent(game.skinBoost() - 1) + ")", "");
-        summary.setText("Choisir un skin ne change que l'apparence ; chaque skin débloqué, choisi ou non, ajoute "
+        summary.setText(idle.ui.common.Lang.tr("Choisir un skin ne change que l'apparence ; chaque skin débloqué, choisi ou non, ajoute "
                 + ElementText.percent(Skin.BONUS) + " au bonus, sans plafond (les skins libres, ouverts d'office, n'en donnent pas). "
                 // La collection s'étale sur la partie.
                 + "Les skins viennent au fil des univers, une trentaine par univers formé jusqu'au " + (Skin.LAST_SKIN_UNIVERSE + 1)
                 + "ᵉ : un skin ne se montre qu'une fois son univers atteint (et sa dimension ouverte), puis attend sa condition. "
-                + "Les sous-onglets rangent les skins par partie du jeu.");
+                + "Les sous-onglets rangent les skins par partie du jeu."));
         double best = game.rebuildRecord();
-        record.setText("Record de reconstruction (de la fusion à " + game.generatorsPerAtom() + " générateurs) : "
+        record.setText(idle.ui.common.Lang.tr("Record de reconstruction (de la fusion à " + game.generatorsPerAtom() + " générateurs) : "
                 + (best > 0 ? Format.duration(best) : "aucun encore") + " — en " + (int) Game.REBUILD_FAST_SECONDS
-                + " s au plus, il donne le skin « " + Skin.FUSION_FLASH.label() + " ».");
+                + " s au plus, il donne le skin « " + Skin.FUSION_FLASH.label() + " »."));
         boolean prismDone = game.hasPrismResearch();
         prism.show(prismDone ? Card.State.DONE : game.canBuyPrismResearch() ? Card.State.READY : Card.State.WAITING, "",
                 prismDone ? "faite" : "", "Fusion prismatique", "Une recherche facultative : le skin « Prisme » de la fusion",
@@ -266,7 +266,7 @@ public final class SkinsPage extends VBox {
             tab.setVisible(open);
             tab.setManaged(open);
             int[] counts = SkinShelf.counts(game, category, seen);
-            tab.setText(category.label() + " (" + counts[0] + "/" + counts[1] + ")");
+            tab.setText(idle.ui.common.Lang.tr(category.label() + " (" + counts[0] + "/" + counts[1] + ")"));
             tab.setStyle(SubTabs.style(SubTabs.NARROW_STYLE, category == selected, COLOR));
             VBox page = categoryPages.get(category);
             page.setVisible(category == selected);

@@ -128,6 +128,9 @@ public abstract class SettingsPageBlocks extends VBox {
         /** Copie le rapport de bug dans le presse-papiers. */
         String copyBugReport();
 
+        /** Vrai pendant une course (version 0.326) : l'import attend, « Recommencer » ne touche qu'à la course. */
+        default boolean racing() { return false; }
+
         /** Les records du joueur, en une phrase : combien d'étapes en ont un. */
         String records();
 
@@ -235,6 +238,8 @@ public abstract class SettingsPageBlocks extends VBox {
     final Map<Settings.Theme, Button> themeButtons = new EnumMap<>(Settings.Theme.class);
 
     final Map<Settings.Scale, Button> scaleButtons = new EnumMap<>(Settings.Scale.class);
+    /** Version 0.328 : la langue du jeu. */
+    final Map<idle.ui.common.Lang.Language, Button> languageButtons = new EnumMap<>(idle.ui.common.Lang.Language.class);
 
     final Map<Settings.WindowSize, Button> sizeButtons = new EnumMap<>(Settings.WindowSize.class);
 
@@ -417,6 +422,16 @@ public abstract class SettingsPageBlocks extends VBox {
             getChildren().add(box);
         }
         use(Section.DISPLAY);
+
+        // Version 0.328 : la langue, en tête : elle se lit dans les deux langues.
+        HBox languages = new HBox(8);
+        languages.setAlignment(Pos.CENTER);
+        choiceRow(languages, idle.ui.common.Lang.Language.values(), idle.ui.common.Lang.Language::label, language -> {
+            settings.setLanguage(language);
+            this.onAppearance.run();
+        }, languageButtons, false);
+        block("Langue · Language", "Choisissez la langue du jeu. Choose the game's language.");
+        target.getChildren().add(languages);
 
         // Notation des grands nombres : un bouton par notation, celui choisi est éclairé.
         FlowPane notationFlow = new FlowPane(8, 8);
@@ -673,7 +688,7 @@ public abstract class SettingsPageBlocks extends VBox {
         use(Section.KEYS);
         block("Raccourcis clavier",
                 "Ils marchent depuis n'importe quel onglet. Les trois premiers achètent la quantité choisie dans l'onglet "
-                        + "Particules (×1, ×10 ou max). Un clic sur une touche permet de la changer : appuyez ensuite sur "
+                        + "Particules (×1, ×10, max ou palier). Un clic sur une touche permet de la changer : appuyez ensuite sur "
                         + "la nouvelle, ou sur Échap pour annuler. Deux raccourcis ne peuvent pas partager une touche.");
         shortcutsButton.setOnAction(event -> {
             settings.setShortcuts(!settings.shortcuts());
@@ -887,9 +902,17 @@ public abstract class SettingsPageBlocks extends VBox {
         target.getChildren().add(skyEventsButton);
         gate(Seen.BIG_BANG);
 
+        // Version 0.325 : les valeurs d'équilibrage d'un fichier, lues au lancement.
+        block("Valeurs d'équilibrage", () -> "Le fichier « " + idle.core.Balance.FILE + " », dans le dossier des données (celui "
+                + "de la sauvegarde), change des valeurs du jeu sans rien recompiler ; « " + idle.core.Balance.TEMPLATE
+                + " », réécrit à chaque lancement dans le même dossier, les liste toutes avec leur valeur d'origine. Il se "
+                + "lit au lancement : relancez le jeu après l'avoir changé, et supprimez-le pour revenir aux valeurs d'origine. "
+                + balanceStatus());
+
         use(Section.SAVE);
         block("Recommencer de zéro",
-                () -> "Efface toute la partie : particules, atomes, tableau périodique, " + when(Seen.EXPLOSION, "matière noire, arbre ")
+                () -> saves.racing() ? "Pendant une course, ne fait repartir que la course, de zéro : votre partie "
+                        + "principale reste de côté, intacte, et les records sont gardés." : "Efface toute la partie : particules, atomes, tableau périodique, " + when(Seen.EXPLOSION, "matière noire, arbre ")
                         + "et statistiques, "
                         + "sauvegarde comprise, et les réglages de jeu (coupure des automatismes, ordres d'achat, seuil de "
                         + "fusion, verrou de l'appui, favoris). Les réglages de cette page et les records "
@@ -963,7 +986,7 @@ public abstract class SettingsPageBlocks extends VBox {
 
     /** Une catégorie : « ✓ » si elle est montrée, éclairée seulement si son grand interrupteur est en marche. */
     static void category(Button button, String label, String detail, boolean on, boolean master) {
-        button.setText((on ? "✓ " : "✗ ") + label);
+        button.setText(idle.ui.common.Lang.tr((on ? "✓ " : "✗ ") + label));
         button.setStyle(on && master ? ON_STYLE : OFF_STYLE);
         button.setDisable(!master);
         tip(button, detail);
@@ -971,7 +994,7 @@ public abstract class SettingsPageBlocks extends VBox {
 
     /** Un bouton à deux états : son texte selon l'état, éclairé quand il est actif. */
     static void toggle(Button button, boolean on, String onText, String offText) {
-        button.setText(on ? onText : offText);
+        button.setText(idle.ui.common.Lang.tr(on ? onText : offText));
         button.setStyle(on ? ON_STYLE : OFF_STYLE);
     }
 
@@ -981,8 +1004,8 @@ public abstract class SettingsPageBlocks extends VBox {
             if (button.getTooltip() != null) button.setTooltip(null);
             return;
         }
-        if (button.getTooltip() != null && text.equals(button.getTooltip().getText())) return;
-        Tooltip tooltip = new Tooltip(text);
+        if (button.getTooltip() != null && idle.ui.common.Lang.tr(text).equals(button.getTooltip().getText())) return;
+        Tooltip tooltip = new Tooltip(idle.ui.common.Lang.tr(text));
         tooltip.setWrapText(true);
         tooltip.setMaxWidth(360);
         button.setTooltip(tooltip);
@@ -990,8 +1013,19 @@ public abstract class SettingsPageBlocks extends VBox {
 
     /** Affiche une phrase sous un bouton, ou retire sa place quand il n'y a rien à dire. */
     static void show(Label label, String text) {
-        label.setText(text);
+        label.setText(idle.ui.common.Lang.tr(text));
         label.setVisible(!text.isEmpty());
         label.setManaged(!text.isEmpty());
+    }
+
+    /** Ce que le fichier d'équilibrage a changé ou ignoré, en une phrase ou deux (version 0.325). */
+    static String balanceStatus() {
+        java.util.Map<idle.core.Balance.Knob, Double> changed = idle.core.Balance.changed();
+        java.util.List<String> ignored = new java.util.ArrayList<>();
+        for (String line : idle.core.Balance.report()) if (!line.contains(" → ")) ignored.add(line);
+        String status = changed.isEmpty() ? "Aucune valeur changée en ce moment."
+                : changed.size() + (changed.size() > 1 ? " valeurs changées : " : " valeur changée : ")
+                        + String.join(" ; ", idle.core.Balance.report().stream().filter(line -> line.contains(" → ")).toList()) + ".";
+        return ignored.isEmpty() ? status : status + " " + String.join(" ", ignored);
     }
 }

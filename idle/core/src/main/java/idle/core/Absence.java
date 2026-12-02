@@ -23,7 +23,7 @@ public final class Absence {
     /** En dessous, l'absence ne compte pas : le joueur a seulement relancé le jeu. */
     public static final double MIN_SECONDS = 60;
     /** Au-delà, l'absence ne compte plus : vingt-quatre heures. */
-    public static final double MAX_SECONDS = 24 * 3600;
+    public static final double MAX_SECONDS = Balance.Knob.OFFLINE_MAX_HOURS.value() * 3600;
     /** Durée de jeu rejouée d'un seul coup : assez court pour que les automatismes agissent comme jeu ouvert. */
     private static final double STEP = 10;
 

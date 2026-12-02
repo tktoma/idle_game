@@ -195,7 +195,7 @@ public final class DimensionsView extends Canvas {
     /** La largeur d'un texte dans cette police. */
     private static double width(String text, Font font) {
         MEASURE.setFont(font);
-        MEASURE.setText(text);
+        MEASURE.setText(idle.ui.common.Lang.tr(text));
         return MEASURE.getLayoutBounds().getWidth();
     }
 
@@ -312,7 +312,7 @@ public final class DimensionsView extends Canvas {
             g.setTextAlign(TextAlignment.CENTER);
             g.setFill(Color.web("#e8f4ff"));
             g.setFont(Font.font(13));
-            g.fillText(tiersText(), cx(), cy() + dot * 2.4);
+            g.fillText(idle.ui.common.Lang.tr(tiersText()), cx(), cy() + dot * 2.4);
         }
         // Les dix points.
         g.setTextAlign(TextAlignment.CENTER);
@@ -344,21 +344,21 @@ public final class DimensionsView extends Canvas {
             }
             g.setFill(numberColor);
             g.setFont(Font.font(dot * 1.05));
-            g.fillText(open ? String.valueOf(number) : "?", x, y + dot * 0.38);
+            g.fillText(idle.ui.common.Lang.tr(open ? String.valueOf(number) : "?"), x, y + dot * 0.38);
             // Le nom, à l'extérieur du cercle.
             double out = 1 + (dot * 2.6) / radius();
             double lx = cx() + (x - cx()) * out, ly = cy() + (y - cy()) * out + 4;
             g.setFont(Font.font(12));
             g.setFill(open ? ON : OFF);
             String name = open ? Dimension.of(number).label() : "Dimension " + number;
-            g.fillText(name, inside(lx, width(name, NAME_FONT), TextAlignment.CENTER), Math.max(14, Math.min(getHeight() - 4, ly)));
+            g.fillText(idle.ui.common.Lang.tr(name), inside(lx, width(name, NAME_FONT), TextAlignment.CENTER), Math.max(14, Math.min(getHeight() - 4, ly)));
             if (open && finalOpen && progressText[number] != null) {
                 // L'avancée, sous le nom ; en haut de la carte, au-dessus de lui, pour ne pas toucher le point. Sur les
                 // côtés, à mi-hauteur, elle part du point vers l'extérieur. Version 0.296 : une avancée trop longue (les
                 // notations en toutes lettres) passe sur deux lignes, et rien ne sort plus de la carte ; sans place
                 // au-dessus (en haut) ou au-dessous (en bas), elle passe de l'autre côté du point, vers le centre.
                 double side = x - cx();
-                String[] lines = lines(progressText[number]);
+                String[] lines = lines(idle.ui.common.Lang.tr(progressText[number]));
                 double block = TEXT_LINE * lines.length;
                 boolean aside = Math.abs(y - cy()) < radius() * 0.5;
                 double py = aside ? y + dot + 14 : y < cy() ? ly - 14 - (block - TEXT_LINE) : ly + 14;
@@ -371,7 +371,7 @@ public final class DimensionsView extends Canvas {
                 double px = aside ? x + Math.signum(side) * dot * 1.5 : lx;
                 py = Math.max(TEXT_LINE, Math.min(getHeight() - 4 - (block - TEXT_LINE), py));
                 for (int i = 0; i < lines.length; i++) {
-                    g.fillText(lines[i], inside(px, width(lines[i], PROGRESS_FONT), align), py + i * TEXT_LINE);
+                    g.fillText(idle.ui.common.Lang.tr(lines[i]), inside(px, width(lines[i], PROGRESS_FONT), align), py + i * TEXT_LINE);
                 }
                 g.setTextAlign(TextAlignment.CENTER);
             }

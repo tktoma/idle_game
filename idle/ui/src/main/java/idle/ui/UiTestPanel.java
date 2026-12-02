@@ -297,18 +297,19 @@ final class UiTestPanel extends VBox {
     void close() { run.flushFps(); }
 
     private void showFps() {
-        fpsNow.setText(String.format(java.util.Locale.ROOT, "En ce moment : %.0f images par seconde · calcul %.1f ms par image",
-                run.liveFps(), run.liveWorkMs()));
+        // Écrit après le rafraîchissement de l'image : la langue se met ici, pas à la passe suivante.
+        fpsNow.setText(idle.ui.common.Lang.tr(String.format(java.util.Locale.ROOT, "En ce moment : %.0f images par seconde · calcul %.1f ms par image",
+                run.liveFps(), run.liveWorkMs())));
         UiTestRun.Fps last = run.lastFps();
-        fpsLast.setText(last == null ? "Combinaison d'avant : pas encore mesurée." : String.format(java.util.Locale.ROOT,
+        fpsLast.setText(idle.ui.common.Lang.tr(last == null ? "Combinaison d'avant : pas encore mesurée." : String.format(java.util.Locale.ROOT,
                 "Combinaison d'avant (n° %s) : %.0f en moyenne, %.0f au plus bas (pire image %.0f ms, état « %s »), mise en place %.0f ms",
-                Format.whole(last.combination() + 1), last.average(), last.lowest(), last.worstMs(), last.slowestState(), last.setupMs()));
+                Format.whole(last.combination() + 1), last.average(), last.lowest(), last.worstMs(), last.slowestState(), last.setupMs())));
         UiTestRun.Fps slow = run.slowestFps();
-        fpsSlowest.setText(slow == null ? "" : String.format(java.util.Locale.ROOT, "La plus lente : n° %s, %.0f en moyenne : %s",
-                Format.whole(slow.combination() + 1), slow.average(), slow.skins()));
-        if (fpsFile == null) fpsFileText.setText("Pas de fichier.");
-        else fpsFileText.setText((fpsFile.problem().isEmpty() ? "Une ligne par combinaison dans " : "Écriture impossible (" + fpsFile.problem() + ") : ")
-                + fpsFile.file());
+        fpsSlowest.setText(idle.ui.common.Lang.tr(slow == null ? "" : String.format(java.util.Locale.ROOT, "La plus lente : n° %s, %.0f en moyenne : %s",
+                Format.whole(slow.combination() + 1), slow.average(), slow.skins())));
+        if (fpsFile == null) fpsFileText.setText(idle.ui.common.Lang.tr("Pas de fichier."));
+        else fpsFileText.setText(idle.ui.common.Lang.tr((fpsFile.problem().isEmpty() ? "Une ligne par combinaison dans " : "Écriture impossible (" + fpsFile.problem() + ") : ")
+                + fpsFile.file()));
     }
 
     void frame(double dt) {
@@ -326,19 +327,19 @@ final class UiTestPanel extends VBox {
         long combinations = current.combinations(), total = current.total();
         // Version 0.287 : chaque visuel ne se croise que sur son sous-onglet ; les états se rangent en parts.
         int parts = current.parts();
-        size.setText((combinations == Long.MAX_VALUE ? "Plus de 9 × 10¹⁸" : Format.whole(combinations)) + " combinaisons sur "
+        size.setText(idle.ui.common.Lang.tr((combinations == Long.MAX_VALUE ? "Plus de 9 × 10¹⁸" : Format.whole(combinations)) + " combinaisons sur "
                 + current.steps().size() + (current.heaviest ? " états à la charge maximale" : " états")
                 + (parts > 1 ? " (" + parts + " parts, une par sous-onglet)" : "") + " = " + (total == Long.MAX_VALUE ? "trop" : Format.whole(total))
-                + " étapes ; il reste " + run.remaining() + " à cette allure.");
-        paceText.setText(String.format(java.util.Locale.ROOT, "%.1f s par étape", run.secondsPerStep()));
-        play.setText(run.playing() ? "Pause" : "Lecture");
+                + " étapes ; il reste " + run.remaining() + " à cette allure."));
+        paceText.setText(idle.ui.common.Lang.tr(String.format(java.util.Locale.ROOT, "%.1f s par étape", run.secondsPerStep())));
+        play.setText(idle.ui.common.Lang.tr(run.playing() ? "Pause" : "Lecture"));
         play.setStyle(run.playing() ? ON_STYLE : TOOL_STYLE);
-        position.setText("Étape " + Format.whole(run.step() + 1) + " / " + (total == Long.MAX_VALUE ? "…" : Format.whole(total)));
+        position.setText(idle.ui.common.Lang.tr("Étape " + Format.whole(run.step() + 1) + " / " + (total == Long.MAX_VALUE ? "…" : Format.whole(total))));
         UiTestPlan.Step step = current.stepOf(run.step());
-        state.setText("État : " + step.label() + (step.live() ? " (le temps passe)" : ""));
-        combination.setText(current.describe(run.step()));
-        errorsText.setText(run.errorCount() == 0 ? "Aucune erreur." : Format.whole(run.errorCount())
-                + (run.errorCount() > 1 ? " erreurs relevées." : " erreur relevée."));
+        state.setText(idle.ui.common.Lang.tr("État : " + step.label() + (step.live() ? " (le temps passe)" : "")));
+        combination.setText(idle.ui.common.Lang.tr(current.describe(run.step())));
+        errorsText.setText(idle.ui.common.Lang.tr(run.errorCount() == 0 ? "Aucune erreur." : Format.whole(run.errorCount())
+                + (run.errorCount() > 1 ? " erreurs relevées." : " erreur relevée.")));
         if (run.errorCount() != errorsShown) {
             errorsShown = run.errorCount();
             StringBuilder lines = new StringBuilder();

@@ -131,7 +131,7 @@ public final class ShoppingPane extends VBox {
         setVisible(any);
         setManaged(any);
         if (!any) return;
-        title.setText((open ? "▾ " : "▸ ") + "Liste de courses : " + target(shopping));
+        title.setText(idle.ui.common.Lang.tr((open ? "▾ " : "▸ ") + "Liste de courses : " + target(shopping)));
         show(note, open);
         show(list, open);
         show(more, false);
@@ -140,7 +140,7 @@ public final class ShoppingPane extends VBox {
         if (!open) return;
 
         double wait = game.secondsUntilShopping();
-        note.setText(shopping.ready()
+        note.setText(idle.ui.common.Lang.tr(shopping.ready()
                 ? "Tout est réuni : il n'y a plus qu'à " + (shopping.kind() == ShoppingList.Kind.ASSEMBLY ? "l'assembler." : "le former.")
                 : shopping.items().isEmpty() && shopping.matter().isEmpty() && !shopping.assemblies().isEmpty()
                 ? "Il ne reste qu'à former ce qui est prêt."
@@ -148,7 +148,7 @@ public final class ShoppingPane extends VBox {
                         : Double.isInfinite(wait) ? "L'espace ne grandit pas : rien ne se libérera."
                         : "L'espace libre suffira à tout dans " + Goals.about(wait) + ".")
                         + Detail.only(" Chaque bouton fait ce que ferait la carte de la molécule, au même prix. L'estimation "
-                                + "ne compte que l'espace : il faut aussi regarnir le tableau périodique."));
+                                + "ne compte que l'espace : il faut aussi regarnir le tableau périodique.")));
 
         List<ShoppingList.Item> items = shopping.items();
         int shown = Math.min(items.size(), MAX_ROWS);
@@ -160,8 +160,8 @@ public final class ShoppingPane extends VBox {
             if (used) fill(row, items.get(i));
         }
         if (items.size() > shown) {
-            more.setText("… et " + (items.size() - shown) + (items.size() - shown > 1 ? " autres sortes" : " autre sorte")
-                    + ", montrées quand celles-ci seront réunies.");
+            more.setText(idle.ui.common.Lang.tr("… et " + (items.size() - shown) + (items.size() - shown > 1 ? " autres sortes" : " autre sorte")
+                    + ", montrées quand celles-ci seront réunies."));
             show(more, true);
         }
 
@@ -173,8 +173,8 @@ public final class ShoppingPane extends VBox {
                 first = false;
                 text.append(Format.whole(lacking.getValue())).append(' ').append(MatterText.plural(lacking.getKey()));
             }
-            matter.setText(text + Detail.only(". N'importe quelle sorte rassemblée de cet état compte : le filtre « Utiles au "
-                    + "prochain astre » de la page Molécules les montre."));
+            matter.setText(idle.ui.common.Lang.tr(text + Detail.only(". N'importe quelle sorte rassemblée de cet état compte : le filtre « Utiles au "
+                    + "prochain astre » de la page Molécules les montre.")));
             show(matter, true);
         }
 
@@ -187,7 +187,7 @@ public final class ShoppingPane extends VBox {
                 first = false;
                 text.append(lacking.getValue()).append(' ').append(MatterText.plural(lacking.getKey()));
             }
-            matter.setText(text + Detail.only(". Une sorte compte dès qu'elle est rassemblée, même avec trois molécules."));
+            matter.setText(idle.ui.common.Lang.tr(text + Detail.only(". Une sorte compte dès qu'elle est rassemblée, même avec trois molécules.")));
             show(matter, true);
         }
 
@@ -240,23 +240,23 @@ public final class ShoppingPane extends VBox {
         Molecule molecule = item.molecule();
         String id = molecule.id();
         row.moleculeId = id;
-        row.name.setText(molecule.name() + "  " + molecule.formula());
-        row.count.setText(Format.whole(item.owned()) + " / " + Format.whole(item.needed()));
+        row.name.setText(idle.ui.common.Lang.tr(molecule.name() + "  " + molecule.formula()));
+        row.count.setText(idle.ui.common.Lang.tr(Format.whole(item.owned()) + " / " + Format.whole(item.needed())));
         // Il manque des molécules : on crée. Le compte y est : il ne reste qu'à rassembler.
         row.gathers = item.missing() == 0 && item.gather();
-        row.purpose.setText((item.purpose().isEmpty() ? "" : "pour " + item.purpose())
-                + (item.gather() && !row.gathers ? (item.purpose().isEmpty() ? "" : ", ") + "puis à rassembler" : ""));
+        row.purpose.setText(idle.ui.common.Lang.tr((item.purpose().isEmpty() ? "" : "pour " + item.purpose())
+                + (item.gather() && !row.gathers ? (item.purpose().isEmpty() ? "" : ", ") + "puis à rassembler" : "")));
         if (row.gathers) {
             boolean can = game.canFormSubstance(id);
-            row.action.setText(can ? "Rassembler" : "Rassembler : " + lackingSpace(game.substanceSpace(id)));
+            row.action.setText(idle.ui.common.Lang.tr(can ? "Rassembler" : "Rassembler : " + lackingSpace(game.substanceSpace(id))));
             row.action.setDisable(!can);
         } else {
             boolean can = game.canCreateMolecule(id);
             int next = can ? game.moleculesNextCreation(id) : 1;
-            row.action.setText(can ? (next > 1 ? "Créer ×" + next : "Créer")
+            row.action.setText(idle.ui.common.Lang.tr(can ? (next > 1 ? "Créer ×" + next : "Créer")
                     : !game.isMoleculeKindUnlocked(molecule.kind()) ? "Rayon fermé"
                     : !game.hasElementsForMolecule(id) ? "Éléments à regarnir"
-                    : "Créer : " + lackingSpace(game.moleculeVolume(id)));
+                    : "Créer : " + lackingSpace(game.moleculeVolume(id))));
             row.action.setDisable(!can);
         }
     }

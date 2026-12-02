@@ -221,7 +221,7 @@ public final class GalaxyView extends Canvas {
             g.setFill(TEXT);
             g.setFont(Font.font(11));
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText("Un aperçu : la galaxie que formera tout ce que vous avez créé", cx, h - 8);
+            g.fillText(idle.ui.common.Lang.tr("Un aperçu : la galaxie que formera tout ce que vous avez créé"), cx, h - 8);
             g.setTextAlign(TextAlignment.LEFT);
         }
     }
@@ -334,7 +334,7 @@ public final class GalaxyView extends Canvas {
         g.setFill(TEXT);
         g.setFont(Font.font(11));
         g.setTextAlign(TextAlignment.LEFT);
-        g.fillText("Votre amas de galaxies", hx + 16, hy + 4);
+        g.fillText(idle.ui.common.Lang.tr("Votre amas de galaxies"), hx + 16, hy + 4);
     }
 
     /** Donne à chaque point la couleur d'une molécule du joueur, quand leur liste a changé. */

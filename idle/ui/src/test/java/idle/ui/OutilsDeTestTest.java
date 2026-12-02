@@ -38,7 +38,8 @@ class OutilsDeTestTest {
     @Test
     void chaqueOngletDuJeuASaSectionEtChaqueSectionSesOutils() {
         for (GameAppBase.Tab tab : GameAppBase.Tab.values()) {
-            boolean expected = !List.of("PROFILE", "STATS", "SETTINGS").contains(tab.name());
+            // La course (version 0.326) n'a pas d'outils à elle : c'est une partie neuve, que les autres sections outillent.
+            boolean expected = !List.of("PROFILE", "STATS", "SETTINGS", "RACE").contains(tab.name());
             assertEquals(expected, Section.ofTab(tab.name()) != null, tab + " : une section le suit");
         }
         assertNull(Section.ofTab(null));

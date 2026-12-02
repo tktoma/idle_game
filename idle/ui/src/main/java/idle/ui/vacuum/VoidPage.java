@@ -125,8 +125,8 @@ public final class VoidPage extends VBox {
         }
 
         Labels.note(upgradesNote, 860);
-        upgradesNote.setText("Payées en énergie du vide, elles ne valent que pour cet univers : à sa formation, elles repartent "
-                + "de zéro avec le vide. L'allègement du ciel et la maturation plus courte servent le reste de la partie.");
+        upgradesNote.setText(idle.ui.common.Lang.tr("Payées en énergie du vide, elles ne valent que pour cet univers : à sa formation, elles repartent "
+                + "de zéro avec le vide. L'allègement du ciel et la maturation plus courte servent le reste de la partie."));
 
         // « Paires » : le rythme, les coûts, le réglage, l'écume, le trou noir.
         holeBox.setMinHeight(Region.USE_PREF_SIZE);
@@ -188,20 +188,20 @@ public final class VoidPage extends VBox {
         head.set(Format.count(game.voidEnergy()), "+" + decimal(game.voidGainPerSecond()) + " énergie du vide /s   |   "
                 + decimal(rate) + (rate >= 2 ? " paires" : " paire") + " /s, " + decimal(game.voidPairLife()) + " s chacune   |   fonte : "
                 + percent(game.voidDecay()) + " /s");
-        upgradesTab.setText("Améliorations" + Readiness.dot(Readiness.Kind.VOID, ready(game)));
+        upgradesTab.setText(idle.ui.common.Lang.tr("Améliorations" + Readiness.dot(Readiness.Kind.VOID, ready(game))));
         // Version 0.317 : la ligne des paires monte dans le bandeau ; l'équilibre, la borne et les paires vivantes au survol.
         Labels.tip(head.value(), "Équilibre : " + Format.count(BigNum.of(game.voidEquilibrium())) + ". "
                 + decimal(rate) + " paire" + (rate >= 2 ? "s" : "") + " par seconde (" + limitText(game.voidLimit()) + "), "
                 + Format.count(BigNum.of(game.voidPairs())) + " vivantes, " + decimal(game.voidPairLife()) + " s chacune.\n\n" + note);
-        costLine.setText("Par paire : coûte " + amount(BigNum.of(game.voidPairEnergy())) + " énergie du collisionneur, tient "
-                + amount(game.voidPairSpace()) + " d'espace, donne " + decimal(game.voidPairGain()) + " énergie du vide");
+        costLine.setText(idle.ui.common.Lang.tr("Par paire : coûte " + amount(BigNum.of(game.voidPairEnergy())) + " énergie du collisionneur, tient "
+                + amount(game.voidPairSpace()) + " d'espace, donne " + decimal(game.voidPairGain()) + " énergie du vide"));
         Labels.tip(costLine, "Une paire coûte " + amount(BigNum.of(game.voidPairEnergy())) + " énergie du collisionneur et tient "
                 + amount(game.voidPairSpace()) + " d'espace tant qu'elle vit ; elle donne " + decimal(game.voidPairGain())
                 + " énergie du vide à sa naissance.");
         copying = true;
         share.setValue(game.state().voidShare() * 100);
         copying = false;
-        shareLabel.setText("Part du collisionneur et de l'espace libre : " + Math.round(game.state().voidShare() * 100) + " %");
+        shareLabel.setText(idle.ui.common.Lang.tr("Part du collisionneur et de l'espace libre : " + Math.round(game.state().voidShare() * 100) + " %"));
 
         boolean hole = game.isVoidHoleOpen();
         holeBox.setVisible(hole);
@@ -209,7 +209,7 @@ public final class VoidPage extends VBox {
         if (hole) {
             double mass = game.voidMass();
             // Version 0.317 : la masse seule ; ce qu'elle fait au survol.
-            holeLine.setText("Trou noir : masse " + decimal(mass));
+            holeLine.setText(idle.ui.common.Lang.tr("Trou noir : masse " + decimal(mass)));
             Labels.tip(holeLine, "Trou noir : masse " + decimal(mass) + " (" + Format.count(game.state().voidSacrificed())
                     + " particules sacrifiées). Les paires vivent " + decimal(game.voidPairLife()) + " s au lieu de "
                     + decimal(Game.VOID_PAIR_LIFE) + " et rendent leur espace plus vite ; la fonte est divisée par "
@@ -219,9 +219,9 @@ public final class VoidPage extends VBox {
                     + "trous noirs ÷ (1 + " + percent(Game.VOID_HOLE_MATURATION_STEP) + " × univers formés à partir du "
                     + "quatrième)."));
             sacrifice.setDisable(!game.canSacrificeParticles());
-            sacrifice.setText(mass >= Game.VOID_MAX_MASS ? "Le trou noir a sa masse la plus grande"
+            sacrifice.setText(idle.ui.common.Lang.tr(mass >= Game.VOID_MAX_MASS ? "Le trou noir a sa masse la plus grande"
                     : "Sacrifier toutes les particules (" + Format.count(game.state().particles()) + ") : masse "
-                    + decimal(game.voidMassAfterSacrifice()));
+                    + decimal(game.voidMassAfterSacrifice())));
         }
 
         StringBuilder key = new StringBuilder().append(Detail.shown()).append(Card.signsShown());

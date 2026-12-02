@@ -235,12 +235,14 @@ public final class StatsPage extends StatsPageLines {
      */
     void records() {
         page("Records", "#ffd27f", () -> true, "");
-        Label note = new Label("Les temps des étapes sont les meilleurs de toutes les parties : la remise à zéro les garde. "
-                + "Les autres records valent depuis le début de la partie.");
+        Label note = new Label("Les temps des étapes sont les meilleurs de toutes les parties dans l'univers en cours : chaque "
+                + "univers a les siens, et la remise à zéro les garde. Les autres records valent depuis le début de la partie.");
         note.setStyle(NAME_STYLE);
         note.setWrapText(true);
         note.setMaxWidth(MAX_WIDTH);
         building.content.getChildren().add(note);
+        // Version 0.335 : les records des étapes sont ceux de cet univers.
+        row("Univers de ces records", () -> String.valueOf(game.universeNumber()), () -> true);
         row("Écart sur la prochaine étape", () -> {
             double gap = game.recordGap();
             return gap <= 0 ? Format.duration(-gap) + " d'avance" : Format.duration(gap) + " de retard";
@@ -346,6 +348,7 @@ public final class StatsPage extends StatsPageLines {
         page.choice.setPrefWidth(360);
         page.choice.setMaxWidth(MAX_WIDTH);
         page.choice.setVisibleRowCount(14);
+        page.choice.setConverter(idle.ui.common.LangScene.converter());
         page.choice.setFocusTraversable(false);    // les flèches du clavier ne doivent pas changer de courbe par accident
         page.choice.setOnAction(event -> {
             if (updating) return;
@@ -446,20 +449,20 @@ public final class StatsPage extends StatsPageLines {
         box.setOnMouseEntered(event -> box.setStyle(ROW_HOVER_STYLE));
         box.setOnMouseExited(event -> box.setStyle(ROW_STYLE + " -fx-cursor: hand;"));
         box.setOnMouseClicked(event -> show(page, graph));
-        Tooltip.install(box, new Tooltip("Voir la courbe : " + graph));
+        Tooltip.install(box, new Tooltip(idle.ui.common.Lang.tr("Voir la courbe : " + graph)));
     }
 
     /** Les noms des sous-pages débloquées, dans l'ordre des onglets : pour les vérifications. */
     public List<String> openSubPages() {
         List<String> names = new ArrayList<>();
-        for (SubPage page : pages) if (page.unlocked.getAsBoolean()) names.add(page.tab.getText());
+        for (SubPage page : pages) if (page.unlocked.getAsBoolean()) names.add(page.name);
         return names;
     }
 
     /** Ouvre la sous-page de ce nom et la met à jour ; faux si elle n'existe pas ou n'est pas débloquée : pour les vérifications. */
     public boolean openSubPage(String name) {
         for (SubPage page : pages) {
-            if (!page.tab.getText().equals(name) || !page.unlocked.getAsBoolean()) continue;
+            if (!page.name.equals(name) || !page.unlocked.getAsBoolean()) continue;
             select(page);
             refresh();
             return true;
@@ -573,7 +576,7 @@ public final class StatsPage extends StatsPageLines {
             boolean visible = row.visible().getAsBoolean();
             row.box().setVisible(visible);
             row.box().setManaged(visible);
-            if (visible) row.value().setText(row.text().get());
+            if (visible) row.value().setText(idle.ui.common.Lang.tr(row.text().get()));
         }
         for (Runnable updater : selected.updaters) updater.run();
 
@@ -587,16 +590,16 @@ public final class StatsPage extends StatsPageLines {
         nextLabel.setManaged(more);
         if (more) {
             // Version 0.318 : la prochaine sous-page n'est nommée que si elle ne dévoile rien de jamais vu.
-            Seen step = switch (nextLocked.tab.getText()) {
+            Seen step = switch (nextLocked.name) {
                 case "Matière noire" -> Seen.EXPLOSION;
                 case "Collisionneur" -> Seen.COLLIDER;
                 case "Big Bang" -> Seen.BIG_BANG;
                 case "Univers", "Chronologie" -> Seen.UNIVERSE;
                 default -> null;
             };
-            nextLabel.setText("D'autres statistiques apparaîtront avec votre avancée."
+            nextLabel.setText(idle.ui.common.Lang.tr("D'autres statistiques apparaîtront avec votre avancée."
                     + (step != null && !seen.has(step, game) ? ""
-                    : " Prochaines : « " + nextLocked.tab.getText() + " », " + nextLocked.howToUnlock + "."));
+                    : " Prochaines : « " + nextLocked.name + " », " + nextLocked.howToUnlock + ".")));
         }
     }
 }

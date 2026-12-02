@@ -332,7 +332,7 @@ boolean reference(){return p.id()==1;}
  * Les mécaniques ajoutées en 0.294, à chaque décision, sauf pour le Speedrunner :
  * <ul>
  * <li>le calme du Big Bang (récompense du défi « Fuite ») : quand seules les particules manquent au Big Bang, un profil
- * qui planifie cesse d'acheter en particules et laisse le seuil baisser (une heure suffit toujours) ;</li>
+ * qui planifie cesse d'acheter en particules et laisse le seuil baisser (vingt minutes suffisent toujours depuis la 0.320) ;</li>
  * <li>les épreuves de l'onglet Skins : chacune, une fois par univers, selon l'attention aux à-côtés ; un skin gagné
  * ajoute au bonus de la collection ;</li>
  * <li>le rond de croissance de la graine, cueilli quand il se montre, selon l'attention au ciel.</li>
@@ -427,6 +427,8 @@ if(g.isPulseUnlocked() && rng.nextDouble()<p.skyAttention() && !sansJouer("impul
 // Rien pendant la sobriété (sans fusion, les générateurs s'empilaient : le skin Essaim, 100 générateurs, tombait
 // à l'univers 3 et pas sans elle, et décalait l'univers 4).
 extras();
+// Version 0.323 : le Méthodique achète d'abord la vitesse jusqu'à son palier, d'un coup (la quantité « palier »).
+if(p.bias().equals("save") && g.isStarted() && !sobriety && !calm)for(Upgrade up:g.upgrades(Resource.PARTICLES))if(up.effect() instanceof Effect.MultiplySpeed)g.buyToNextStep(up.id());
 if(!holdsBuyAll() && g.isStarted() && !sobriety && !calm)g.buyAllWithParticles();
 if(g.state().explosions()>0 || g.isBigBangUnlocked())collider();
 probes();cosmos();resourceLoop();
